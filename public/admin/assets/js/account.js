@@ -1,43 +1,43 @@
 // Login Form
 const loginForm = document.querySelector("#login-form");
-if(loginForm) {
-  const validation = new JustValidate('#login-form');
+if (loginForm) {
+  const validation = new JustValidate("#login-form");
 
   validation
-    .addField('#email', [
+    .addField("#email", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập email của bạn!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
       },
       {
-        rule: 'email',
-        errorMessage: 'Email không đúng định dạng!',
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
       },
     ])
-    .addField('#password', [
+    .addField("#password", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập mật khẩu!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập mật khẩu!",
       },
       {
         validator: (value) => value.length >= 8,
-        errorMessage: 'Mật khẩu phải chứa ít nhất 8 ký tự!',
+        errorMessage: "Mật khẩu phải chứa ít nhất 8 ký tự!",
       },
       {
         validator: (value) => /[A-Z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái in hoa!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái in hoa!",
       },
       {
         validator: (value) => /[a-z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái thường!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái thường!",
       },
       {
         validator: (value) => /\d/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ số!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ số!",
       },
       {
         validator: (value) => /[@$!%*?&]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một ký tự đặc biệt!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một ký tự đặc biệt!",
       },
     ])
     .onSuccess((event) => {
@@ -48,73 +48,72 @@ if(loginForm) {
       console.log(email);
       console.log(password);
       console.log(rememberPassword);
-    })
-  ;
+    });
 }
 // End Login Form
 
 // Register Form
 const registerForm = document.querySelector("#register-form");
-if(registerForm) {
-  const validation = new JustValidate('#register-form');
+if (registerForm) {
+  const validation = new JustValidate("#register-form");
 
   validation
-    .addField('#fullName', [
+    .addField("#fullName", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập họ tên!'
+        rule: "required",
+        errorMessage: "Vui lòng nhập họ tên!",
       },
       {
-        rule: 'minLength',
+        rule: "minLength",
         value: 5,
-        errorMessage: 'Họ tên phải có ít nhất 5 ký tự!',
+        errorMessage: "Họ tên phải có ít nhất 5 ký tự!",
       },
       {
-        rule: 'maxLength',
+        rule: "maxLength",
         value: 50,
-        errorMessage: 'Họ tên không được vượt quá 50 ký tự!',
+        errorMessage: "Họ tên không được vượt quá 50 ký tự!",
       },
     ])
-    .addField('#email', [
+    .addField("#email", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập email của bạn!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
       },
       {
-        rule: 'email',
-        errorMessage: 'Email không đúng định dạng!',
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
       },
     ])
-    .addField('#password', [
+    .addField("#password", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập mật khẩu!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập mật khẩu!",
       },
       {
         validator: (value) => value.length >= 8,
-        errorMessage: 'Mật khẩu phải chứa ít nhất 8 ký tự!',
+        errorMessage: "Mật khẩu phải chứa ít nhất 8 ký tự!",
       },
       {
         validator: (value) => /[A-Z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái in hoa!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái in hoa!",
       },
       {
         validator: (value) => /[a-z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái thường!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái thường!",
       },
       {
         validator: (value) => /\d/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ số!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ số!",
       },
       {
         validator: (value) => /[@$!%*?&]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một ký tự đặc biệt!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một ký tự đặc biệt!",
       },
     ])
-    .addField('#agree', [
+    .addField("#agree", [
       {
-        rule: 'required',
-        errorMessage: 'Bạn phải đồng ý với các điều khoản và điều kiện!',
+        rule: "required",
+        errorMessage: "Bạn phải đồng ý với các điều khoản và điều kiện!",
       },
     ])
     .onSuccess((event) => {
@@ -122,107 +121,106 @@ if(registerForm) {
       const email = event.target.email.value;
       const password = event.target.password.value;
 
-      console.log(fullName);
-      console.log(email);
-      console.log(password);
-    })
-  ;
+      const finalData = {
+        fullName: fullName,
+        email: email,
+        password: password,
+      };
+      sendData(`/${pathAdmin}/account/register`, finalData, "POST");
+    });
 }
 // End Register Form
 
 // Forgot Password Form
 const forgotPasswordForm = document.querySelector("#forgot-password-form");
-if(forgotPasswordForm) {
-  const validation = new JustValidate('#forgot-password-form');
+if (forgotPasswordForm) {
+  const validation = new JustValidate("#forgot-password-form");
 
   validation
-    .addField('#email', [
+    .addField("#email", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập email của bạn!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
       },
       {
-        rule: 'email',
-        errorMessage: 'Email không đúng định dạng!',
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
       },
     ])
     .onSuccess((event) => {
       const email = event.target.email.value;
       console.log(email);
-    })
-  ;
+    });
 }
 // End Forgot Password Form
 
 // OTP Password Form
 const otpPasswordForm = document.querySelector("#otp-password-form");
-if(otpPasswordForm) {
-  const validation = new JustValidate('#otp-password-form');
+if (otpPasswordForm) {
+  const validation = new JustValidate("#otp-password-form");
 
   validation
-    .addField('#otp', [
+    .addField("#otp", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập mã OTP!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập mã OTP!",
       },
     ])
     .onSuccess((event) => {
       const otp = event.target.otp.value;
       console.log(otp);
-    })
-  ;
+    });
 }
 // End OTP Password Form
 
 // Reset Password Form
 const resetPasswordForm = document.querySelector("#reset-password-form");
-if(resetPasswordForm) {
-  const validation = new JustValidate('#reset-password-form');
+if (resetPasswordForm) {
+  const validation = new JustValidate("#reset-password-form");
 
   validation
-    .addField('#password', [
+    .addField("#password", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập mật khẩu!',
+        rule: "required",
+        errorMessage: "Vui lòng nhập mật khẩu!",
       },
       {
         validator: (value) => value.length >= 8,
-        errorMessage: 'Mật khẩu phải chứa ít nhất 8 ký tự!',
+        errorMessage: "Mật khẩu phải chứa ít nhất 8 ký tự!",
       },
       {
         validator: (value) => /[A-Z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái in hoa!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái in hoa!",
       },
       {
         validator: (value) => /[a-z]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ cái thường!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ cái thường!",
       },
       {
         validator: (value) => /\d/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một chữ số!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một chữ số!",
       },
       {
         validator: (value) => /[@$!%*?&]/.test(value),
-        errorMessage: 'Mật khẩu phải chứa ít nhất một ký tự đặc biệt!',
+        errorMessage: "Mật khẩu phải chứa ít nhất một ký tự đặc biệt!",
       },
     ])
-    .addField('#confirm-password', [
+    .addField("#confirm-password", [
       {
-        rule: 'required',
-        errorMessage: 'Vui lòng xác nhận mật khẩu!',
+        rule: "required",
+        errorMessage: "Vui lòng xác nhận mật khẩu!",
       },
       {
         validator: (value, fields) => {
-          const password = fields['#password'].elem.value;
+          const password = fields["#password"].elem.value;
           return value == password;
         },
-        errorMessage: 'Mật khẩu xác nhận không khớp!',
-      }
+        errorMessage: "Mật khẩu xác nhận không khớp!",
+      },
     ])
     .onSuccess((event) => {
       const password = event.target.password.value;
       console.log(password);
-    })
-  ;
+    });
 }
 // End Reset Password Form

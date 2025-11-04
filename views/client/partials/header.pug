@@ -1,0 +1,70 @@
+// Top Header
+.top-header
+  .container
+    .inner-wrap
+      .inner-item
+        i.fa-solid.fa-phone
+        | 0123.456.789
+      .inner-item
+        i.fa-solid.fa-envelope
+        | contact@petcare.com
+      .inner-item
+        i.fa-solid.fa-building
+        | Số 123, đường ABC, thành phố XYZ
+      .inner-item 
+        a.login_button(href="/accounts/login" ) Đăng nhập 
+        span / 
+        a(href="/accounts/register") Đăng ký  
+// End Top Header
+// Header
+header.header
+  .container
+    .inner-wrap
+      // Menu Mobile
+      button.inner-menu-mobile
+        i.fa-solid.fa-bars
+      // Logo
+      .inner-logo
+        a(href="/")
+          img(
+            alt="TRAVEL" 
+            src="assets/images/logo_petcare.svg"
+            )
+          span CỬA HÀNG THÚ CƯNG
+      // Menu
+      nav.inner-menu
+        ul
+          li
+            a.active(href="/") TRANG CHỦ
+          li
+            a(href="#") DỊCH VỤ
+            i.fa-solid.fa-caret-down
+            ul
+              li
+                a(href="#") Đặt khám
+              li
+                a(href="#") Tiêm phòng vaccine
+              li
+                a(href="#") PET SHOP
+          li
+            a(href="#") THÔNG TIN
+            i.fa-solid.fa-caret-down
+            ul
+              li
+                a(href="#") SỰ KIỆN VÀ KHUYẾN MÃI
+              li
+                a(href="#") KIẾN THỨC THÚ Y
+              li
+                a(href="#") KINH NGHIỆM CHĂM SÓC
+          li
+            a(href="#") Liên hệ
+        .inner-overlay
+      // Cart
+      .inner-cart
+        a(href="#")
+          img(
+            alt="Cart" 
+            src="assets/images/icon-cart.svg"
+            )
+          span 1
+// End Header

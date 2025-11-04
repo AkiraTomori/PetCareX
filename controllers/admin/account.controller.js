@@ -1,5 +1,18 @@
-module.exports.login = async (req, res) => {
+const getDb = require("../../config/database.config");
+
+module.exports.register = async (req, res) => {
   res.render("admin/pages/register.pug", {
-    pageTitle: "Login",
+    pageTitle: "Đăng ký",
   });
+};
+
+module.exports.registerPost = async (req, res) => {
+  const { fullName, email, password } = req.body;
+  const db = await getDb();
+  await db.query(`
+  INSERT INTO Admin (fullName, email, password)
+  VALUES ('${fullName}', '${password}', '${email}')
+`);
+  db.insert;
+  res.json({ code: "success", message: "Thành công" });
 };
