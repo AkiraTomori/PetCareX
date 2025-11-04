@@ -7,12 +7,13 @@ module.exports.register = async (req, res) => {
 };
 
 module.exports.registerPost = async (req, res) => {
+  console.log(req.body);
   const { fullName, email, password } = req.body;
-  const db = await getDb();
-  await db.query(`
-  INSERT INTO Admin (fullName, email, password)
-  VALUES ('${fullName}', '${password}', '${email}')
-`);
-  db.insert;
+//   const db = await getDb();
+//   await db.query(`
+//   INSERT INTO Admin (fullName, email, password)
+//   VALUES ('${fullName}', '${password}', '${email}')
+// `);
+//   db.insert;
   res.json({ code: "success", message: "Thành công" });
 };

@@ -7,4 +7,10 @@ services:
       ACCEPT_EULA: "Y"
     ports:
       - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql   # volume để lưu dữ liệu
     restart: always
+
+# Định nghĩa volume
+volumes:
+  sqlserver_data:
