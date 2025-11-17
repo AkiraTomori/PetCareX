@@ -56,18 +56,14 @@ if (loginForm) {
       })
         .then((res) => res.json())
         .then((data) => {
-          if (data.code == "success for admin") {
-            setNotificationInSession(data.code, data.message);
+          if (data.code === "success_admin") {
+            setNotificationInSession("success", data.message);
             window.location.href = `/${pathAdmin}/dashboard`;
-          }
-
-          if (data.code == "success for client") {
-            setNotificationInSession(data.code, data.message);
+          } else if (data.code === "success_client") {
+            setNotificationInSession("success", data.message);
             window.location.href = `/`;
-          }
-
-          if (data.code == "error") {
-            notify.error(data.message);
+          } else if (data.code === "error") {
+            notify.error(data.message); // hiện ngay trên trang login
           }
         });
     });
