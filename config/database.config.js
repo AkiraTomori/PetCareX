@@ -18,7 +18,7 @@ async function getDb() {
     return pool;
   } catch (error) {
     console.error("Error when connecting to database:", error);
-    throw error; // tuỳ chọn: ném lỗi ra ngoài nếu muốn server biết
+    throw error;
   }
 }
 

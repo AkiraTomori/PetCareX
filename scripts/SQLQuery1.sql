@@ -9,4 +9,12 @@ CREATE TABLE Admin (
 	Constraint check_status CHECK(status IN('active', 'inactive', 'initial'))
 );
 
-SELECT * FROM ADMIN
+CREATE table Branch (
+    branch_id INT IDENTITY(1,1) PRIMARY KEY,
+    branch_name NVARCHAR(50),
+    branch_address NVARCHAR(100),
+    phone CHAR(10),
+	status varchar(10),
+    open_time VARCHAR(8) DEFAULT '00:00:00',
+    close_time VARCHAR(8) DEFAULT '00:00:00'
+);

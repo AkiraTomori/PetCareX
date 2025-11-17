@@ -5,6 +5,7 @@ const path = require("path");
 const adminRoutes = require("./routes/admin/index.route");
 const clientRoutes = require("./routes/client/index.route");
 
+
 const app = express();
 const port = 5000;
 global.pathAdmin = variableConfig.pathAdmin; //set global for admin routes Ex: http://localhost/admin/dashboard
@@ -15,7 +16,8 @@ app.set("views", path.join(__dirname, "views")); //set absolute path to views
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json()); //get json from Frontend
 
-app.use(`/${variableConfig.pathAdmin}/`, adminRoutes);
+
+app.use(`/${variableConfig.pathAdmin}`, adminRoutes);
 app.use("/", clientRoutes);
 
 app.listen(port, () => {

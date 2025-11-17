@@ -317,7 +317,7 @@ block main
       h2.box-title(
         data-aos-duration="800" 
         data-aos="fade-up"
-        ) Khuyến Mại Bùng Nổ - Đánh Tan Nóng Bức
+        ) Chăm sóc thú cưng cho mọi loại và giống thú cưng
       .swiper.swiper-section-3(
         data-aos-delay="150" 
         data-aos-duration="800" 
@@ -326,32 +326,56 @@ block main
         .swiper-wrapper
           .swiper-slide
             .inner-item
-              a(href="#")
-                img(
-                  alt="" 
-                  src="/assets/images/banner-1.png"
-                  )
+              .review
+                .review-header
+                  img.avatar(src="/assets/images/avatar.png" alt="Avatar")
+                  .reviewer
+                    h4 Nguyễn Thanh Tiến
+                    span.date September 10, 2025
+                .review-rating
+                  span.star ⭐⭐⭐⭐⭐
+                  span.verified ✔️
+                .review-text
+                  p Dịch vụ tuyệt vời, nhân viên thân thiện, bác sĩ nhiệt tình 
           .swiper-slide
             .inner-item
-              a(href="#")
-                img(
-                  alt="" 
-                  src="/assets/images/banner-2.png"
-                  )
+              .review
+                .review-header
+                  img.avatar(src="/assets/images/avatar.png" alt="Avatar")
+                  .reviewer
+                    h4 Nguyễn Thanh Tiến
+                    span.date September 10, 2025
+                .review-rating
+                  span.star ⭐⭐⭐⭐⭐
+                  span.verified ✔️
+                .review-text
+                  p Dịch vụ tuyệt vời, nhân viên thân thiện, bác sĩ nhiệt tình 
           .swiper-slide
             .inner-item
-              a(href="#")
-                img(
-                  alt="" 
-                  src="/assets/images/banner-3.png"
-                  )
+              .review
+                .review-header
+                  img.avatar(src="/assets/images/avatar.png" alt="Avatar")
+                  .reviewer
+                    h4 Nguyễn Thanh Tiến
+                    span.date September 10, 2025
+                .review-rating
+                  span.star ⭐⭐⭐⭐⭐
+                  span.verified ✔️
+                .review-text
+                  p Dịch vụ tuyệt vời, nhân viên thân thiện, bác sĩ nhiệt tình 
           .swiper-slide
             .inner-item
-              a(href="#")
-                img(
-                  alt="" 
-                  src="/assets/images/banner-3.png"
-                  )
+              .review
+                .review-header
+                  img.avatar(src="/assets/images/avatar.png" alt="Avatar")
+                  .reviewer
+                    h4 Nguyễn Thanh Tiến
+                    span.date September 10, 2025
+                .review-rating
+                  span.star ⭐⭐⭐⭐⭐
+                  span.verified ✔️
+                .review-text
+                  p Dịch vụ tuyệt vời, nhân viên thân thiện, bác sĩ nhiệt tình 
         .swiper-pagination
   // End Section 3
   // Section 4
@@ -373,69 +397,93 @@ block main
             a(href="")
               img(
                 alt="" 
-                src="/assets/images/product-1.jpg"
+                src="/assets/images/section4_img1.jpg"
                 )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
           .inner-content
-            h3.inner-title
-              a(href="") Hà Nội - Lào Cai - SaPa 4N3Đ
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
+            h2 Tại sao chọn PET CARE
+            p Chúng tôi tin rằng việc tìm kiếm một người chăm sóc thú cưng chuyên nghiệp và đáng tin cậy phải thật dễ dàng. Vì vậy, mỗi thành viên của PetCare đều là người có kinh nghiệm, yêu thương động vật và luôn tận tâm trong từng dịch vụ chăm sóc.
+        .product-item.reverse
+          .inner-image
+            a(href="")
+              img(
+                alt="" 
+                src="/assets/images/section4_img2.jpg"
+                )
+          .inner-content
+            h2 Cung cấp đầy đủ tất cả các dịch vụ cho chó mèo của bạn
+            p Đến với PetCare thú cưng của bạn sẽ được cung cấp đầy đủ các dịch vụ từ chăm sóc sức khỏe tới làm đẹp, mua sắm đồ dùng, phụ kiện hay thức ăn
+         
+        .product-item
+          .inner-image
+            a(href="")
+              img(
+                alt="" 
+                src="/assets/images/section4_img3.jpg"
+                )
+          .inner-content
+            h2 Bác sĩ thú y được đào tạo bài bản và chuyên nghiệp
+            p Bác thú sỹ và nhân viên spa cắt tỉa lông đều được đào tạo bài bản và chuyên nghiệp
+          //- .inner-button
+          //-   a.button-outline(href="#") Xem tất cả
+
+        //- .product-item
+        //-   .inner-image
+        //-     a(href="")
+        //-       img(
+        //-         alt="" 
+        //-         src="/assets/images/section4_img1.jpg"
+        //-         )
+        //-   .inner-content
+        //-     h2 Tại sao chọn PET CARE
+        //-     p Chúng tôi tin rằng việc tìm kiế
+          //- .inner-discount
+          //-   i.fa-solid.fa-bolt
+          //-   | Giảm -30%
+          //- .inner-content
+          //-   h3.inner-title
+          //-     a(href="") Hà Nội - Lào Cai - SaPa 4N3Đ
+          //-   .inner-prices
+          //-     .inner-price-old
+          //-       | 13.650.000
+          //-       span.inner-unit đ
+          //-     .inner-price-new
+          //-       | 2.590.000
+          //-       span.inner-unit đ
+          //-   .inner-desc
+          //-     .inner-desc-item
+          //-       | Mã Tour:
+          //-       b 123456789
+          //-     .inner-desc-item
+          //-       | Ngày Khởi Hành:
+          //-       b 22/07/2024
+          //-     .inner-desc-item
+          //-       | Thời Gian:
+          //-       b 10 Ngày 9 Đêm
+          //-   .inner-meta
+          //-     .inner-rating
+          //-       .inner-stars
+          //-         i.fa-solid.fa-star
+          //-         i.fa-solid.fa-star
+          //-         i.fa-solid.fa-star
+          //-         i.fa-solid.fa-star
+          //-         i.fa-solid.fa-star
+          //-       .inner-number (5)
+          //-     .inner-stock
+          //-       .inner-label Số chỗ còn:
+          //-       .inner-number 10
+
         // End Product Item
         // Product Item
-        
-      .inner-button
-        a.button-outline(href="#") Xem tất cả
+      
   // End Section 4
+
   // Section 5
-  .section-5(
-    data-aos-duration="800" 
-    data-aos="fade-up"
-    )
-    .container
-      .inner-image
-        a(href="#")
-          img(
-            alt="" 
-            src="/assets/images/banner-4.png"
-            )
-  // End Section 5
-  // Section 6
-  .section-4
+  .section-5
     .container
       h2.box-title(
         data-aos-duration="800" 
         data-aos="fade-up"
-        ) Tour Nước Ngoài
+        ) Dịch vụ của PET CARE
       .inner-wrap(
         data-aos-delay="150" 
         data-aos-duration="800" 
@@ -443,372 +491,29 @@ block main
         )
         // Product Item
         .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-1.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Hà Nội - Lào Cai - SaPa 4N3Đ
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
+          a(href="#") 
+            .inner-image 
+              img(src="/assets/images/section5_img1.jpg", alt="Khám bệnh")
+            .inner-content 
+              h3.inner-title Khám bệnh
+              p.inner-desc Dịch vụ khám sức khỏe tổng quát và điều trị cho thú cưng bởi đội ngũ bác sĩ tận tâm.
         .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-2.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Tour 2024 Phú Quốc - Thiên Đường Đảo Ngọc (3N2D)
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-3.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Combo Đà Nẵng 2024: ĐÀ NẴNG - HỘI AN - BÀ NÀ HILL
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-3.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Combo Đà Nẵng 2024: ĐÀ NẴNG - HỘI AN - BÀ NÀ HILL
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-1.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Hà Nội - Lào Cai - SaPa 4N3Đ
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-2.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Tour 2024 Phú Quốc - Thiên Đường Đảo Ngọc (3N2D)
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-3.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Combo Đà Nẵng 2024: ĐÀ NẴNG - HỘI AN - BÀ NÀ HILL
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-        // Product Item
-        .product-item
-          .inner-image
-            a(href="")
-              img(
-                alt="" 
-                src="/assets/images/product-3.jpg"
-                )
-          .inner-discount
-            i.fa-solid.fa-bolt
-            | Giảm -30%
-          .inner-content
-            h3.inner-title
-              a(href="") Combo Đà Nẵng 2024: ĐÀ NẴNG - HỘI AN - BÀ NÀ HILL
-            .inner-prices
-              .inner-price-old
-                | 13.650.000
-                span.inner-unit đ
-              .inner-price-new
-                | 2.590.000
-                span.inner-unit đ
-            .inner-desc
-              .inner-desc-item
-                | Mã Tour:
-                b 123456789
-              .inner-desc-item
-                | Ngày Khởi Hành:
-                b 22/07/2024
-              .inner-desc-item
-                | Thời Gian:
-                b 10 Ngày 9 Đêm
-            .inner-meta
-              .inner-rating
-                .inner-stars
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                  i.fa-solid.fa-star
-                .inner-number (5)
-              .inner-stock
-                .inner-label Số chỗ còn:
-                .inner-number 10
-        // End Product Item
-      .inner-button
-        a.button-outline(href="#") Xem tất cả
+          a(href="#") 
+            .inner-image 
+              img(src="/assets/images/section5_img2.jpg", alt="Tiêm phòng")
+            .inner-content 
+              h3.inner-title Tiêm phòng
+              p.inner-desc Tiêm phòng định kỳ giúp bảo vệ thú cưng khỏi các bệnh nguy hiểm và tăng cường sức đề kháng.
+        .product-item      
+          a(href="") 
+            .inner-image 
+              img(src="/assets/images/section5_img3.jpg", alt="Khám bệnh")
+            .inner-content 
+              h3.inner-title Mua sắm
+              p.inner-desc Đa dạng sản phẩm chính hãng, đảm bảo an toàn và tiện lợi cho thú cưng của bạn.
+          
   // End Section 6
-  // Section 7
-  .section-5(
-    data-aos-duration="800" 
-    data-aos="fade-up"
-    )
-    .container
-      .inner-image
-        a(href="#")
-          img(
-            alt="" 
-            src="/assets/images/banner-5.png"
-            )
-  // End Section 7
+  
   // Section 8
   .section-8
     .container

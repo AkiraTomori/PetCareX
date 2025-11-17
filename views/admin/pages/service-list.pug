@@ -1,10 +1,7 @@
 extends ../layouts/default.pug
-
-block title
-  title Quản lý danh mục
-
+  
 block main
-  h1.box-title Quản lý danh mục
+  h1.box-title Quản lý dịch vụ
 
   //- Section 4
   .section-4
@@ -45,7 +42,7 @@ block main
         <i class="fa-solid fa-magnifying-glass"></i>
         input(type="text" placeholder="Tìm kiếm")
       .inner-button-create
-        button + Tạo mới
+        a(href=`/${pathAdmin}/service/create`) +Tạo mới
   //- End Section 5
 
   //- Section 6
@@ -58,7 +55,6 @@ block main
               input(type="checkbox" class="inner-check")
             th Tên danh mục
             th Ảnh đại diện
-            th(class="inner-center") Vị trí
             th(class="inner-center") Trạng thái
             th Tạo bởi
             th Cập nhật bởi

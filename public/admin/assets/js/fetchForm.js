@@ -1,5 +1,4 @@
 function sendData(url, data, method = "POST") {
-  console.log(data);
   fetch(`${url}`, {
     method: method,
     headers: { "Content-Type": "application/json" },
@@ -7,6 +6,12 @@ function sendData(url, data, method = "POST") {
   })
     .then((res) => res.json())
     .then((data) => {
-      console.log(data);
+      if (data.code == "success") {
+        console.log(data.message);
+      }
+
+      if (data.code == "error") {
+        console.log(data.message);
+      }
     });
 }

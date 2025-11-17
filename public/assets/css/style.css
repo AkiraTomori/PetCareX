@@ -79,7 +79,7 @@ textarea {
 
 .top-header .inner-item a {
   color: #fffbeb;
-  font-size: 18px; 
+  font-size: 18px;
   text-decoration: none;
   font-weight: 400; /* nếu muốn chữ đậm */
 }
@@ -943,10 +943,18 @@ a.login_button {
   box-shadow: 0px 2.28px 2.28px 0px #00000040;
 }
 
-.section-3 .inner-item img {
+.section-3 .inner-item .review {
+  background-color: #3b3a3a;
+  color: #fff;
+  border-radius: 12px;
+  padding: 20px;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: 500px;
+  box-sizing: border-box;
+
+  /* scroll khi nội dung quá dài */
+  overflow-y: auto;
 }
 
 /* @media (max-width: 991.98px) {
@@ -997,34 +1005,60 @@ a.login_button {
 
 /* Section 4 */
 .section-4 {
-  padding-bottom: 60px;
+  padding: 60px 0;
 }
 
 .section-4 .inner-wrap {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-.section-4 h2.box-title {
-  margin-bottom: 10px; /* khoảng cách dưới tiêu đề */
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
 }
 
 .section-4 p {
   text-align: center;
-  font-size: medium ;
+  font-size: medium;
   font-weight: 250;
-  margin-top: 0; /* bỏ khoảng cách mặc định trên của <p> */
+  margin-top: 0;
 }
-.section-4 .inner-button {
-  margin-top: 30px;
-  text-align: center;
+/* Mỗi mục */
+.section-4 .product-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  padding: 0 200px; /* padding 2 bên nếu muốn */
+  height: 250px;
 }
 
-@media (max-width: 1199.98px) {
-  .section-4 .inner-wrap {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.section-4 .product-item.reverse {
+  flex-direction: row-reverse;
+}
+.section-4 .product-item .inner-image {
+  width: 450px;
+  height: 85%;
+  margin: auto 0;
+}
+
+.section-4 .product-item .inner-image img {
+  height: 100%;
+  display: block;
+  margin: 0 auto;
+}
+
+.section-4 .product-item .inner-content {
+  flex: 1; /* nội dung chiếm phần còn lại */
+}
+
+.section-4 .product-item .inner-content h2 {
+  margin-left: 10px;
+  color: var(--color-primary);
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 40px;
+}
+.section-4 .product-item .inner-content p {
+  color: #757575;
+  text-align: left;
 }
 
 @media (max-width: 767.98px) {
@@ -1053,6 +1087,59 @@ a.login_button {
 
 /* End Section 4 */
 
+/* section 5 */
+.section-5 {
+  padding: 60px 0;
+}
+
+.section-5 .inner-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+}
+
+.section-5 .product-item {
+  width: 280px; /* hoặc dùng flex-basis nếu muốn responsive */
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section-5 .product-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.section-5 .product-item .inner-image img {
+  width: 100%;
+  height: 200px;
+    -fit: cover;
+  display: block;
+}
+
+.section-5 .product-item .inner-content {
+  padding: 15px;
+  text-align: center;
+}
+
+.section-5 .product-item .inner-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.section-5 .product-item .inner-desc {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* End section 5 */
+
 /* Button Outline */
 .button-outline {
   display: inline-block;
@@ -1078,29 +1165,6 @@ a.login_button {
   }
 }
 /* End Button Outline */
-
-/* Section 5 */
-.section-5 {
-  padding-bottom: 60px;
-}
-
-.section-5 .inner-image {
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.section-5 .inner-image img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@media (max-width: 575.98px) {
-  .section-5 {
-    padding-bottom: 45px;
-  }
-}
-/* End Section 5 */
 
 /* Section 8 */
 .section-8 {

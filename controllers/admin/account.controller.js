@@ -6,6 +6,12 @@ module.exports.register = async (req, res) => {
   });
 };
 
+module.exports.login = async (req, res) => {
+  res.render("admin/pages/login.pug", {
+    pageTitle: "Đăng nhập",
+  });
+};
+
 module.exports.registerPost = async (req, res) => {
   console.log(req.body);
   const { fullName, email, password } = req.body;
