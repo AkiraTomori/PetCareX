@@ -44,10 +44,32 @@ if (loginForm) {
       const email = event.target.email.value;
       const password = event.target.password.value;
       const rememberPassword = event.target.rememberPassword.checked;
+      const finalData = {
+        email: email,
+        password: password,
+        rememberPassword: rememberPassword,
+      };
+      fetch("/account/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success for admin") {
+            setNotificationInSession(data.code, data.message);
+            window.location.href = `/${pathAdmin}/dashboard`;
+          }
 
-      console.log(email);
-      console.log(password);
-      console.log(rememberPassword);
+          if (data.code == "success for client") {
+            setNotificationInSession(data.code, data.message);
+            window.location.href = `/`;
+          }
+
+          if (data.code == "error") {
+            notify.error(data.message);
+          }
+        });
     });
 }
 // End Login Form
@@ -126,7 +148,7 @@ if (registerForm) {
         email: email,
         password: password,
       };
-      sendData(`/${pathAdmin}/account/register`, finalData, "POST");
+      sendData(`/account/register`, finalData, "POST");
     });
 }
 // End Register Form
