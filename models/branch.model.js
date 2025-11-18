@@ -18,3 +18,12 @@ module.exports.insertBranch = async (finalData) => {
       VALUES (@branch_name, @branch_address, @phone, @status, @open_time, @close_time)
     `);
 };
+
+module.exports.findAllBranch = async () => {
+  const db = await getDb();
+  const result = await db.request().query(`
+      SELECT*
+      FROM Branch
+    `);
+  return result.recordset; // có thì trả về dòng, không thì null
+};

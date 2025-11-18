@@ -1,8 +1,10 @@
 const branchModel = require("../../models/branch.model");
 
 module.exports.list = async (req, res) => {
+  const branchList = await branchModel.findAllBranch();
   res.render("admin/pages/branch-list.pug", {
     pageTitle: "Chi nhánh",
+    branchList: branchList,
   });
 };
 

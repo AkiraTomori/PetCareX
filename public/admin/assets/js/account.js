@@ -44,10 +44,29 @@ if (loginForm) {
       const email = event.target.email.value;
       const password = event.target.password.value;
       const rememberPassword = event.target.rememberPassword.checked;
-
-      console.log(email);
-      console.log(password);
-      console.log(rememberPassword);
+      const finalData = {
+        email: email,
+        password: password,
+        rememberPassword: rememberPassword,
+      };
+      fetch("/account/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          if (data.code === "success_admin") {
+            setNotificationInSession("success", data.message);
+            window.location.href = `/${pathAdmin}/dashboard`;
+          } else if (data.code === "success_client") {
+            setNotificationInSession("success", data.message);
+            window.location.href = `/`;
+          } else if (data.code === "error") {
+            notify.error(data.message); // hiện ngay trên trang login
+          }
+        });
     });
 }
 // End Login Form
@@ -126,7 +145,7 @@ if (registerForm) {
         email: email,
         password: password,
       };
-      sendData(`/${pathAdmin}/account/register`, finalData, "POST");
+      sendData(`/account/register`, finalData, "POST");
     });
 }
 // End Register Form

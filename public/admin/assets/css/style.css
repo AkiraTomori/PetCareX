@@ -957,7 +957,7 @@ a {
   font-weight: 800;
   font-size: 14px;
   color: var(--color-text);
-  text-align: left;
+  text-align: center;
 }
 
 .table-2 table .inner-center {
@@ -976,7 +976,7 @@ a {
   font-weight: 600;
   font-size: 14px;
   color: var(--color-text);
-  text-align: left;
+  text-align: center;
 }
 
 .table-2 table tbody tr:last-child td {
