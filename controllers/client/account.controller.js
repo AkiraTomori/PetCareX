@@ -1,6 +1,6 @@
 const accountModel = require("../../models/account.model");
 const bcrypt = require("bcryptjs");
-
+const jwt = require("jsonwebtoken");
 const SALT_ROUND = 10;
 async function hashPassword(password) {
   const salt = await bcrypt.genSalt(SALT_ROUND);
@@ -74,40 +74,33 @@ module.exports.loginPost = async (req, res) => {
     return;
   }
 
-  if (existedAccount.role_id == 1) {
+  const token = jwt.sign(
+    {
+      id: existedAccount.account_id,
+      email: existedAccount.email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: rememberPassword ? "7d" : "1d",
+    }
+  );
+
+  res.cookie("token", token, {
+    maxAge: rememberPassword ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: "strict",
+  });
+
+  if (existedAccount.role_id == 2) {
     res.json({
-      code: "success for client",
+      code: "success_admin",
       message: "Đăng nhập thành công",
     });
     return;
   }
 
   res.json({
-    code: "success for admin",
+    code: "success_client",
     message: "Đăng nhập thành công",
   });
-  return;
-
-  // const token = jwt.sign(
-  //   {
-  //     id: existAccount.id,
-  //     email: existAccount.email,
-  //   },
-  //   process.env.JWT_SECRET,
-  //   {
-  //     expiresIn: rememberPassword ? "7d" : "1d",
-  //   }
-  // );
-
-  // res.cookie("token", token, {
-  //   maxAge: rememberPassword ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
-  //   httpOnly: true,
-  //   sameSite: "strict",
-  // });
-
-  // res.json({
-  //   code: "success",
-  //   message: "Đăng nhập thành công",
-  // });
-  // return;
 };

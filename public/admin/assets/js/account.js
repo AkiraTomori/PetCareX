@@ -56,6 +56,7 @@ if (loginForm) {
       })
         .then((res) => res.json())
         .then((data) => {
+          console.log(data);
           if (data.code === "success_admin") {
             setNotificationInSession("success", data.message);
             window.location.href = `/${pathAdmin}/dashboard`;
