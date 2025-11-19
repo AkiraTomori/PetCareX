@@ -1,0 +1,35 @@
+extends ../layouts/default.pug
+
+
+block main
+  h1.box-title Tạo chi nhánh
+
+  .section-8
+    form#branch-edit-form
+      .inner-group(style="display:none")
+        label(class="inner-label" for="id") id
+        input(type="text" id="id" name="id" value=branchInfo.branch_id)
+      .inner-group
+        label(class="inner-label" for="name") Tên chi nhánh
+        input(type="text" id="name" name="name" value=branchInfo.branch_name)
+      .inner-group
+        label(class="inner-label" for="address") Địa chỉ
+        input(type="text" id="address" name="address" value=branchInfo.branch_address)
+      .inner-group
+        label(class="inner-label" for="phone") Số điện thoại liên lạc
+        input(type="tel" id="phone" name="phone" value=branchInfo.phone)
+      .inner-group
+        label(class="inner-label" for="status") Trạng thái
+        select(id="status" name="status")
+          option(value="active" selected=(branchInfo.status == "active" ? true : false)) Hoạt động
+          option(value="inactive" selected=(branchInfo.status == "inactive" ? true : false)) Dừng hoạt động
+      .inner-group
+        label(class="inner-label" for="openTime") Thời gian mở cửa
+        input(type="time" id="openTime" name="openTime" value=branchInfo.open_time)
+      .inner-group
+        label(class="inner-label" for="closeTime") Thời gian đóng cửa
+        input(type="time" id="closeTime" name="closeTime" value=branchInfo.close_time)
+      .inner-button.inner-two-col
+        button Cập nhật
+    .inner-back
+      a(href=`/${pathAdmin}/branch/list`) Quay lại danh sách chi nhánh 

@@ -1,11 +1,14 @@
 const route = require("express").Router();
-const branchController = require("../../controllers/admin/branch.controller")
+const branchController = require("../../controllers/admin/branch.controller");
 
+route.get("/list", branchController.list);
 
-route.get("/list", branchController.list)
+route.get("/create", branchController.create);
 
-route.get("/create", branchController.create)
+route.post("/create", branchController.createPost);
 
-route.post("/create", branchController.createPost)
+route.get("/edit/:id", branchController.edit);
+
+route.patch("/edit/:id", branchController.editPatch);
 
 module.exports = route;

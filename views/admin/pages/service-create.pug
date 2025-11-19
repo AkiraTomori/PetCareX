@@ -10,20 +10,22 @@ block main
         label(class="inner-label" for="name") Tên dịch vụ
         input(type="text" id="name" name="name")
       .inner-group
-        label(class="inner-label" for="parent") Danh mục cha
-        select(id="parent" name="parent")
-          option(value="") -- Chọn danh mục --
-          option(value="") Danh mục 1
-          option(value="") Danh mục 2
-      .inner-group
         label(class="inner-label" for="status") Trạng thái
         select(id="status" name="status")
-          option(value="") Hoạt động
-          option(value="") Dừng hoạt động
+          option(value="active") Hoạt động
+          option(value="inactive") Dừng hoạt động
+      .inner-group
+        label(class="inner-label") Áp dụng cho chi nhánh
+        .inner-checkbox-list
+          each item in allBranch
+            .inner-checkbox-item
+              input(type="checkbox" name="branches" value=item.branch_id)
+              label #{item.branch_name}
+
       .inner-group.inner-two-col
         label(class="inner-label" for="description") Mô tả
         textarea(id="description" textarea-mce name="description")
       .inner-button.inner-two-col
         button Tạo mới
     .inner-back
-      a(href="#") Quay lại danh sách
+      a(href=`/${pathAdmin}/service/list`) Quay lại danh sách

@@ -184,11 +184,82 @@ if (branchCreateFrom) {
       sendData(`/${pathAdmin}/branch/create`, finalData, "POST");
     });
 }
+//End branch create form
+
+//branch Edit Form
+const branchEditForm = document.querySelector("#branch-edit-form");
+if (branchEditForm) {
+  const validation = new JustValidate("#branch-edit-form");
+
+  validation
+    .addField("#name", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập tên danh mục!",
+      },
+    ])
+    .addField("#address", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập đia chỉ!",
+      },
+    ])
+    .addField("#phone", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập số điện thoại liên lạc!",
+      },
+      {
+        validator: (value) => {
+          const phone = value.trim();
+
+          return /^\d{10}$/.test(phone);
+        },
+        errorMessage: "Số điện thoại phải 10 chữ số!",
+      },
+    ])
+    .onSuccess((event) => {
+      const id = event.target.id.value;
+      const name = event.target.name.value;
+      const address = event.target.address.value;
+      const phone = event.target.phone.value;
+      const status = event.target.status.value;
+      const openTime = event.target.openTime.value;
+      const closeTime = event.target.closeTime.value;
+
+      const finalData = {
+        name: name,
+        address: address,
+        phone: phone,
+        status: status,
+        openTime: openTime,
+        closeTime: closeTime,
+      };
+
+      fetch(`/${pathAdmin}/branch/edit/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          }
+
+          if (data.code == "error") {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+//End Branch Edit form
 
 // Category Create Form
-const categoryCreateForm = document.querySelector("#category-create-form");
-if (categoryCreateForm) {
-  const validation = new JustValidate("#category-create-form");
+const serviceCreateForm = document.querySelector("#service-create-form");
+if (serviceCreateForm) {
+  const validation = new JustValidate("#service-create-form");
 
   validation
     .addField("#name", [
@@ -199,22 +270,39 @@ if (categoryCreateForm) {
     ])
     .onSuccess((event) => {
       const name = event.target.name.value;
-      const parent = event.target.parent.value;
-      const position = event.target.position.value;
       const status = event.target.status.value;
-      const avatars = filePond.avatar.getFiles();
-      let avatar = null;
-      if (avatars.length > 0) {
-        avatar = avatars[0].file;
-      }
+      const branches = [];
+      const listElementBranch = serviceCreateForm.querySelectorAll(
+        'input[name="branches"]:checked'
+      );
+      listElementBranch.forEach((input) => {
+        branches.push(input.value);
+      });
       const description = tinymce.get("description").getContent();
 
-      console.log(name);
-      console.log(parent);
-      console.log(position);
-      console.log(status);
-      console.log(avatar);
-      console.log(description);
+      const finalData = {
+        name: name,
+        status: status,
+        branches: branches,
+        description: description,
+      };
+
+      fetch(`/${pathAdmin}/service/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          }
+
+          if (data.code == "error") {
+            notify.error(data.message);
+          }
+        });
     });
 }
 // End Category Create Form

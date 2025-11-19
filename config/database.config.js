@@ -14,7 +14,6 @@ const config = {
 async function getDb() {
   try {
     const pool = await sql.connect(config);
-    console.log("Connect database successfully");
     return pool;
   } catch (error) {
     console.error("Error when connecting to database:", error);

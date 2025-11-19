@@ -140,3 +140,23 @@ VALUES
      'active',
      '08:00:00',
      '21:00:00');
+
+
+CREATE TABLE Service (
+    service_id INT IDENTITY(1,1) PRIMARY KEY,
+    service_name NVARCHAR(50),
+    status VARCHAR(10),
+    description NVARCHAR(100)
+);
+
+CREATE TABLE ServiceBranch (
+    service_id INT NOT NULL,
+    branch_id INT NOT NULL,
+    CONSTRAINT PK_ServiceBranch PRIMARY KEY (service_id, branch_id),
+    
+    CONSTRAINT FK_ServiceBranch_Service FOREIGN KEY (service_id)
+        REFERENCES Service(service_id),
+
+    CONSTRAINT FK_ServiceBranch_Branch FOREIGN KEY (branch_id)
+        REFERENCES Branch(branch_id)
+);

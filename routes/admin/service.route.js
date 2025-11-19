@@ -7,6 +7,8 @@ route.get("/list", serviceController.list)
 
 route.get("/create", serviceController.create)
 
+route.post("/create", serviceController.createPost)
+
 
 
 module.exports = route;
