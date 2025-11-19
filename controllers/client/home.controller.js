@@ -1,5 +1,5 @@
 module.exports.home = async (req, res) => {
-  res.render("client/page/home", { pageTitle: "Trang chủ" });
+  res.render("client/pages/home", { pageTitle: "Trang chủ" });
 };
 
 

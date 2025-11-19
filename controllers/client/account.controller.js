@@ -8,7 +8,7 @@ async function hashPassword(password) {
 }
 
 module.exports.register = async (req, res) => {
-  res.render("client/page/register", { pageTitle: "Đăng ký" });
+  res.render("client/pages/register", { pageTitle: "Đăng ký" });
 };
 
 module.exports.registerPost = async (req, res) => {
@@ -46,7 +46,7 @@ module.exports.registerPost = async (req, res) => {
 };
 
 module.exports.login = async (req, res) => {
-  res.render("client/page/login", { pageTitle: "Đăng nhập" });
+  res.render("client/pages/login", { pageTitle: "Đăng nhập" });
 };
 
 module.exports.loginPost = async (req, res) => {

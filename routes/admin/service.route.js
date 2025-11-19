@@ -7,6 +7,6 @@ route.get("/list", serviceController.list)
 
 route.get("/create", serviceController.create)
 
-route.get("/buyProduct", serviceController.buyProduct)
+
 
 module.exports = route;
