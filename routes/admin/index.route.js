@@ -2,16 +2,20 @@ const route = require("express").Router();
 const authMiddleware = require("../../middleware/auth.middleware.js");
 const dashboardRouters = require("./dashboard.route");
 const serviceRouters = require("./service.route");
-const tourRouters = require("./tour.route");
 const branchRouters = require("./branch.route");
+const userRouters = require("./user.route");
+const settingRouters = require("./setting.route");
 
 route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 
 route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 
-route.use("/tour", authMiddleware.verifyAdminToken, tourRouters);
 
-route.use("/branch", authMiddleware.verifyAdminToken, branchRouters);
+route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
+
+route.use("/user", authMiddleware.verifyAdminToken, userRouters); 
+
+route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
 
 route.use((req, res) => {
   res.render("admin/pages/error-404", {

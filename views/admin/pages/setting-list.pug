@@ -1,7 +1,6 @@
 extends ../layouts/default.pug
 
-block title
-  title Cài đặt chung
+
 
 block main
   h1.box-title Cài đặt chung
@@ -11,7 +10,7 @@ block main
     a(href="#" class="inner-item")
       .inner-icon <i class="fa-solid fa-info"></i>
       .inner-text Thông tin website
-    a(href="#" class="inner-item")
+    a(href=`/${pathAdmin}/setting/account-staff/list` class="inner-item")
       .inner-icon <i class="fa-solid fa-user-tie"></i>
       .inner-text Tài khoản quản trị
     a(href="#" class="inner-item")

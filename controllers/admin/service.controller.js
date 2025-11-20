@@ -1,6 +1,5 @@
 const branchModel = require("../../models/branch.model");
 const serviceModel = require("../../models/service.model");
-const { all } = require("../../routes/admin/service.route");
 
 module.exports.list = async (req, res) => {
   const allService = await serviceModel.findAllService();

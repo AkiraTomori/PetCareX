@@ -1,7 +1,5 @@
 extends ../layouts/default.pug
 
-block title
-  title Tài khoản quản trị
 
 block main
   h1.box-title Tài khoản quản trị
@@ -16,10 +14,6 @@ block main
           option(value="") Trạng thái
           option(value="") Hoạt động
           option(value="") Tạm dừng
-      .inner-item.inner-date
-        input(type="date")
-        span -
-        input(type="date")
       .inner-item
         select
           option(value="") Nhóm quyền
@@ -46,7 +40,7 @@ block main
         <i class="fa-solid fa-magnifying-glass"></i>
         input(type="text" placeholder="Tìm kiếm")
       .inner-button-create
-        button + Tạo mới
+        a(href=`/${pathAdmin}/setting/account-staff/create`)  + Tạo mới
   //- End Section 5
 
   //- Section 6
@@ -63,7 +57,6 @@ block main
             th Số điện thoại
             th Nhóm quyền
             th Chức vụ
-            th Trạng thái
             th Hành động
         tbody
           tr
@@ -76,8 +69,7 @@ block main
             td 01234567890
             td Quản trị viên
             td Giám đốc
-            td
-              .badge.badge-green Hoạt động
+ 
             td
               .inner-buttons
                 button(class="inner-edit") <i class="fa-regular fa-pen-to-square"></i>
