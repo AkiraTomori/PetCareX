@@ -1,4 +1,4 @@
-module.exports.buyProduct = async (req, res) => {
+module.exports.buyProduct = (req, res) => {
   // DỮ LIỆU MẪU
   const products = [
     {
@@ -40,3 +40,15 @@ module.exports.buyProduct = async (req, res) => {
     products, // truyền xuống view
   });
 };
+
+module.exports.examine = (req, res) => {
+  res.render("client/pages/examine", {
+    pageTitle: "Đặt khám"
+  });
+}
+
+module.exports.inoculate = (req, res) => {
+  res.render("client/pages/inoculate", {
+    pageTitle: "Tiêm phòng"
+  })
+}

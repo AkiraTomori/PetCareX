@@ -1,0 +1,84 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb (Giữ nguyên component của bạn)
+  .box-breadcrumb
+    .inner-image
+      img(src="https://images.unsplash.com/photo-1606425271394-c3ca9aa1fc06?q=80&w=1600&auto=format&fit=crop" alt="Background")
+    .inner-content
+      .container
+        h1.inner-title Đặt Lịch Khám Bệnh
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Dịch vụ
+          span Đặt lịch khám
+
+  //- 2. Form Section (Căn giữa)
+  section.section-examine
+    .container
+      //- inner-wrap ở đây đóng vai trò là cái thẻ (Card) chứa form nằm giữa
+      .inner-wrap
+        .inner-head
+          h2.inner-title Điền Thông Tin Đặt Lịch
+          p.inner-desc Quý khách vui lòng điền đầy đủ thông tin để dịch vụ chúng tôi phục vụ tốt nhất.
+
+        form(action="/service/examine" method="POST")
+          input(type="hidden" name="serviceType" value="KhamBenh")
+
+          //- Hàng 1: Chi nhánh & Thời gian
+          .inner-row
+            .inner-item
+              label.inner-label(for="branch") Chi Nhánh <span style="color: red">*</span>
+              select.inner-input(name="branch" required)
+                option(value="" disabled selected) -- Chọn chi nhánh --
+                option(value="CN01") PetCareX Quận 1 - TP.HCM
+                option(value="CN02") PetCareX Quận 5 - TP.HCM
+                option(value="CN03") PetCareX Hà Nội
+            
+            .inner-item
+              label.inner-label(for="time") Thời gian hẹn <span style="color: red">*</span>
+              //- ID dùng cho Flatpickr
+              input.inner-input#appointmentTime(type="text" name="appointmentTime" placeholder="Chọn ngày giờ..." required)
+
+          //- Hàng 2: Chủ nuôi & SĐT
+          .inner-row
+            .inner-item
+              label.inner-label Họ tên chủ nuôi <span style="color: red">*</span>
+              input.inner-input(type="text" name="fullName" placeholder="Nguyễn Văn A" required)
+            
+            .inner-item
+              label.inner-label Số điện thoại <span style="color: red">*</span>
+              input.inner-input(type="tel" name="phone" placeholder="0909xxxxxx" required)
+
+          //- Hàng 3: Thú cưng & Loài
+          .inner-row
+            .inner-item
+              label.inner-label Tên thú cưng <span style="color: red">*</span>
+              input.inner-input(type="text" name="petName" required)
+            
+            .inner-item
+              label.inner-label Loài <span style="color: red">*</span>
+              select.inner-input(name="petSpecies" required)
+                option(value="Cho") Chó
+                option(value="Meo") Mèo
+                option(value="Chim") Chim
+                option(value="Tho") Thỏ
+
+          //- Hàng 4: Bác sĩ (Full width)
+          .inner-row
+             .inner-item.full-width
+                label.inner-label Bác sĩ phụ trách (Tùy chọn)
+                select.inner-input(name="doctorId")
+                  option(value="") -- Mặc định (Ngẫu nhiên) --
+                  option(value="BS01") BS. Nguyễn Văn A
+                  option(value="BS02") BS. Trần Thị B
+
+          //- Hàng 5: Triệu chứng (Full width)
+          .inner-row
+            .inner-item.full-width
+              label.inner-label Triệu chứng / Ghi chú thêm
+              textarea.inner-input(name="symptoms" rows="3" placeholder="Mô tả tình trạng sức khỏe hiện tại...")
+
+          //- Nút Submit
+          .inner-button-wrap
+            button(type="submit") Xác Nhận Đặt Lịch
