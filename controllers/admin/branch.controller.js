@@ -35,6 +35,7 @@ module.exports.edit = async (req, res) => {
     branchInfo: existedBranch,
   });
 };
+
 module.exports.editPatch = async (req, res) => {
   try {
     const { id } = req.params;

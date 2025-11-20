@@ -43,3 +43,46 @@ module.exports.createPost = async (req, res) => {
     });
   }
 };
+
+module.exports.edit = async (req, res) => {
+  const { id } = req.params;
+  const allBranch = await branchModel.findAllBranchWithStatus("active");
+  const serviceInfo = await serviceModel.findServiceWithID(id);
+  const serviceBranch = await serviceModel.findServiceBranchWithID(id);
+
+  const serviceBelongsBranches = serviceBranch.map((item) => item.branch_id);
+
+  res.render("admin/pages/service-edit.pug", {
+    pageTitle: "Chỉnh sửa dịch vụ",
+    allBranch: allBranch,
+    serviceInfo: serviceInfo,
+    serviceBelongsBranches: serviceBelongsBranches,
+  });
+};
+
+module.exports.editPatch = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { branches } = req.body;
+    delete req.body.branches;
+
+    await serviceModel.updateService(id, req.body);
+
+    await serviceModel.deleteServiceBranch(Number(id));
+    if (Array.isArray(branches) && branches.length > 0) {
+      for (const branchId of branches) {
+        await serviceModel.insertServiceBranch(id, Number(branchId));
+      }
+    }
+
+    res.json({
+      code: "success",
+      message: "Cập nhật thành công",
+    });
+  } catch (error) {
+    res.json({
+      code: "error",
+      message: "Bản ghi không hợp lệ",
+    });
+  }
+};

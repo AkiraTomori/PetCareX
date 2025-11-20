@@ -1,0 +1,34 @@
+extends ../layouts/default.pug
+
+
+block main
+  h1.box-title Chỉnh sửa dịch vụ
+
+  .section-8
+    form#service-edit-form
+      .inner-group(style="display:none")
+        label(class="inner-label" for="id") ID
+        input(type="text" id="id" name="id" value=serviceInfo.service_id)
+      .inner-group
+        label(class="inner-label" for="name") Tên dịch vụ
+        input(type="text" id="name" name="name" value=serviceInfo.service_name)
+      .inner-group
+        label(class="inner-label" for="status") Trạng thái
+        select(id="status" name="status")
+          option(value="active" selected=(serviceInfo.status == "active" ? true : false)) Hoạt động
+          option(value="inactive" selected=(serviceInfo.status == "inactive" ? true : false)) Dừng hoạt động
+      .inner-group
+        label(class="inner-label") Áp dụng cho chi nhánh
+        .inner-checkbox-list
+          each item in allBranch
+            .inner-checkbox-item
+              input(type="checkbox" name="branches" value=item.branch_id checked=(serviceBelongsBranches.includes(item.branch_id)))
+              label #{item.branch_name}
+
+      .inner-group.inner-two-col
+        label(class="inner-label" for="description") Mô tả
+        textarea(id="description" textarea-mce name="description") #{serviceInfo.description}
+      .inner-button.inner-two-col
+        button Cập nhật
+    .inner-back
+      a(href=`/${pathAdmin}/service/list`) Quay lại danh sách

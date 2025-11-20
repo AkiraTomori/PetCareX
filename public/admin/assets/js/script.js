@@ -305,7 +305,61 @@ if (serviceCreateForm) {
         });
     });
 }
-// End Category Create Form
+// End service Create Form
+
+// service Edit Form
+const serviceEditForm = document.querySelector("#service-edit-form");
+if (serviceEditForm) {
+  const validation = new JustValidate("#service-edit-form");
+
+  validation
+    .addField("#name", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập tên danh mục!",
+      },
+    ])
+    .onSuccess((event) => {
+      const id = event.target.id.value;
+      const name = event.target.name.value;
+      const status = event.target.status.value;
+      const branches = [];
+      const listElementBranch = serviceEditForm.querySelectorAll(
+        'input[name="branches"]:checked'
+      );
+      listElementBranch.forEach((input) => {
+        branches.push(input.value);
+      });
+      const description = tinymce
+        .get("description")
+        .getContent({ format: "text" });
+
+      const finalData = {
+        name: name,
+        status: status,
+        branches: branches,
+        description: description,
+      };
+
+      fetch(`/${pathAdmin}/service/edit/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          }
+
+          if (data.code == "error") {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+// End Category Edit Form
 
 // Tour Create Form
 const tourCreateForm = document.querySelector("#tour-create-form");
