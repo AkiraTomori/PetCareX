@@ -52,3 +52,9 @@ module.exports.inoculate = (req, res) => {
     pageTitle: "Tiêm phòng"
   })
 }
+
+module.exports.infovaccine = (req, res) => {
+  res.render("client/pages/infovaccine", {
+    pageTitle: "thông tin chi tiết vaccine"
+  })
+}

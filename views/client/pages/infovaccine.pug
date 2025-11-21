@@ -1,0 +1,192 @@
+extends ../layouts/default.pug
+
+block main
+  // Bootstrap CSS
+  link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css', rel='stylesheet')
+  link(rel='stylesheet', href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css')
+
+  .container.py-4.infovaccine-page
+
+    // Breadcrumb
+    nav(aria-label="breadcrumb" class="mb-4")
+      ol.breadcrumb.mb-0
+        li.breadcrumb-item
+          a(href="/") Trang chủ
+        li.breadcrumb-item
+          a(href="#") Bệnh viện Vũng Tàu
+        li.breadcrumb-item.active(aria-current="page") Thông tin chi tiết vaccine
+
+    .row.g-4
+      // Cột trái
+      .col-lg-4
+        .border.rounded-4.shadow-sm.bg-white.h-100
+          .bg-info.bg-gradient.text-white.fw-semibold.rounded-top-4.px-4.py-2
+            | Thông tin cơ sở y tế
+          .px-4.py-3
+            h6.mb-2
+              i.bi.bi-building.me-2
+              | Bệnh viện Vũng Tàu
+              i.bi.bi-patch-check-fill.text-primary.ms-1
+            p.mb-0.small.text-muted
+              | 27 Đường 2/9, Phường Phước Thắng, TP. Hồ Chí Minh
+              | (Địa chỉ cũ: Số 27, Đường 2/9, Phường 11, Thành phố Vũng Tàu)
+
+      // Cột phải
+      .col-lg-8
+        .border.rounded-4.shadow-sm.bg-white.h-100
+          .bg-info.bg-gradient.text-white.fw-semibold.rounded-top-4.px-4.py-2
+            | Vui lòng chọn dịch vụ
+
+          .px-4.py-3
+            // Header bảng
+            .row.fw-semibold.border-bottom.pb-2.mb-3
+              .col-1 #
+              .col-7 Tên dịch vụ
+              .col-4.text-end Giá tiền
+
+            // Dòng dịch vụ
+            .row.align-items-center
+              .col-1 1
+              .col-7
+                .fw-semibold Tiêm chủng Sởi đơn
+                .fst-italic.small.text-muted
+                  | Lịch khám: Thứ 2, 3, 4, 5, 6 (MVVAC - Việt Nam)
+              .col-4.text-end
+                .small.mb-2
+                  | Thanh toán tại
+                  br
+                  | cơ sở
+
+                button.btn.btn-outline-info.btn-sm.rounded-pill(
+                  data-bs-toggle="modal",
+                  data-bs-target="#vaccineDetailModal"
+                ) Chi tiết
+
+                button.btn.btn-info.btn-sm.text-white.rounded-pill.ms-1(
+                  data-bs-toggle="modal",
+                  data-bs-target="#bookingModal"
+                ) Đặt khám ngay
+
+        // Modal Thông tin vắc-xin
+        .modal.fade#vaccineDetailModal(tabindex='-1' aria-labelledby='vaccineDetailLabel' aria-hidden='true')
+          .modal-dialog.modal-lg.modal-dialog-centered
+            .modal-content.border-0.rounded-4
+              .modal-header.bg-info.bg-gradient.text-white.rounded-top-4
+                h5.modal-title.fw-semibold#vaccineDetailLabel Thông tin vắc-xin
+                button.btn-close.btn-close-white(type="button" data-bs-dismiss="modal" aria-label="Close")
+
+              .modal-body
+                p
+                  strong - Vaccin:
+                  br
+                  | VA - Mengoc BC
+
+                p
+                  strong - Phòng bệnh:
+                  | Não mô cầu BC
+
+                p
+                  strong - Nước sản xuất:
+                  | Cuba
+
+                p
+                  strong - Chỉ định:
+                  | Lịch tiêm áp dụng cho trẻ từ 6 tháng tuổi...
+                  br
+                  | Gồm 2 liều cơ bản, khoảng cách 6–8 tuần
+
+                p
+                  strong - Giá:
+                  | 232.000 VNĐ
+                  span.fst-italic.text-muted (cập nhật 20/6/2022)
+
+                p
+                  strong - Tình trạng:
+                  | Còn hàng
+
+                p.mt-3.mb-0
+                  strong Ghi chú:
+                  | Bảng giá đã bao gồm phí khám.
+
+              .modal-footer.border-0
+                button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Đóng
+
+
+        // Modal Đặt Lịch
+        .modal.fade#bookingModal(tabindex='-1' aria-labelledby='bookingModalLabel' aria-hidden='true')
+          .modal-dialog.modal-lg.modal-dialog-centered
+            .modal-content.rounded-4.shadow
+              .modal-header
+                h5.modal-title.fw-bold#bookingModalLabel Đặt Lịch Tiêm Chủng
+                button.btn-close(type="button" data-bs-dismiss="modal")
+
+              .modal-body
+                form
+                  input(type="hidden", name="serviceType", value="KhamBenh")
+
+                  .row.g-3
+                    .col-md-6
+                      label.form-label.fw-bold Chi Nhánh 
+                        span.text-danger *
+                      p Thành phố Hồ Chí Minh
+
+                    .col-md-6
+                      label.form-label.fw-bold Tên vaccine
+                        span.text-danger *
+                      p Vaccine 5 trong 1 (DHPPi)
+
+                    .col-md-3
+                      label.form-label.fw-bold Ngày tiêm
+                        span.text-danger *
+                      input#appointmentDate.form-control(type='date' required)
+
+                    .col-md-3
+                      label.form-label.fw-bold Giờ tiêm
+                        span.text-danger *
+                      select.form-select(required)
+                        option(value='Cho') Sáng 8 giờ
+                        option(value='Meo') Chiều 2 giờ
+                        option(value='Chim') Sáng 10 giờ
+                        option(value='Tho') Chiều 3 giờ
+
+                    .col-md-6
+                      label.form-label.fw-bold Số Điện Thoại 
+                        span.text-danger *
+                      input.form-control(type='tel' placeholder='090xxxxxxx' required)
+
+                    .col-md-4
+                      label.form-label.fw-bold Tên Thú Cưng 
+                        span.text-danger *
+                      input.form-control(type='text' required)
+
+                    .col-md-4
+                      label.form-label.fw-bold Loài 
+                        span.text-danger *
+                      select.form-select(required)
+                        option(value='Cho') Chó
+                        option(value='Meo') Mèo
+                        option(value='Chim') Chim
+                        option(value='Tho') Thỏ
+
+                    .col-md-4
+                      label.form-label.fw-bold Bác Sĩ (Tùy chọn)
+                      select.form-select
+                        option(value='') -- Mặc định --
+                        option(value='BS01') BS. Nguyễn Văn A
+                        option(value='BS02') BS. Trần Thị B
+
+                    .col-12
+                      label.form-label.fw-bold Mô Tả Triệu Chứng / Lý Do Tiêm 
+                        span.text-danger *
+                      textarea.form-control(rows="3" placeholder="Ví dụ: Bỏ ăn…" required)
+                      .form-text Thông tin giúp bác sĩ hiểu rõ hơn.
+
+                    .col-12.mt-4.text-center
+                      button.btn.btn-primary.btn-lg.px-5.shadow(type='submit') Xác Nhận Đặt Lịch Tiêm
+
+    .mt-4
+      a.text-decoration-none.text-info.fw-semibold(href="/service/inoculate")
+        i.bi.bi-arrow-left-circle.me-1
+        | Quay lại
+
+  script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js")

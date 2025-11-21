@@ -1,3 +1,109 @@
 extends ../layouts/default.pug
 
-block main 
+block main
+  // Bootstrap CSS
+  link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css', rel='stylesheet')
+  link(rel='stylesheet', href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css')
+
+  .container-fluid.section-background
+    .row.justify-content-center.align-items-center
+      .col-lg-5.mb-12.border.border-2.rounded-5.p-3.m-4.bg-white
+        h2 Đặt lịch tiêm chủng cho thú cưng
+        p
+          i.bi.bi-patch-check-fill
+          |  Chủ động tìm hiểu, lựa chọn loại tiêm chủng phù hợp với nhu cầu
+        p
+          i.bi.bi-patch-check-fill
+          |  Được hoàn phí nếu hủy phiếu
+        p
+          i.bi.bi-patch-check-fill
+          |  Nhiều lựa chọn cơ sở công, tư, mức phí phù hợp
+        p
+          i.bi.bi-patch-check-fill
+          |  Giảm thiểu việc thiếu Vắc Xin theo mùa
+        p
+          i.bi.bi-patch-check-fill
+          |  Được hưởng chính sách hoàn tiền khi đặt lịch trên Carexpet
+        hr
+        p
+          | Liên hệ chuyên gia để tư vấn thêm 
+          i.bi.bi-telephone-forward.text-primary
+          |  0912345678
+
+      .col-lg-2.mb-12
+        img.img-fluid.rounded-fill(src='/assets/images/bannervaccinepage.png', alt='logo')
+
+  .container
+    .row.justify-content-center.align-items-center.mb-4.mt-5
+      .col-lg-2.mb-12
+        select.form-control.form-control-lg.rounded-3
+          option(value='all') Tất cả thú cưng
+          option(value='dog') Chó
+          option(value='cat') Mèo
+      .col-lg-4.mb-12
+        input.form-control.form-control-lg.rounded-3(type='text', placeholder='tìm thuốc tiêm')
+      .col-lg-2.mb-12
+        select.form-control.form-control-lg.rounded-3
+          option(value='all') Tất cả địa điểm
+          option(value='hcm') TP. Hồ Chí Minh
+          option(value='ct') TP. Cần Thơ
+
+    .row.justify-content-center.align-items-center.mb-4.mt-5
+      .col-lg-4.mb-12
+        button.form-control.btn.btn-primary.btn-lg.rounded-pill.toggle-btn.active(type='button') Mũi Tiêm Lẻ
+      .col-lg-4.mb-12
+        button.form-control.btn.btn-primary.btn-lg.rounded-pill.toggle-btn(type='button') Gói Tiêm
+
+    // Sản phẩm 1
+    .row.justify-content-center.mb-4.mt-5
+      .col-lg-6.border.border-2.rounded-5.p-3
+        .row.align-items-center
+          .col-lg-3
+            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
+          .col-lg-9
+            h2 Vaccine 5 trong 1 (DHPPi)
+            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
+            .row.mt-2
+              .col-lg-7
+                p Giá: 150.000 VND
+              .col-lg-5.text-end
+                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+
+    // Sản phẩm 2
+    .row.justify-content-center.mb-4.mt-5
+      .col-lg-6.border.border-2.rounded-5.p-3
+        .row.align-items-center
+          .col-lg-3
+            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
+          .col-lg-9
+            h2 Vaccine Lẻ (DHPPi)
+            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
+            .row.mt-2
+              .col-lg-7
+                p Giá: 150.000 VND
+              .col-lg-5.text-end
+                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+
+    // Sản phẩm 3
+    .row.justify-content-center.mb-4.mt-5
+      .col-lg-6.border.border-2.rounded-5.p-3
+        .row.align-items-center
+          .col-lg-3
+            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
+          .col-lg-9
+            h2 Tiêm chủng Sởi đơn
+            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
+            .row.mt-2
+              .col-lg-7
+                p Giá: 150.000 VND
+              .col-lg-5.text-end
+                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+
+  script.
+    const toggleButtons = document.querySelectorAll('.toggle-btn');
+    toggleButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
