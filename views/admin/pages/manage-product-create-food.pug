@@ -1,0 +1,42 @@
+extends ../layouts/default.pug
+
+
+block main
+  h1.box-title Tạo mới thức ăn
+
+  .section-8
+    form#branch-create-form
+      .inner-group
+        label(class="inner-label" for="name") Tên thức ăn
+        input(type="text" id="name" name="name")
+      .inner-group
+        label(class="inner-label" for="price") Giá bán
+        input(type="text" id="price" name="price")
+      .inner-group
+        label(class="inner-label" for="stock") Số lượng tồn kho
+        input(type="tel" id="stock" name="stock")
+      .inner-group
+        label(class="inner-label" for="min_age") Độ tuổi tối thiểu (tháng)
+        input(type="text" id="min_age" name="min_age")
+      .inner-group
+        label(class="inner-label" for="max_age") Độ tuổi tối đa (tháng)
+        input(type="text" id="max_age" name="max_age")
+      .inner-group
+        label(class="inner-label" for="species") Loài
+        input(type="text" id="species" name="species")
+      .inner-group
+        label(class="inner-label" for="breed") Giống
+        input(type="text" id="breed" name="breed")
+      .inner-group
+        label(class="inner-label" for="weight") Cân nặng (kg)
+        input(type="text" id="weight" name="weight")
+      .inner-group
+        label(class="inner-label" for="entry_date") Ngày nhập
+        input(type="text" id="entry_date" name="entry_date")
+      .inner-group
+        label(class="inner-label" for="expiry_date") Ngày hết hạn
+        input(type="text" id="expiry_date" name="expiry_date")
+      .inner-button.inner-two-col
+        button Tạo mới
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product/food/list`) Quay lại danh sách thức ăn 

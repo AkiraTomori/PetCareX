@@ -1,0 +1,60 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Danh sách thức ăn
+
+  //- Section: Thanh action phía trên
+  .section-5
+    .inner-wrap
+      .inner-search
+        <i class="fa-solid fa-magnifying-glass"></i>
+        input(type="text" name="keyword" placeholder="Tìm kiếm theo tên thức ăn...")
+
+      .inner-button-create
+        a(href=`/${pathAdmin}/manage/product/food/create`) +Tạo mới thức ăn
+
+  //- Section: Bảng danh sách thức ăn
+  .section-6
+    .table-2
+      table
+        thead
+          tr
+            th Tên thức ăn
+            th Giá bán
+            th Số lượng tồn kho
+            th Độ tuổi tối thiểu (tháng)
+            th Độ tuổi tối đa (tháng)
+            th Loài
+            th Giống
+            th Cân nặng (kg)
+            th Ngày nhập
+            th Ngày hết hạn
+            th Hành động
+        tbody
+          if foods && foods.length
+            each item in foods
+              tr
+                td #{item.name}
+                td #{item.price}
+                td #{item.stock}
+                td #{item.min_age}
+                td #{item.max_age}
+                td #{item.species}
+                td #{item.breed}
+                td #{item.weight}
+                td #{item.entry_date}
+                td #{item.expiry_date}
+                td
+                  .inner-buttons
+                    a.inner-edit(href=`/${pathAdmin}/manage/product/food/edit/${item.id}`)
+                      <i class="fa-regular fa-pen-to-square"></i> Sửa
+                    button.inner-delete(type="button" data-id=item.id)
+                      <i class="fa-regular fa-trash-can"></i> Xóa
+          else
+            tr
+              td(colspan="11") Không có thức ăn nào trong hệ thống.
+
+  //- Section: Quay lại trang chọn loại sản phẩm (tuỳ chọn)
+  .section-7
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product`) ← Quay lại chọn loại sản phẩm

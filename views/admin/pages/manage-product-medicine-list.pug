@@ -1,0 +1,60 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Danh sách thuốc
+
+  //- Thanh action phía trên
+  .section-5
+    .inner-wrap
+      .inner-search
+        <i class="fa-solid fa-magnifying-glass"></i>
+        input(type="text" name="keyword" placeholder="Tìm kiếm theo tên thuốc...")
+
+      .inner-button-create
+        a(href=`/${pathAdmin}/manage/product/medicine/create`) +Tạo mới thuốc
+
+  //- Bảng danh sách thuốc
+  .section-6
+    .table-2
+      table
+        thead
+          tr
+            th Tên thuốc
+            th Giá bán
+            th Số lượng tồn kho
+            th Độ tuổi tối thiểu (tháng)
+            th Độ tuổi tối đa (tháng)
+            th Loài
+            th Giống
+            th Nguồn gốc
+            th Ngày nhập
+            th Ngày hết hạn
+            th Hành động
+        tbody
+          if medicines && medicines.length
+            each item in medicines
+              tr
+                td #{item.name}
+                td #{item.price}
+                td #{item.stock}
+                td #{item.min_age}
+                td #{item.max_age}
+                td #{item.species}
+                td #{item.breed}
+                td #{item.origin}
+                td #{item.entry_date}
+                td #{item.expiry_date}
+                td
+                  .inner-buttons
+                    a.inner-edit(href=`/${pathAdmin}/manage/product/medicine/edit/${item.id}`)
+                      <i class="fa-regular fa-pen-to-square"></i> Sửa
+                    button.inner-delete(type="button" data-id=item.id)
+                      <i class="fa-regular fa-trash-can"></i> Xóa
+          else
+            tr
+              td(colspan="11") Không có thuốc nào trong hệ thống.
+
+  //- Quay lại trang chọn loại sản phẩm
+  .section-7
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product`) ← Quay lại chọn loại sản phẩm

@@ -2,19 +2,19 @@ extends ../layouts/default
 
 block main
   .container
-    // Tiêu đề trang
+    //- // Tiêu đề trang
     .row.mb-4
       .col-12
         h1.box-title.mb-2 Mua hàng
         p.lead.mb-0 Chọn sản phẩm và số lượng để thêm vào giỏ hàng.
 
-    // Khối card chính: search + bảng sản phẩm
+    //- // Khối card chính: search + bảng sản phẩm
     .row
       .col-12
         .card
           .card-body
             form#buyForm
-              // Thanh tìm kiếm
+              //- Thanh tìm kiếm
               .row.g-3
                 .col-12.col-md-6.col-lg-4
                   label.form-label.mb-1(for='search') Tìm kiếm sản phẩm
@@ -23,12 +23,12 @@ block main
                       i.fa-solid.fa-magnifying-glass
                     input#search.form-control(
                       type='search'
-                      placeholder='Tìm kiếm theo mã hoặc tên...'
+                      placeholder='Nhập mã hoặc tên...'
                     )
 
-              // Bảng danh sách sản phẩm
+              //- Bảng danh sách sản phẩm
               .table-responsive.mt-4
-                table.table.table-hover.align-middle.mb-0
+                table.table.table-hover.align-middle.mb-0.table-fixed.w-100
                   thead
                     tr
                       th Mã
@@ -39,7 +39,7 @@ block main
                       th.text-center Số lượng mua
                       th.text-center Thao tác
                   tbody
-                    if products && products.length
+                    if !empty
                       each product in products
                         tr(data-id=product.id)
                           td= product.code
@@ -62,7 +62,25 @@ block main
                       tr
                         td.text-center(colspan='7') Không có sản phẩm
 
-            // Nút mua ngay
+              //- PHÂN TRANG
+              //- PHÂN TRANG
+              if page_numbers && page_numbers.length > 1
+                nav.mt-4
+                  ul.pagination.justify-content-center.list-unstyled
+                    //- Nút Previous
+                    li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+                      a.page-link(href='?page=' + (currentPage - 1)) &laquo;
+
+                    //- Các số trang
+                    each p in page_numbers
+                      li.page-item(class=(p.isCurrent ? 'active' : ''))
+                        a.page-link(href='?page=' + p.value)= p.value
+
+                    //- Nút Next
+                    li.page-item(class=(currentPage === nPages ? 'disabled' : ''))
+                      a.page-link(href='?page=' + (currentPage + 1)) &raquo;
+
+            //- Nút mua ngay
             .d-flex.justify-content-end.mt-4
               button.btn.btn-success.btn-lg#buyNow(type='button')
                 i.fa-solid.fa-bag-shopping.me-2

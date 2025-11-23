@@ -1,0 +1,30 @@
+extends ../layouts/default.pug
+
+
+block main
+  h1.box-title Tạo mới phụ kiện
+
+  .section-8
+    form#branch-create-form
+      .inner-group
+        label(class="inner-label" for="name") Tên phụ kiện
+        input(type="text" id="name" name="name")
+      .inner-group
+        label(class="inner-label" for="price") Giá bán
+        input(type="text" id="price" name="price")
+      .inner-group
+        label(class="inner-label" for="stock") Số lượng tồn kho
+        input(type="tel" id="stock" name="stock")
+      .inner-group 
+        label(class="inner-label" for="material") Chất liệu
+        input(type="text" id="material" name="material")
+      .inner-group
+        label(class="inner-label" for="color") Màu sắc
+        input(type="text" id="color" name="color")
+      .inner-group
+        label(class="inner-label" for="size") Kích thước
+        input(type="text" id="size" name="size")
+      .inner-button.inner-two-col
+        button Tạo mới
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product/accessory/list`) Quay lại danh sách phụ kiện 

@@ -5,12 +5,15 @@ const serviceRouters = require("./service.route");
 const branchRouters = require("./branch.route");
 const staffRouters = require("./staff.route.js");
 const settingRouters = require("./setting.route");
+const revenueRouters = require("./revenue.route.js");
+const orderRouters = require("./order.route");
 const profileRouters = require("./profile.route");
 
 route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 
 route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 
+route.use('/revenue', authMiddleware.verifyAdminToken, revenueRouters);
 
 route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
 
@@ -18,6 +21,8 @@ route.use("/branch", authMiddleware.verifyAdminToken, branchRouters);
 route.use("/staff", authMiddleware.verifyAdminToken, staffRouters); 
 
 route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
+
+route.use("/order", authMiddleware.verifyAdminToken, orderRouters);
 
 route.use("/profile", authMiddleware.verifyAdminToken, profileRouters); 
 
