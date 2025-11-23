@@ -1,0 +1,199 @@
+extends ../layouts/default.pug
+
+block main
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+  h1.box-title Báo Cáo Doanh Thu
+
+  //- 1. Bộ lọc & Điều khiển (Control Panel)
+  .card-control.mb-30
+    .inner-header
+      h3.inner-title <i class="fa-solid fa-filter"></i> Tùy chọn báo cáo
+    
+    .inner-body
+      form(onsubmit="return false;") 
+        .filter-wrapper
+          //- A. Chọn Phạm vi (Công ty vs Chi nhánh)
+          .filter-group
+            label.inner-label Phạm vi báo cáo:
+            .btn-group-toggle
+              input(type="radio" name="scope" value="company" id="scopeCompany" checked onchange="toggleScope()")
+              label.btn-option(for="scopeCompany") Toàn Công Ty
+              
+              input(type="radio" name="scope" value="branch" id="scopeBranch" onchange="toggleScope()")
+              label.btn-option(for="scopeBranch") Chi Nhánh Cụ Thể
+
+          //- B. Chọn Chi nhánh (Ẩn mặc định, hiện khi chọn scopeBranch)
+          .filter-group#branch-select-group(style="display: none;")
+            label.inner-label Chọn chi nhánh:
+            select.form-select
+              option(value="CN01") PetCareX Quận 1
+              option(value="CN02") PetCareX Quận 5
+              option(value="CN03") PetCareX Hà Nội
+
+          //- C. Chọn Loại thời gian (Ngày/Tháng/Quý/Năm)
+          .filter-group
+            label.inner-label Xem theo:
+            select.form-select#timeType(onchange="toggleTimeInput()")
+              option(value="day") Theo Ngày
+              option(value="month" selected) Theo Tháng
+              option(value="quarter") Theo Quý
+              option(value="year") Theo Năm
+
+          //- D. Input thời gian (Thay đổi tùy theo C)
+          .filter-group#input-month
+            label.inner-label Chọn tháng:
+            input.form-input(type="month" value="2025-11")
+
+          .filter-group
+            label.inner-label &nbsp;
+            button.btn-filter <i class="fa-solid fa-rotate"></i> Cập nhật
+
+  //- 2. CÁC THẺ TÓM TẮT (KPI CARDS)
+  .row-summary
+    //- Card 1: Tổng doanh thu
+    .summary-card.purple
+      .inner-icon <i class="fa-solid fa-sack-dollar"></i>
+      .inner-content
+        .inner-label Tổng Doanh Thu
+        .inner-value 1,250,000,000 đ
+        .inner-trend.up <i class="fa-solid fa-arrow-trend-up"></i> +12.5% so với kỳ trước
+    
+    //- Card 2: Số lượng đơn hàng
+    .summary-card.blue
+      .inner-icon <i class="fa-solid fa-file-invoice-dollar"></i>
+      .inner-content
+        .inner-label Tổng Đơn Hàng
+        .inner-value 4,520
+        .inner-trend.down <i class="fa-solid fa-arrow-trend-down"></i> -2.1% so với kỳ trước
+
+    //- Card 3: Trung bình đơn
+    .summary-card.orange
+      .inner-icon <i class="fa-solid fa-wallet"></i>
+      .inner-content
+        .inner-label Giá Trị Trung Bình/Đơn
+        .inner-value 276,500 đ
+        .inner-trend.up <i class="fa-solid fa-arrow-trend-up"></i> +5.0% ổn định
+
+  //- 3. KHU VỰC BIỂU ĐỒ (CHARTS)
+  .chart-grid
+    //- Biểu đồ 1: Xu hướng doanh thu (Line Chart)
+    .chart-box.main-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-line"></i> Biểu đồ doanh thu theo thời gian
+      .chart-body
+        canvas#revenueTrendChart
+
+    //- Biểu đồ 2: Tỷ trọng dịch vụ (Doughnut Chart)
+    .chart-box.side-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Nguồn doanh thu
+      .chart-body
+        canvas#revenueSourceChart
+
+  //- 4. BẢNG DỮ LIỆU CHI TIẾT
+  .table-section
+    .table-header
+      h3.table-title Chi tiết doanh thu theo chi nhánh (Tháng 11/2025)
+      button.btn-export <i class="fa-solid fa-file-excel"></i> Xuất Excel
+    
+    table.table-data
+      thead
+        tr
+          th STT
+          th Tên Chi Nhánh
+          th Số Đơn Hàng
+          th Doanh Thu Khám
+          th Doanh Thu Tiêm
+          th Doanh Thu Shop
+          th Tổng Cộng
+      tbody
+        //- Dữ liệu tĩnh (Hardcode)
+        tr
+          td 1
+          td PetCareX Quận 1
+          td 1,200
+          td 150,000,000 đ
+          td 200,000,000 đ
+          td 50,000,000 đ
+          td.text-bold 400,000,000 đ
+        tr
+          td 2
+          td PetCareX Quận 5
+          td 980
+          td 120,000,000 đ
+          td 180,000,000 đ
+          td 40,000,000 đ
+          td.text-bold 340,000,000 đ
+        tr
+          td 3
+          td PetCareX Hà Nội
+          td 1,500
+          td 200,000,000 đ
+          td 250,000,000 đ
+          td 60,000,000 đ
+          td.text-bold 510,000,000 đ
+        //- Dòng tổng kết
+        tr.row-total
+          td(colspan="2") TỔNG TOÀN HỆ THỐNG
+          td 3,680
+          td 470,000,000 đ
+          td 630,000,000 đ
+          td 150,000,000 đ
+          td 1,250,000,000 đ
+
+  //- SCRIPT CẤU HÌNH BIỂU ĐỒ & LOGIC UI
+  script.
+    // 1. Logic UI: Ẩn hiện dropdown Chi nhánh
+    function toggleScope() {
+      const isBranch = document.getElementById('scopeBranch').checked;
+      const branchSelect = document.getElementById('branch-select-group');
+      branchSelect.style.display = isBranch ? 'flex' : 'none';
+    }
+
+    // 2. Khởi tạo Biểu đồ với Chart.js (Dữ liệu tĩnh)
+    document.addEventListener("DOMContentLoaded", function() {
+      
+      // --- Biểu đồ Xu hướng (Line Chart) ---
+      const ctxTrend = document.getElementById('revenueTrendChart').getContext('2d');
+      new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+          labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'],
+          datasets: [{
+            label: 'Doanh thu (VNĐ)',
+            data: [250000000, 320000000, 280000000, 400000000], // Số liệu giả
+            borderColor: '#4502c7', // Màu tím primary của bạn
+            backgroundColor: 'rgba(69, 2, 199, 0.1)',
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // --- Biểu đồ Nguồn thu (Doughnut Chart) ---
+      const ctxSource = document.getElementById('revenueSourceChart').getContext('2d');
+      new Chart(ctxSource, {
+        type: 'doughnut',
+        data: {
+          labels: ['Khám bệnh', 'Tiêm phòng', 'Pet Shop', 'Spa/Khác'],
+          datasets: [{
+            data: [35, 45, 15, 5], // Tỷ lệ % giả định
+            backgroundColor: [
+              '#4502c7', // Tím (Primary)
+              '#00b69b', // Xanh lá
+              '#ffb020', // Cam
+              '#ea5455'  // Đỏ
+            ],
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    });

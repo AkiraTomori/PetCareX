@@ -2,13 +2,15 @@ nav.sider
   ul.inner-menu
     li
       a(href=`/${pathAdmin}/dashboard` class="active") <i class="fa-solid fa-gauge-high"></i> Tổng quan
+    li 
+      a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-chart-line"></i> Quản lý doanh thu
     li
       a(href=`/${pathAdmin}/branch/list` class="active") <i class="fa-solid fa-code-branch"></i> Quản lí chi nhánh
     li
       a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-table-cells-large"></i> Quản lý dịch vụ
     //- if (permissions.includes("tour-list"))    
     li
-      a(href=`/${pathAdmin}/manage/product`) <i class="fa-solid fa-list-check"></i> Quản lý sản phẩm
+      a(href=`/${pathAdmin}/manage/product`) <i class="fa-solid fa-list-check"></i> Quản lý đơn sản phẩm
     li
       a(href=`/${pathAdmin}/order/examination/list`) <i class="fa-solid fa-list-check"></i> Quản lý đơn khám bệnh
     li 
