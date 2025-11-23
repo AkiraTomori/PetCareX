@@ -3430,3 +3430,23 @@ textarea.inner-input {
   border-color: #4502c7 !important;
   box-shadow: 0 0 0 0.25rem rgba(69, 2, 199, 0.25) !important;
 }
+.table-fixed {
+  table-layout: fixed;  /* chia đều bề rộng cột thay vì theo nội dung */
+  width: 100%;          /* ép table ăn hết chiều ngang card */
+}
+
+.table-fixed th,
+.table-fixed td {
+  vertical-align: middle;
+}
+.pagination {
+  display: flex;
+  flex-direction: row;   /* bắt buộc nằm ngang */
+  justify-content: center;
+  list-style: none;
+  padding-left: 0;
+}
+
+.pagination .page-item {
+  margin: 0 4px;        /* cho các nút cách nhau chút xíu */
+}

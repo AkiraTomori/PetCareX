@@ -5,17 +5,22 @@ const serviceRouters = require("./service.route");
 const branchRouters = require("./branch.route");
 const userRouters = require("./user.route");
 const settingRouters = require("./setting.route");
+const orderRouters = require("./order.route");
+const manageProductRouters = require("./manage-product.route");
+route.use("/dashboard", dashboardRouters);
 
-route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
-
-route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
+route.use("/service", serviceRouters);
 
 
-route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
+route.use("/branch", branchRouters); 
 
-route.use("/user", authMiddleware.verifyAdminToken, userRouters); 
+route.use("/user", userRouters); 
 
-route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
+route.use("/setting", settingRouters); 
+
+route.use("/order", orderRouters);
+
+route.use("/manage/product", manageProductRouters);
 
 route.use((req, res) => {
   res.render("admin/pages/error-404", {

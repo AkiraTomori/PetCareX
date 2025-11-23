@@ -1,0 +1,43 @@
+extends ../layouts/default.pug
+  
+block main
+  h1.box-title Quản lý sản phẩm
+
+  .section-intro
+    p.inner-desc
+      | Vui lòng chọn loại sản phẩm bạn muốn quản lý. 
+      | Mỗi loại sẽ có trang riêng để xem danh sách và thêm mới sản phẩm.
+
+  //- Section: Chọn loại sản phẩm
+  .section-choose-type
+    .inner-wrap
+
+      //- Thức ăn
+      .type-card
+        .type-icon
+          <i class="fa-solid fa-bowl-food"></i>
+        .type-content
+          h2 Loại sản phẩm: Thức ăn
+          p Dùng để quản lý tất cả sản phẩm là thức ăn cho thú cưng.
+          a.btn-type(href=`/${pathAdmin}/manage/product/food/list`)
+            | Quản lý thức ăn
+
+      //- Thuốc
+      .type-card
+        .type-icon
+          <i class="fa-solid fa-capsules"></i>
+        .type-content
+          h2 Loại sản phẩm: Thuốc
+          p Dùng để quản lý các loại thuốc, vitamin, sản phẩm hỗ trợ sức khỏe.
+          a.btn-type(href=`/${pathAdmin}/manage/product/medicine/list`)
+            | Quản lý thuốc
+
+      //- Phụ kiện
+      .type-card
+        .type-icon
+          <i class="fa-solid fa-bone"></i>
+        .type-content
+          h2 Loại sản phẩm: Phụ kiện
+          p Dùng để quản lý vòng cổ, đồ chơi, quần áo và các phụ kiện khác.
+          a.btn-type(href=`/${pathAdmin}/manage/product/accessory/list`)
+            | Quản lý phụ kiện

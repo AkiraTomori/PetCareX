@@ -7,4 +7,5 @@ route.get("/examine", serviceController.examine);
 route.get("/infovaccine", serviceController.infovaccine);
 route.get("/inoculate", serviceController.inoculate);
 route.get("/buyProduct", serviceController.buyProduct)
+route.get("/cart", serviceController.cart);
 module.exports = route;

@@ -1,0 +1,52 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Danh sách phụ kiện
+
+  //- Thanh action phía trên
+  .section-5
+    .inner-wrap
+      .inner-search
+        <i class="fa-solid fa-magnifying-glass"></i>
+        input(type="text" name="keyword" placeholder="Tìm kiếm theo tên phụ kiện...")
+
+      .inner-button-create
+        a(href=`/${pathAdmin}/manage/product/accessory/create`) +Tạo mới phụ kiện
+
+  //- Bảng danh sách phụ kiện
+  .section-6
+    .table-2
+      table
+        thead
+          tr
+            th Tên phụ kiện
+            th Giá bán
+            th Số lượng tồn kho
+            th Chất liệu
+            th Màu sắc
+            th Kích thước
+            th Hành động
+        tbody
+          if accessories && accessories.length
+            each item in accessories
+              tr
+                td #{item.name}
+                td #{item.price}
+                td #{item.stock}
+                td #{item.material}
+                td #{item.color}
+                td #{item.size}
+                td
+                  .inner-buttons
+                    a.inner-edit(href=`/${pathAdmin}/manage/product/accessory/edit/${item.id}`)
+                      <i class="fa-regular fa-pen-to-square"></i> Sửa
+                    button.inner-delete(type="button" data-id=item.id)
+                      <i class="fa-regular fa-trash-can"></i> Xóa
+          else
+            tr
+              td(colspan="7") Không có phụ kiện nào trong hệ thống.
+
+  //- Quay lại trang chọn loại sản phẩm
+  .section-7
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product`) ← Quay lại chọn loại sản phẩm
