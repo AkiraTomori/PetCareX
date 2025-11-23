@@ -448,7 +448,7 @@ if (nameInput && emailInput) {
       const uniqueEmail = await getUniqueEmailFromBE(baseEmail);
 
       // điền vào ô email
-      emailInput.value = uniqueEmail
+      emailInput.value = uniqueEmail;
     }, 400);
   });
 }
@@ -558,8 +558,6 @@ if (staffCreateForm) {
       listElementBranch.forEach((input) => {
         branches.push(input.value);
       });
-
-
 
       console.log(name);
       console.log(id_card);
@@ -1023,5 +1021,3 @@ if (sider) {
       item.classList.add("active");
   });
 }
-
-//end sider bar

@@ -8,6 +8,7 @@ const settingRouters = require("./setting.route");
 const revenueRouters = require("./revenue.route.js");
 const orderRouters = require("./order.route");
 const profileRouters = require("./profile.route");
+const manageProductRouters = require("./manage-product.route");
 
 route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 
@@ -23,6 +24,8 @@ route.use("/staff", authMiddleware.verifyAdminToken, staffRouters);
 route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
 
 route.use("/order", authMiddleware.verifyAdminToken, orderRouters);
+
+route.use("/manage/product", authMiddleware.verifyAdminToken, manageProductRouters);
 
 route.use("/profile", authMiddleware.verifyAdminToken, profileRouters); 
 
