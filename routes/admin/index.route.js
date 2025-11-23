@@ -5,11 +5,13 @@ const serviceRouters = require("./service.route");
 const branchRouters = require("./branch.route");
 const userRouters = require("./user.route");
 const settingRouters = require("./setting.route");
+const revenueRouters = require("./revenue.route.js");
 
 route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 
 route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 
+route.use('/revenue', authMiddleware.verifyAdminToken, revenueRouters);
 
 route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
 
