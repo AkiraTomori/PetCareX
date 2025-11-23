@@ -256,7 +256,7 @@ if (branchEditForm) {
 }
 //End Branch Edit form
 
-// Category Create Form
+// service Create Form
 const serviceCreateForm = document.querySelector("#service-create-form");
 if (serviceCreateForm) {
   const validation = new JustValidate("#service-create-form");
@@ -359,7 +359,217 @@ if (serviceEditForm) {
         });
     });
 }
-// End Category Edit Form
+// End service Edit Form
+
+const salaryInput = document.querySelector("#salary");
+
+function formatVND(value) {
+  // bỏ hết ký tự không phải số
+  const num = value.replace(/\D/g, "");
+  if (!num) return "";
+  // format kiểu vi-VN: 5.000.000
+  return Number(num).toLocaleString("vi-VN");
+}
+
+function parseVND(value) {
+  // chuyển "5.000.000" -> 5000000
+  return Number(value.replace(/\./g, ""));
+}
+
+if (salaryInput) {
+  salaryInput.addEventListener("input", (e) => {
+    const cursorPos = e.target.selectionStart;
+    const before = e.target.value;
+
+    e.target.value = formatVND(before);
+
+    // (optional) giữ vị trí con trỏ đỡ bị nhảy
+    const after = e.target.value;
+    const diff = after.length - before.length;
+    e.target.setSelectionRange(cursorPos + diff, cursorPos + diff);
+  });
+}
+
+function removeVietnameseTones(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D");
+}
+
+function genEmailFromName(fullName, domain = "gmail.com") {
+  if (!fullName) return "";
+
+  const clean = removeVietnameseTones(fullName.trim().toLowerCase());
+  const parts = clean.split(/\s+/).filter(Boolean);
+
+  if (parts.length === 1) return `${parts[0]}@${domain}`;
+
+  const lastName = parts[parts.length - 1];
+  const initials = parts
+    .slice(0, -1)
+    .map((p) => p[0])
+    .join("");
+
+  return `${initials}${lastName}@${domain}`;
+}
+
+async function getUniqueEmailFromBE(baseEmail) {
+  const res = await fetch(`/${pathAdmin}/staff/check-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ baseEmail }),
+  });
+  const data = await res.json();
+  return data.uniqueEmail || baseEmail;
+}
+
+const nameInput = document.querySelector("#name");
+const emailInput = document.querySelector("#email");
+
+let debounceTimer = null;
+
+if (nameInput && emailInput) {
+  nameInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(async () => {
+      const name = nameInput.value.trim();
+
+      // chưa nhập tên thì xóa email
+      if (!name) {
+        emailInput.value = "";
+        return;
+      }
+
+      const baseEmail = genEmailFromName(name, "gmail.com");
+
+      const uniqueEmail = await getUniqueEmailFromBE(baseEmail);
+
+      // điền vào ô email
+      emailInput.value = uniqueEmail
+    }, 400);
+  });
+}
+
+//staff create Form
+const staffCreateForm = document.querySelector("#staff-create-form");
+if (staffCreateForm) {
+  const validation = new JustValidate("#staff-create-form");
+  validation
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên nhân viên" },
+    ])
+    .addField("#id_card", [
+      { rule: "required", errorMessage: "Vui lòng nhập căn cước công dân" },
+      {
+        validator: (value) => /^\d{12}$/.test(value.trim()),
+        errorMessage: "Căn cước công dân phải đúng 12 chữ số",
+      },
+    ])
+    .addField("#dob", [
+      { rule: "required", errorMessage: "Vui lòng chọn ngày sinh!" },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
+        },
+        errorMessage: "Ngày sinh không hợp lệ!",
+      },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          const dob = new Date(value);
+          const today = new Date();
+
+          let age = today.getFullYear() - dob.getFullYear();
+          const m = today.getMonth() - dob.getMonth();
+          if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+          }
+          return age >= 22;
+        },
+        errorMessage: "Người này phải đủ 22 tuổi trở lên!",
+      },
+    ])
+    .addField("#phone", [
+      { rule: "required", errorMessage: "Vui lòng nhập số điện thoại" },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
+
+    .addField("#email", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
+      },
+      {
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
+      },
+    ])
+    .addField("#salary", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập lương của nhân viên!",
+      },
+      {
+        validator: (value) => parseVND(value) >= 5000000,
+        errorMessage: "Lương cơ bản phải lớn hơn hoặc bằng 5.000.000!",
+      },
+    ])
+    .addField("#role", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập vai trò của nhân viên!",
+      },
+    ])
+    .addField("#branches", [
+      {
+        validator: () => {
+          const checked = document.querySelectorAll("#branches:checked");
+          return checked.length >= 1;
+        },
+        errorMessage: "Vui lòng chọn 1 chi nhánh!",
+      },
+      {
+        validator: () => {
+          const checked = document.querySelectorAll("#branches:checked");
+          return checked.length <= 1;
+        },
+        errorMessage: "Nhân viên chỉ được phép làm 1 chi nhánh!",
+      },
+    ])
+
+    .onSuccess((event) => {
+      const name = event.target.name.value;
+      const id_card = event.target.id_card.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+      const salary = event.target.salary.value;
+      const role = event.target.role.value;
+      const branches = [];
+      const listElementBranch = staffCreateForm.querySelectorAll(
+        'input[name="branches"]:checked'
+      );
+      listElementBranch.forEach((input) => {
+        branches.push(input.value);
+      });
+
+
+
+      console.log(name);
+      console.log(id_card);
+      console.log(dob);
+      console.log(gender);
+      console.log(salary);
+      console.log(role);
+      console.log(branches);
+    });
+}
 
 // Tour Create Form
 const tourCreateForm = document.querySelector("#tour-create-form");

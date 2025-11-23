@@ -24,3 +24,21 @@ module.exports.verifyAdminToken = async (email, id, role) => {
     `);
   return result.recordset[0] || null; // có thì trả về dòng, không thì null
 };
+
+// roleModel.js (hoặc staffModel.js)
+module.exports.countEmailByBase = async (baseEmail) => {
+  const db = await getDb();
+  const [local, domain] = baseEmail.toLowerCase().split("@");
+
+  const result = await db
+    .request()
+    .input("local", sql.NVarChar, local)
+    .input("domain", sql.NVarChar, domain).query(`
+      SELECT COUNT(*) AS cnt
+      FROM Account
+      WHERE email = @local + '@' + @domain
+         OR email LIKE @local + '[0-9]%' + '@' + @domain
+    `);
+
+  return result.recordset[0].cnt; // chỉ trả về số lượng
+};

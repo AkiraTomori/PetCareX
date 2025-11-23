@@ -1,4 +1,4 @@
-CREATE table Branch (
+ CREATE table Branch (
     branch_id INT IDENTITY(1,1) PRIMARY KEY,
     branch_name NVARCHAR(50),
     branch_address NVARCHAR(100),
@@ -12,7 +12,7 @@ CREATE table Branch (
 
 CREATE TABLE Role (
     role_id INT IDENTITY (1, 1) PRIMARY KEY, 
-    role_name NVARCHAR(50) NOT NULL,
+    role_name NVARCHAR(250) NOT NULL,
     description NVARCHAR(50)
 );
 
@@ -26,6 +26,34 @@ CREATE TABLE Account (
 
     CONSTRAINT FK_Account_Role
         FOREIGN KEY (role_id) REFERENCES Role(role_id)
+);
+
+
+CREATE TABLE InfoStaff (
+    user_id      INT IDENTITY(1,1) PRIMARY KEY,
+    full_name        NVARCHAR(100) NOT NULL,
+    citizen_id_card  CHAR(12),
+    gender           NVARCHAR(3),
+    birthday         DATE,
+    phone           CHAR(10),
+    salary           DECIMAL(15, 2),
+    account_id       INT NOT NULL,
+
+    CONSTRAINT FK_InfoStaff_Account
+        FOREIGN KEY (account_id) REFERENCES Account(account_id)
+);
+
+CREATE TABLE InfoUser (
+    user_id      INT IDENTITY(1,1) PRIMARY KEY,
+    full_name        NVARCHAR(100) NOT NULL,
+    citizen_id_card  CHAR(12),
+    gender           NVARCHAR(3),
+    birthday         DATE,
+    phone           CHAR(10),
+    account_id       INT NOT NULL,
+
+    CONSTRAINT FK_InfoUser_Account
+        FOREIGN KEY (account_id) REFERENCES Account(account_id)
 );
 
 
