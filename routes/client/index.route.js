@@ -10,5 +10,5 @@ route.use("/account", accountRoutes);
 
 route.use("/service", serviceRoutes);
 
-route.use("/info", infoRoutes);
+route.use("/info", infoRoutes); 
 module.exports = route;

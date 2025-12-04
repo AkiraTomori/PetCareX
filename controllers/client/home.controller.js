@@ -1,7 +1,6 @@
 const { infoUser } = require("../../middleware/auth.middleware");
 
 module.exports.home = async (req, res) => {
-  console.log("Info User:", req.user);
   res.render("client/pages/home", {
     pageTitle: "Trang chủ",
     infoUser: req.user,
@@ -9,22 +8,31 @@ module.exports.home = async (req, res) => {
 };
 
 module.exports.renderBlog1 = async (req, res) => {
-  res.render("client/pages/blog1", { pageTitle: "Hưỡng dẫn huấn luyện chó đi vệ sinh đúng giờ" });
+  res.render("client/pages/blog1", {
+    pageTitle: "Hưỡng dẫn huấn luyện chó đi vệ sinh đúng giờ",
+  });
 };
 
 module.exports.renderBlog2 = async (req, res) => {
-  res.render("client/pages/blog2", { pageTitle: "Mèo có biết khi nào chúng dễ thương không?" });
+  res.render("client/pages/blog2", {
+    pageTitle: "Mèo có biết khi nào chúng dễ thương không?",
+  });
 };
 
 module.exports.renderBlog3 = async (req, res) => {
-  res.render("client/pages/blog3", { pageTitle: "Chăm sóc thú cưng mùa nắng nóng và những điều cần biết" });
+  res.render("client/pages/blog3", {
+    pageTitle: "Chăm sóc thú cưng mùa nắng nóng và những điều cần biết",
+  });
 };
 
 module.exports.renderBlog4 = async (req, res) => {
-  res.render("client/pages/blog4", { pageTitle: "Bệnh thiếu máu ở chó mèo có nguy hiểm không" });
+  res.render("client/pages/blog4", {
+    pageTitle: "Bệnh thiếu máu ở chó mèo có nguy hiểm không",
+  });
 };
 
 module.exports.renderBlog5 = async (req, res) => {
-  res.render("client/pages/blog5", { pageTitle: "Chó đi lại khập khiễng vì nguyên nhân gì?" });
+  res.render("client/pages/blog5", {
+    pageTitle: "Chó đi lại khập khiễng vì nguyên nhân gì?",
+  });
 };
-

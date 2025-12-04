@@ -44,14 +44,18 @@ module.exports.infoUser = async (req, res, next) => {
       );
       if (!existAccount) {
         res.clearCookie(token);
-        res.redirect(`/`);
-        return;
+        req.user = null;
+        return next(); // Sửa: return next() thay vì redirect
       }
 
       req.user = existAccount;
-      next();
-    } catch (error) {}
+      return next(); // Thêm return
+    } catch (error) {
+      req.user = null;
+      return next(); // Thêm return
+    }
   }
+
   req.user = null;
   next();
 };
