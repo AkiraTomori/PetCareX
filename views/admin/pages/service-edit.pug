@@ -15,8 +15,8 @@ block main
       .inner-group
         label(class="inner-label" for="status") Trạng thái
         select(id="status" name="status")
-          option(value="active" selected=(serviceInfo.status == "active" ? true : false)) Hoạt động
-          option(value="inactive" selected=(serviceInfo.status == "inactive" ? true : false)) Dừng hoạt động
+          option(value="active" selected=(serviceInfo.service_status == "active" ? true : false)) Hoạt động
+          option(value="inactive" selected=(serviceInfo.service_status == "inactive" ? true : false)) Dừng hoạt động
       .inner-group
         label(class="inner-label") Áp dụng cho chi nhánh
         .inner-checkbox-list
@@ -27,7 +27,7 @@ block main
 
       .inner-group.inner-two-col
         label(class="inner-label" for="description") Mô tả
-        textarea(id="description" textarea-mce name="description") #{serviceInfo.description}
+        textarea(id="description" textarea-mce name="description") #{serviceInfo.service_description}
       .inner-button.inner-two-col
         button Cập nhật
     .inner-back

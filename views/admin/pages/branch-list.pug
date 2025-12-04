@@ -57,8 +57,6 @@ block main
             th(class="inner-center") Trạng thái
             th Thời gian mở cửa
             th Thời gian đóng cửa 
-            th Tạo bởi
-            th Cập nhật bởi
             th Hành động
         tbody
           each item in branchList
@@ -68,18 +66,12 @@ block main
               td #{item.branch_name}
 
               td(class="inner-center")
-                if(item.status == "active")
+                if(item.branch_status == "active")
                   .badge.badge-green Hoạt động
-                else if(item.status == "inactive")
+                else if(item.branch_status == "inactive")
                   .badge.badge-red Tạm dừng
               td #{item.open_time}
               td #{item.close_time}
-              td
-                div Lê Văn A
-                div.inner-time 16:30 - 20/10/2024
-              td
-                div Lê Văn A
-                div.inner-time 16:30 - 20/10/2024
               td
                 .inner-buttons
                   a(href=`/${pathAdmin}/branch/edit/${item.branch_id}` class="inner-edit") 

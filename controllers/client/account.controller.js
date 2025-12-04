@@ -1,4 +1,5 @@
 const accountModel = require("../../models/account.model");
+const roleModel = require("../../models/role.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const SALT_ROUND = 10;
@@ -91,16 +92,10 @@ module.exports.loginPost = async (req, res) => {
     sameSite: "strict",
   });
 
-  if (existedAccount.role_id == 2) {
-    res.json({
-      code: "success_admin",
-      message: "Đăng nhập thành công",
-    });
-    return;
-  }
-
+  const roleDetails = await roleModel.findRoleById(existedAccount.role_id);
   res.json({
-    code: "success_client",
+    code: "success",
     message: "Đăng nhập thành công",
+    role_code: roleDetails.role_code,
   });
 };

@@ -12,18 +12,18 @@ GO
 ------------------------------------------------------------
 CREATE TABLE Role (
     role_id        INT          NOT NULL PRIMARY KEY,
-    role_name      NVARCHAR(100) NOT NULL,
-    role_code      NVARCHAR(50)  NOT NULL UNIQUE,
+    role_name      NVARCHAR(50) NOT NULL,
+    role_code      VARCHAR(20)  NOT NULL UNIQUE,
     description    NVARCHAR(255)
 );
 
 CREATE TABLE Account (
     account_id       INT           NOT NULL PRIMARY KEY,
-    email            NVARCHAR(255) NOT NULL UNIQUE,
-    citizen_id_card  NVARCHAR(20)  UNIQUE,
-    gender           NVARCHAR(10),
+    email            NVARCHAR(50) NOT NULL UNIQUE,
+    citizen_id_card  CHAR(12)  UNIQUE,
+    gender           NVARCHAR(3),
     date_of_birth    DATE,
-    password         NVARCHAR(255) NOT NULL,
+    password         VARCHAR(255) NOT NULL,
     created_at       DATETIME2     NOT NULL DEFAULT SYSUTCDATETIME(),
     role_id          INT           NOT NULL,
     CONSTRAINT FK_Account_Role FOREIGN KEY (role_id)
@@ -56,8 +56,9 @@ CREATE TABLE Branch (
     branch_id      INT           NOT NULL PRIMARY KEY,
     branch_name    NVARCHAR(100) NOT NULL,
     address        NVARCHAR(255) NOT NULL,
-    phone_number   NVARCHAR(20),
-    branch_status  NVARCHAR(20)  NOT NULL, -- ACTIVE / INACTIVE
+    phone_number   VARCHAR(15),
+    branch_status  NVARCHAR(10)  NOT NULL, -- ACTIVE / INACTIVE
+    deleted        BIT           NOT NULL DEFAULT 0,
     open_time      TIME(0)       NOT NULL,
     close_time     TIME(0)       NOT NULL
 );
@@ -138,7 +139,7 @@ CREATE TABLE MembershipHistory (
 ------------------------------------------------------------
 CREATE TABLE Staff (
     staff_id            INT           NOT NULL PRIMARY KEY,
-    full_name           NVARCHAR(100) NOT NULL,
+    full_name           NVARCHAR(50) NOT NULL,
     start_date          DATE          NOT NULL,
     salary              DECIMAL(15,2) NOT NULL,
     years_of_experience INT,
@@ -450,11 +451,7 @@ VALUES
 -------------------------
 INSERT INTO Account (account_id, email, citizen_id_card, gender, date_of_birth, password, created_at, role_id)
 VALUES
-(1, 'manager@petcarex.com',  '012345678901', N'MALE',   '1990-01-01', '123456', '2025-01-01', 2),
-(2, 'vet1@petcarex.com',     '012345678902', N'MALE',   '1992-05-10', '123456', '2025-01-01', 2),
-(3, 'cashier1@petcarex.com', '012345678903', N'FEMALE', '1995-08-20', '123456', '2025-01-01', 2),
-(4, 'customer1@example.com', '012345678904', N'FEMALE', '1998-04-15', '123456', '2025-01-01', 3);
-
+(1, 'manager@petcarex.com',  '012345678901', N'MALE',   '1990-01-01', '123456', '2025-01-01', 2)
 -------------------------
 -- MEMBERSHIP
 -------------------------
@@ -561,9 +558,8 @@ VALUES
 -------------------------
 INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id)
 VALUES
-(1, N'Lê Quản Lý',  '2020-01-01', 20000000, 10, '0909000003', NULL, 1), -- Manager
-(2, N'Bác sĩ A',    '2022-01-01', 15000000,  5, '0909000004', 1,    2), -- Vet
-(3, N'Thu ngân B',  '2023-01-01',  8000000,  2, '0909000005', 1,    3); -- Cashier
+(1, N'Nguyễn Thanh Tiến',  '2020-01-01', 20000000, 3, '0933125577', NULL, 1)
+
 
 INSERT INTO Veterinarian (vet_id, degree, specialty)
 VALUES

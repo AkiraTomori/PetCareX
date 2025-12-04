@@ -14,15 +14,15 @@ block main
         input(type="text" id="name" name="name" value=branchInfo.branch_name)
       .inner-group
         label(class="inner-label" for="address") Địa chỉ
-        input(type="text" id="address" name="address" value=branchInfo.branch_address)
+        input(type="text" id="address" name="address" value=branchInfo.address)
       .inner-group
         label(class="inner-label" for="phone") Số điện thoại liên lạc
-        input(type="tel" id="phone" name="phone" value=branchInfo.phone)
+        input(type="tel" id="phone" name="phone" value=branchInfo.phone_number)
       .inner-group
         label(class="inner-label" for="status") Trạng thái
         select(id="status" name="status")
-          option(value="active" selected=(branchInfo.status == "active" ? true : false)) Hoạt động
-          option(value="inactive" selected=(branchInfo.status == "inactive" ? true : false)) Dừng hoạt động
+          option(value="active" selected=(branchInfo.branch_status == "active" ? true : false)) Hoạt động
+          option(value="inactive" selected=(branchInfo.branch_status == "inactive" ? true : false)) Dừng hoạt động
       .inner-group
         label(class="inner-label" for="openTime") Thời gian mở cửa
         input(type="time" id="openTime" name="openTime" value=branchInfo.open_time)

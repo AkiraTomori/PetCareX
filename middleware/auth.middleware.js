@@ -13,12 +13,15 @@ module.exports.verifyAdminToken = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const existAccount = await Account.verifyAdminToken(
       decoded.email,
-      decoded.id,
-      2
+      decoded.id
     );
-
     if (!existAccount) {
       res.clearCookie(token);
+      res.redirect(`/`);
+      return;
+    }
+
+    if (existAccount.role_code !== "ADMIN") {
       res.redirect(`/`);
       return;
     }

@@ -10,12 +10,20 @@ nav.sider
       a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-table-cells-large"></i> Quản lý dịch vụ
     li
       a(href=`/${pathAdmin}/manage/product`) <i class="fa-solid fa-list-check"></i> Quản lý sản phẩm
-    li
-      a(href=`/${pathAdmin}/order/product/list`) <i class="fa-solid fa-list-check"></i> Quản lý đơn sản phẩm
-    li
-      a(href=`/${pathAdmin}/order/examination/list`) <i class="fa-solid fa-list-check"></i> Quản lý đơn khám bệnh
-    li 
-      a(href=`/${pathAdmin}/order/inoculation/list`) <i class="fa-solid fa-list-check"></i> Quản lý đơn tiêm vaccine
+    li.has-submenu
+      a(href="javascript:;" class="menu-parent") 
+        <i class="fa-solid fa-shopping-cart"></i> Quản lý đơn hàng
+        <i class="fa-solid fa-chevron-down arrow-icon"></i>
+      ul.submenu
+        li
+          a(href=`/${pathAdmin}/order/product/list`) 
+            <i class="fa-solid fa-box"></i> Quản lý đơn sản phẩm
+        li
+          a(href=`/${pathAdmin}/order/examination/list`) 
+            <i class="fa-solid fa-stethoscope"></i> Quản lý đơn khám bệnh
+        li 
+          a(href=`/${pathAdmin}/order/inoculation/list`) 
+            <i class="fa-solid fa-syringe"></i> Quản lý đơn tiêm vaccine
     li
       a(href=`/${pathAdmin}/staff/list`) <i class="fa-solid fa-user"></i> Quản lý nhân viên
     li
@@ -29,3 +37,77 @@ nav.sider
     li
       a(href="javascript:;" class="inner-logout") <i class="fa-solid fa-power-off"></i> Đăng xuất
 .sider-overlay
+
+style.
+  .has-submenu {
+    position: relative;
+  }
+  
+  .has-submenu .menu-parent {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+  }
+  
+  .has-submenu .arrow-icon {
+    font-size: 12px;
+    transition: transform 0.3s ease;
+  }
+  
+  .has-submenu:hover .arrow-icon {
+    transform: rotate(180deg);
+  }
+  
+  .submenu {
+    display: none;
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .has-submenu:hover .submenu {
+    display: block;
+    animation: slideDown 0.3s ease;
+  }
+  
+  .submenu li {
+    margin: 0;
+  }
+  
+  .submenu li a {
+    padding: 10px 20px 10px 40px;
+    display: block;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  
+  .submenu li a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding-left: 45px;
+  }
+  
+  .submenu li a i {
+    margin-right: 8px;
+    font-size: 13px;
+  }
+  
+  /* Loại bỏ underline cho tất cả links trong sider */
+  .sider a {
+    text-decoration: none;
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      max-height: 0;
+    }
+    to {
+      opacity: 1;
+      max-height: 300px;
+    }
+  }

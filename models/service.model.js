@@ -4,33 +4,35 @@ const getDb = require("../config/database.config");
 module.exports.insertService = async (finalData) => {
   const db = await getDb();
 
-  let { name, status, description } = finalData;
+  let { service_id, service_name, service_status, service_description } =
+    finalData;
   await db
     .request()
-    .input("service_name", sql.NVarChar, name)
-    .input("status", sql.VarChar, status)
-    .input("description", sql.NVarChar, description).query(`
-      INSERT INTO Service (service_name, status, description)
-      VALUES (@service_name, @status, @description)
+    .input("service_id", sql.Int, service_id)
+    .input("service_name", sql.NVarChar, service_name)
+    .input("service_status", sql.VarChar, service_status)
+    .input("service_description", sql.NVarChar, service_description).query(`
+      INSERT INTO Service (service_id, service_name, service_status, service_description)
+      VALUES (@service_id, @service_name, @service_status, @service_description)
     `);
 };
 
 module.exports.updateService = async (serviceID, finalData) => {
   const db = await getDb();
 
-  let { name, status, description } = finalData;
+  let { service_name, service_status, service_description } = finalData;
 
   await db
     .request()
     .input("service_id", sql.Int, serviceID)
-    .input("service_name", sql.NVarChar, name)
-    .input("status", sql.VarChar, status)
-    .input("description", sql.NVarChar, description).query(`
+    .input("service_name", sql.NVarChar, service_name)
+    .input("service_status", sql.VarChar, service_status)
+    .input("service_description", sql.NVarChar, service_description).query(`
       UPDATE Service
       SET 
         service_name   = @service_name,
-        status        = @status,
-        description    = @description
+        service_status        = @service_status,
+        service_description    = @service_description
       WHERE service_id = @service_id
     `);
 };
@@ -65,22 +67,22 @@ module.exports.findServiceWithID = async (id) => {
   return result.recordset[0]; // có thì trả về dòng, không thì null
 };
 
-module.exports.insertServiceBranch = async (service_id, branch_id) => {
+module.exports.insertBranchService = async (service_id, branch_id) => {
   const db = await getDb();
   await db
     .request()
     .input("service_id", sql.Int, service_id)
     .input("branch_id", sql.Int, branch_id).query(`
-      INSERT INTO ServiceBranch (service_id, branch_id)
+      INSERT INTO BranchService (service_id, branch_id)
       VALUES (@service_id, @branch_id)
     `);
 };
 
-module.exports.deleteServiceBranch = async (serviceID) => {
+module.exports.deleteBranchService = async (serviceID) => {
   const db = await getDb();
 
   await db.request().input("service_id", sql.Int, serviceID).query(`
-      DELETE FROM ServiceBranch
+      DELETE FROM BranchService
       WHERE service_id = @service_id
     `);
 };
@@ -89,8 +91,16 @@ module.exports.findServiceBranchWithID = async (id) => {
   const db = await getDb();
   const result = await db.request().input("service_id", sql.Int, id).query(`
       SELECT sb.branch_id
-      FROM ServiceBranch sb
+      FROM BranchService sb
       WHERE service_id = @service_id
     `);
   return result.recordset; // có thì trả về dòng, không thì null
+};
+
+module.exports.getCurrentMaxID = async () => {
+  const db = await getDb();
+  const result = await db
+    .request()
+    .query(`Select MAX(service_id) as max_id from Service`);
+  return result.recordset[0].max_id;
 };

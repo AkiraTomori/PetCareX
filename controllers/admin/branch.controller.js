@@ -1,10 +1,17 @@
 const branchModel = require("../../models/branch.model");
+const moment = require("moment");
 
 module.exports.list = async (req, res) => {
   const branchList = await branchModel.findAllBranch();
+
+  for (const branch of branchList) {
+    branch.open_time = moment.utc(branch.open_time).format("HH:mm");
+    branch.close_time = moment.utc(branch.close_time).format("HH:mm");
+  }
+
   res.render("admin/pages/branch-list.pug", {
     pageTitle: "Chi nhánh",
-    branchList: branchList,
+    branchList,
   });
 };
 
@@ -16,11 +23,20 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
-    if (req.body.openTime && req.body.openTime.length === 5)
-      req.body.openTime += ":00";
-    if (req.body.closeTime && req.body.closeTime.length === 5)
-      req.body.closeTime += ":00";
+    if (req.body.open_time)
+      req.body.open_time = moment(req.body.open_time, "HH:mm").format(
+        "HH:mm:ss"
+      );
+
+    if (req.body.close_time)
+      req.body.close_time = moment(req.body.close_time, "HH:mm").format(
+        "HH:mm:ss"
+      );
+    const counter = await branchModel.countBranches();
+    req.body.branch_id = counter + 1;
+    console.log(req.body);
     await branchModel.insertBranch(req.body);
+
     res.json({ code: "success", message: "Đã tạo chi nhánh mói thành công" });
   } catch (error) {
     res.json({ code: "error", message: "Có lỗi khi tạo" });
@@ -30,6 +46,12 @@ module.exports.createPost = async (req, res) => {
 module.exports.edit = async (req, res) => {
   const { id } = req.params;
   const existedBranch = await branchModel.findBranchWithID(id);
+  existedBranch.open_time = moment
+    .utc(existedBranch.open_time)
+    .format("HH:mm");
+  existedBranch.close_time = moment
+    .utc(existedBranch.close_time)
+    .format("HH:mm");
   res.render("admin/pages/branch-edit.pug", {
     pageTitle: "Chỉnh sửa chi nhánh",
     branchInfo: existedBranch,
@@ -39,6 +61,7 @@ module.exports.edit = async (req, res) => {
 module.exports.editPatch = async (req, res) => {
   try {
     const { id } = req.params;
+    console.log(req.body);
     await branchModel.updateBranch(id, req.body);
     res.json({
       code: "success",

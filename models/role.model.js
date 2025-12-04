@@ -10,3 +10,12 @@ module.exports.findAllRoles = async () => {
     `);
   return result.recordset; // có thì trả về dòng, không thì null
 };
+
+module.exports.findRoleById = async (roleId) => {
+  const db = await getDb();
+  const result = await db
+    .request()
+    .input("role_id", sql.Int, roleId)
+    .query(`SELECT * FROM Role WHERE role_id = @role_id`);
+  return result.recordset[0];
+};

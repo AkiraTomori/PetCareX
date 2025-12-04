@@ -13,15 +13,6 @@ block main
           option(value="") Trạng thái
           option(value="") Hoạt động
           option(value="") Tạm dừng
-      .inner-item
-        select
-          option(value="") Người tạo
-          option(value="") Lê Văn A
-          option(value="") Lê Văn B
-      .inner-item.inner-date
-        input(type="date")
-        span -
-        input(type="date")
       .inner-item.inner-reset
         <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
   //- End Section 4
@@ -64,9 +55,9 @@ block main
               td #{item.service_name}
 
               td(class="inner-center")
-                if(item.status == "active")
+                if(item.service_status == "active")
                   .badge.badge-green Hoạt động
-                else if(item.status == "inactive")
+                else if(item.service_status == "inactive")
                   .badge.badge-red Tạm dừng
 
               td

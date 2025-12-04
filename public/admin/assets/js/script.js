@@ -173,15 +173,30 @@ if (branchCreateFrom) {
       const closeTime = event.target.closeTime.value;
 
       const finalData = {
-        name: name,
+        branch_name: name,
         address: address,
-        phone: phone,
-        status: status,
-        openTime: openTime,
-        closeTime: closeTime,
+        phone_number: phone,
+        branch_status: status,
+        open_time: openTime,
+        close_time: closeTime,
       };
 
-      sendData(`/${pathAdmin}/branch/create`, finalData, "POST");
+      fetch(`/${pathAdmin}/branch/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          }
+
+          if (data.code == "error") {
+            notify.error(data.message);
+          }
+        });
     });
 }
 //End branch create form
@@ -228,12 +243,12 @@ if (branchEditForm) {
       const closeTime = event.target.closeTime.value;
 
       const finalData = {
-        name: name,
+        branch_name: name,
         address: address,
-        phone: phone,
-        status: status,
-        openTime: openTime,
-        closeTime: closeTime,
+        phone_number: phone,
+        branch_status: status,
+        open_time: openTime,
+        close_time: closeTime,
       };
 
       fetch(`/${pathAdmin}/branch/edit/${id}`, {
@@ -281,10 +296,10 @@ if (serviceCreateForm) {
       const description = tinymce.get("description").getContent();
 
       const finalData = {
-        name: name,
-        status: status,
+        service_name: name,
+        service_status: status,
         branches: branches,
-        description: description,
+        service_description: description,
       };
 
       fetch(`/${pathAdmin}/service/create`, {
@@ -335,10 +350,10 @@ if (serviceEditForm) {
         .getContent({ format: "text" });
 
       const finalData = {
-        name: name,
-        status: status,
+        service_name: name,
+        service_status: status,
         branches: branches,
-        description: description,
+        service_description: description,
       };
 
       fetch(`/${pathAdmin}/service/edit/${id}`, {

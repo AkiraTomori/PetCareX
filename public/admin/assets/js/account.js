@@ -56,19 +56,21 @@ if (loginForm) {
       })
         .then((res) => res.json())
         .then((data) => {
-          console.log(data);
-          if (data.code === "success_admin") {
+          if (data.code === "success") {
+            console.log(data);
             setNotificationInSession("success", data.message);
-            window.location.href = `/${pathAdmin}/dashboard`;
-          } else if (data.code === "success_client") {
-            setNotificationInSession("success", data.message);
-            window.location.href = `/`;
-          } else if (data.code === "error") {
-            notify.error(data.message); // hiện ngay trên trang login
+            if (data.role_code == "CUSTOMER") {
+              window.location.href = "/";
+            } else {
+              window.location.href = `/${pathAdmin}/dashboard`;
+            }
+          } else {
+            notify.error(data.message);
           }
         });
     });
 }
+
 // End Login Form
 
 // Register Form

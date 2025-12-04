@@ -19,15 +19,17 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
+    console.log(req.body);
     const { branches } = req.body;
     delete req.body.branches;
-    await serviceModel.insertService(req.body);
-    const service = await serviceModel.findServiceWithName(req.body.name);
-    const serviceId = service.service_id;
 
+    const service_id = (await serviceModel.getCurrentMaxID()) + 1;
+    req.body.service_id = service_id;
+    await serviceModel.insertService(req.body);
+    console.log(req.body);
     if (Array.isArray(branches) && branches.length > 0) {
       for (const branchId of branches) {
-        await serviceModel.insertServiceBranch(serviceId, Number(branchId));
+        await serviceModel.insertBranchService(service_id, Number(branchId));
       }
     }
 
@@ -61,16 +63,17 @@ module.exports.edit = async (req, res) => {
 
 module.exports.editPatch = async (req, res) => {
   try {
+    
     const { id } = req.params;
     const { branches } = req.body;
     delete req.body.branches;
 
     await serviceModel.updateService(id, req.body);
 
-    await serviceModel.deleteServiceBranch(Number(id));
+    await serviceModel.deleteBranchService(Number(id));
     if (Array.isArray(branches) && branches.length > 0) {
       for (const branchId of branches) {
-        await serviceModel.insertServiceBranch(id, Number(branchId));
+        await serviceModel.insertBranchService(id, Number(branchId));
       }
     }
 
