@@ -13,6 +13,7 @@ module.exports.register = async (req, res) => {
 };
 
 module.exports.registerPost = async (req, res) => {
+  const existAccount = await accountModel.findEmail(req.body.email);
   if (existAccount) {
     res.json({
       code: "error",
@@ -21,29 +22,24 @@ module.exports.registerPost = async (req, res) => {
     return;
   }
 
-  req.body.status = "initial";
-  const salt = await bcrypt.genSalt(10);
-  req.body.password = await bcrypt.hash(req.body.password, salt);
+  try {
+    const salt = await bcrypt.genSalt(10);
+    req.body.password = await bcrypt.hash(req.body.password, salt);
+    delete req.body.full_name;
+    const countMaxAccountId = await accountModel.getMaxAccountId();
+    req.body.account_id = countMaxAccountId + 1;
+    await accountModel.insertAccount(req.body);
 
-  req.body = {
-    fullName: req.body.fullName,
-    email: req.body.email,
-    password: req.body.password,
-    status: req.body.status,
-  };
-
-  const newAccount = new AccountAdmin(req.body);
-  await newAccount.save();
-
-  res.json({
-    code: "success",
-    message: "Đăng ký tài khoản thành công",
-  });
-};
-
-module.exports.registerPost = async (req, res) => {
-  console.log(req.body);
-  res.json({ code: "success", message: "Thành công" });
+    res.json({
+      code: "success",
+      message: "Đăng ký tài khoản thành công",
+    });
+  } catch (error) {
+    res.json({
+      code: "error",
+      message: "Đăng ký tài khoản thất bại",
+    });
+  }
 };
 
 module.exports.login = async (req, res) => {

@@ -20,7 +20,7 @@ CREATE TABLE Account (
     date_of_birth    DATE,
     password         VARCHAR(255) NOT NULL,
     created_at		 DATETIME2(0) NOT NULL DEFAULT SYSUTCDATETIME(),
-    role_id          INT           NOT NULL,
+    role_id          INT          NOT NULL DEFAULT 3,
     CONSTRAINT FK_Account_Role FOREIGN KEY (role_id)
         REFERENCES Role(role_id)
 );

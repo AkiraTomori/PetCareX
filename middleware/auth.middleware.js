@@ -32,3 +32,26 @@ module.exports.verifyAdminToken = async (req, res, next) => {
     res.redirect(`/`);
   }
 };
+
+module.exports.infoUser = async (req, res, next) => {
+  const token = req.cookies.token;
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const existAccount = await Account.verifyAdminToken(
+        decoded.email,
+        decoded.id
+      );
+      if (!existAccount) {
+        res.clearCookie(token);
+        res.redirect(`/`);
+        return;
+      }
+
+      req.user = existAccount;
+      next();
+    } catch (error) {}
+  }
+  req.user = null;
+  next();
+};

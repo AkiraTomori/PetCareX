@@ -143,11 +143,25 @@ if (registerForm) {
       const password = event.target.password.value;
 
       const finalData = {
-        fullName: fullName,
+        full_name: fullName,
         email: email,
         password: password,
       };
-      sendData(`/account/register`, finalData, "POST");
+
+      fetch("/account/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code === "success") {
+            setNotificationInSession("success", data.message);
+            window.location.href = "/account/login";
+          } else {
+            notify.error(data.message);
+          }
+        });
     });
 }
 // End Register Form

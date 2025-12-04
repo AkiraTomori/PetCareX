@@ -48,3 +48,23 @@ module.exports.countEmailByBase = async (baseEmail) => {
 
   return result.recordset[0].cnt; // chỉ trả về số lượng
 };
+
+module.exports.insertAccount = async (accountData) => {
+  const db = await getDb();
+  await db
+    .request()
+    .input("account_id", sql.Int, accountData.account_id)
+    .input("email", sql.VarChar, accountData.email)
+    .input("password", sql.VarChar, accountData.password).query(`
+      INSERT INTO Account (account_id, email, password)
+      VALUES (@account_id, @email, @password); 
+    `);
+};
+
+module.exports.getMaxAccountId = async () => {
+  const db = await getDb();
+  const result = await db
+    .request()
+    .query(` Select MAX(account_id) AS maxId FROM Account; `);
+  return result.recordset[0].maxId;
+};
