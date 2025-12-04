@@ -1,11 +1,11 @@
 nav.sider
   ul.inner-menu
     li
-      a(href=`/${pathAdmin}/dashboard` class="active") <i class="fa-solid fa-gauge-high"></i> Tổng quan
+      a(href=`/${pathAdmin}/dashboard` ) <i class="fa-solid fa-gauge-high"></i> Tổng quan
     li 
       a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-chart-line"></i> Quản lý doanh thu
     li
-      a(href=`/${pathAdmin}/branch/list` class="active") <i class="fa-solid fa-code-branch"></i> Quản lí chi nhánh
+      a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-code-branch"></i> Quản lí chi nhánh
     li
       a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-table-cells-large"></i> Quản lý dịch vụ
     li
@@ -38,6 +38,8 @@ nav.sider
       a(href="javascript:;" class="inner-logout") <i class="fa-solid fa-power-off"></i> Đăng xuất
 .sider-overlay
 
+// ...existing code...
+
 style.
   .has-submenu {
     position: relative;
@@ -64,7 +66,7 @@ style.
     list-style: none;
     padding-left: 0;
     margin: 0;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: transparent;
     border-radius: 4px;
     overflow: hidden;
   }
@@ -84,10 +86,11 @@ style.
     font-size: 14px;
     transition: all 0.2s ease;
     text-decoration: none;
+    background-color: transparent;
   }
   
   .submenu li a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(0, 0, 0, 0.05);
     padding-left: 45px;
   }
   

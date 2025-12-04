@@ -542,7 +542,123 @@ if (staffCreateForm) {
         errorMessage: "Vui lòng nhập vai trò của nhân viên!",
       },
     ])
-    .addField("#branches", [
+    .addField("#branch", [
+      {
+        validator: () => {
+          const checked = document.querySelectorAll("#branch:checked");
+          return checked.length >= 1;
+        },
+        errorMessage: "Vui lòng chọn 1 chi nhánh!",
+      },
+      {
+        validator: () => {
+          const checked = document.querySelectorAll("#branches:checked");
+          return checked.length <= 1;
+        },
+        errorMessage: "Nhân viên chỉ được phép làm 1 chi nhánh!",
+      },
+    ])
+
+    .onSuccess((event) => {
+      const name = event.target.name.value;
+      const id_card = event.target.id_card.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+      const salary = event.target.salary.value;
+      const role = event.target.role.value;
+      const branches = [];
+      const listElementBranch = staffCreateForm.querySelectorAll(
+        'input[name="branches"]:checked'
+      );
+      listElementBranch.forEach((input) => {
+        branches.push(input.value);
+      });
+
+      console.log(name);
+      console.log(id_card);
+      console.log(dob);
+      console.log(gender);
+      console.log(salary);
+      console.log(role);
+      console.log(branches);
+    });
+}
+
+const staffEditForm = document.querySelector("#staff-edit-form");
+if (staffEditForm) {
+  console.log("staff edit form");
+  const validation = new JustValidate("#staff-edit-form");
+  validation
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên nhân viên" },
+    ])
+    .addField("#id_card", [
+      { rule: "required", errorMessage: "Vui lòng nhập căn cước công dân" },
+      {
+        validator: (value) => /^\d{12}$/.test(value.trim()),
+        errorMessage: "Căn cước công dân phải đúng 12 chữ số",
+      },
+    ])
+    .addField("#dob", [
+      { rule: "required", errorMessage: "Vui lòng chọn ngày sinh!" },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
+        },
+        errorMessage: "Ngày sinh không hợp lệ!",
+      },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          const dob = new Date(value);
+          const today = new Date();
+
+          let age = today.getFullYear() - dob.getFullYear();
+          const m = today.getMonth() - dob.getMonth();
+          if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+          }
+          return age >= 22;
+        },
+        errorMessage: "Người này phải đủ 22 tuổi trở lên!",
+      },
+    ])
+    .addField("#phone", [
+      { rule: "required", errorMessage: "Vui lòng nhập số điện thoại" },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
+
+    .addField("#email", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
+      },
+      {
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
+      },
+    ])
+    .addField("#salary", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập lương của nhân viên!",
+      },
+      {
+        validator: (value) => parseVND(value) >= 5000000,
+        errorMessage: "Lương cơ bản phải lớn hơn hoặc bằng 5.000.000!",
+      },
+    ])
+    .addField("#role", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập vai trò của nhân viên!",
+      },
+    ])
+    .addField("#branch", [
       {
         validator: () => {
           const checked = document.querySelectorAll("#branches:checked");
@@ -1024,15 +1140,35 @@ if (profileChangePasswordForm) {
 }
 // End Profile Change Password Form
 
-//sider bar
+// ...existing code...
+
 const sider = document.querySelector(".sider");
 if (sider) {
   const menuList = sider.querySelectorAll("a");
   const pathCurrent = location.pathname.split("/");
+
   menuList.forEach((item) => {
     item.classList.remove("active");
     const href = item.getAttribute("href").split("/");
-    if (href[1] == pathCurrent[1] && href[2] == pathCurrent[2])
-      item.classList.add("active");
+
+    const isSubmenuLink = item.closest(".submenu");
+
+    if (isSubmenuLink) {
+      if (
+        href[1] == pathCurrent[1] &&
+        href[2] == pathCurrent[2] &&
+        href[3] == pathCurrent[3]
+      ) {
+        item.classList.add("active");
+        const parentMenu = item.closest(".has-submenu");
+        if (parentMenu) {
+          parentMenu.querySelector(".menu-parent").classList.add("active");
+        }
+      }
+    } else {
+      if (href[1] == pathCurrent[1] && href[2] == pathCurrent[2]) {
+        item.classList.add("active");
+      }
+    }
   });
 }

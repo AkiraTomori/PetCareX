@@ -82,13 +82,23 @@ VALUES
 (1, 'nttien232@clc.fitus.edu.vn',  '080205012120', N'Nam', '2005-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
 (2, 'ntqdat23@clc.fitus.edu.vn',  '080205012121', N'Nam',   NULL, '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
 (3, 'tmhuy23@clc.fitus.edu.vn',  '080205012122', N'Nam',   NULL, '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
-(4, 'lpcuong23@clc.fitus.edu.vn',  '080205012123', N'Nam',   NULL, '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1)
+(4, 'lpcuong23@clc.fitus.edu.vn',  '080205012123', N'Nam',   NULL, '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
+(5, 'lannt@petcarex.vn',    '080205012124', N'Nữ',  '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
+(6, 'minhlv@petcarex.vn',   '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
+(7, 'anhph@petcarex.vn',    '080205012126', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
+(8, 'trangtt@petcarex.vn',  '080205012127', N'Nữ',  '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
+(9, 'huydq@petcarex.vn',    '080205012128', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2);
 
 
 
 INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id)
 VALUES
-(1, N'Nguyễn Thanh Tiến',  '2020-01-01', 20000000, 3, '0933125577', NULL, 1)
+(1, N'Nguyễn Thanh Tiến',  '2020-01-01', 20000000, 3, '0933125577', NULL, 1),
+(2, N'Nguyễn Thị Lan',   '2021-03-15', 18000000, 2, '0903123456', 1, 5),
+(3, N'Lê Văn Minh',      '2019-08-20', 22000000, 4, '0912345678', 1, 6),
+(4, N'Phạm Hoàng Anh',   '2022-05-10', 15000000, 1, '0938123456', 1, 7),
+(5, N'Trần Thu Trang',   '2018-11-01', 25000000, 5, '0978123456', NULL, 8),
+(6, N'Đỗ Quang Huy',     '2023-02-01', 16000000, 1, '0967123456', 1, 9);
 
 
 

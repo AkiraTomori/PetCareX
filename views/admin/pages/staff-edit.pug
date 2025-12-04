@@ -1,0 +1,59 @@
+extends ../layouts/default.pug
+
+
+
+block main
+  h1.box-title Chỉnh sửa thông tin nhân viên
+
+  .section-8
+    form#staff-edit-form
+      .inner-group
+        label(class="inner-label" for="name") Họ tên
+        input(type="text" id="name" name="name" value=staffInfo.full_name)
+      .inner-group
+        label(class="inner-label" for="id_card") Căn cước công dân
+        input(type="number" id="id_card" name="id_card" value=staffInfo.citizen_id_card)
+      .inner-group
+        label(class="inner-label" for="dob") Ngày sinh
+        input(type="date" id="dob" name="dob" value=staffInfo.date_of_birth)
+      .inner-group
+        label(class="inner-label" for="gender") Giới tính
+        select(id="gender", name="gender")
+          option(
+            value="Nam" 
+            selected=staffInfo.gender === 'Nam'
+          ) Nam 
+          option(
+            value="Nữ" 
+            selected=staffInfo.gender === 'Nữ'
+          ) Nữ
+      .inner-group
+        label(class="inner-label" for="phone") Số điện thoại
+        input(type="number" id="phone" name="phone" value=staffInfo.phone_number)
+      .inner-group
+        label(class="inner-label" for="email") Email
+        input(type="email" id="email" name="email" value=staffInfo.email)
+      .inner-group
+        label(class="inner-label" for="role") Chức vụ
+        select(id="role" name="role")
+          each item in allRoles
+            option(
+              value=item.role_id 
+              selected=item.role_id === staffInfo.role_id
+            ) #{item.role_name}
+
+      .inner-group
+        label(class="inner-label" for="salary") Lương 
+        input(type="text" id="salary" name="salary" inputmode="numeric" autocomplete="off" value=staffInfo.salary)
+      .inner-group
+        label(class="inner-label" for="branch") Chi nhánh
+        select(id="branch" name="branch")
+          each item in allBranch
+            option(
+              value=item.branch_id 
+              selected=item.branch_id === staffInfo.branch_id
+            ) #{item.branch_name}
+      .inner-button.inner-two-col
+        button  Cập nhật
+    .inner-back
+      a(href="#") Quay lại danh sách
