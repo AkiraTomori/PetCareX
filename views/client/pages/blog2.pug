@@ -1,0 +1,63 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb (Tái sử dụng component cũ)
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền mèo dễ thương
+      img(src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1600&auto=format&fit=crop" alt="Mèo dễ thương")
+    .inner-content
+      .container
+        h1.inner-title Kiến Thức Thú Y
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Blog
+          span Hành vi của mèo
+
+  //- 2. Nội dung bài viết (Sử dụng lại class section-article của bài trước)
+  section.section-article
+    .container
+      .inner-wrap
+        //- Tiêu đề bài viết
+        h1.article-title Mèo Có Biết Khi Nào Chúng Dễ Thương Không? Sự Thật Về Những "Kẻ Thao Túng" Đáng Yêu
+
+        .article-meta
+          span <i class="fa-solid fa-calendar-days"></i> 05/12/2025
+          span <i class="fa-solid fa-user"></i> Bởi Dr. PetCare
+
+        .article-content
+          p.lead Bạn có bao giờ tự hỏi khi mèo cưng của bạn nghiêng đầu, mở to đôi mắt long lanh nhìn bạn, hay cuộn tròn trong lòng bạn và kêu "meo" một cách yếu ớt, liệu chúng có thực sự hiểu rằng hành động đó khiến tim bạn "tan chảy" không? Hay đó chỉ là sự ngẫu nhiên của tạo hóa? Câu trả lời có thể phức tạp hơn bạn nghĩ rất nhiều.
+
+          hr
+
+          h2 1. Vũ khí sinh học: "Hội chứng em bé" (Baby Schema)
+          p Để trả lời câu hỏi liệu mèo có biết mình dễ thương hay không, trước tiên chúng ta cần hiểu tại sao con người lại thấy chúng dễ thương. Theo các nhà tâm lý học tiến hóa, đặc biệt là khái niệm "Kindchenschema" do Konrad Lorenz đề xuất, con người được lập trình sinh học để phản ứng tích cực với những đặc điểm giống trẻ sơ sinh: đầu to, mắt to tròn, mũi nhỏ và trán rộng. Mèo nhà, một cách vô tình hay hữu ý qua hàng ngàn năm thuần hóa, đã sở hữu trọn vẹn những đặc điểm này.
+          
+          p Mặc dù mèo có thể không có khái niệm trừu tượng về "sự dễ thương" hay "thẩm mỹ" như con người, nhưng chúng chắc chắn hiểu được phản ứng mà vẻ ngoài của chúng tạo ra. Khi chúng nhìn bạn bằng đôi mắt to tròn đó, não bộ của bạn tiết ra Dopamine và Oxytocin - những hormone của tình yêu và sự bảo vệ. Mèo không cần soi gương để biết mình đẹp, chúng chỉ cần nhìn vào cách bạn phục vụ chúng để hiểu quyền lực của mình.
+
+          //- Chèn ảnh minh họa
+          figure.image-block
+            img(src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?q=80&w=1000&auto=format&fit=crop" alt="Mèo mắt to")
+            figcaption Đôi mắt to tròn kích thích bản năng che chở của con người.
+
+          h2 2. Bậc thầy của phản xạ có điều kiện
+          p Mèo là loài động vật cực kỳ thông minh trong việc quan sát nguyên nhân và kết quả. Chúng có thể không tư duy rằng "Mình làm thế này trông sẽ rất đáng yêu", nhưng chúng tư duy theo kiểu chiến lược hơn: "Lần trước khi mình lăn lộn trên sàn và để lộ cái bụng trắng, con người đã dừng việc đang làm lại và cho mình ăn pate". Đây là quá trình học tập qua củng cố hành vi (Positive Reinforcement).
+          
+          p Qua thời gian, mèo sẽ tinh chỉnh các hành vi của mình. Nếu tiếng kêu meo bình thường không gây chú ý, chúng sẽ thử tiếng kêu trầm hơn, hoặc cao hơn. Các nghiên cứu chỉ ra rằng mèo nhà đã phát triển một loại tiếng kêu đặc biệt pha trộn với tần số âm thanh giống tiếng khóc của trẻ em (solicitation purr), thứ mà mèo hoang không bao giờ sử dụng với nhau. Điều này chứng tỏ chúng hoàn toàn ý thức được việc sử dụng "vũ khí dễ thương" (cả về hình ảnh lẫn âm thanh) để thao túng cảm xúc và hành vi của chủ nhân nhằm đạt được mục đích.
+
+          h2 3. Dấu hiệu nhận biết mèo đang "lợi dụng" sự dễ thương
+          p Không phải lúc nào mèo tỏ ra dễ thương cũng là vì chúng muốn vuốt ve. Đôi khi, đó là một cái bẫy ngọt ngào. Dưới đây là những dấu hiệu cho thấy "hoàng thượng" đang bật chế độ dễ thương có chủ đích:
+          ul
+            li <strong>Kêu meo liên tục khi bạn vào bếp:</strong> Chúng cọ vào chân bạn, đuôi dựng đứng và mắt long lanh không phải vì nhớ bạn, mà vì hộp thức ăn nằm trên kệ.
+            li <strong>Làm gián đoạn công việc:</strong> Khi bạn ngồi vào máy tính, mèo nhảy lên bàn phím hoặc nằm đè lên chuột. Chúng biết rằng sự xuất hiện của chúng có giá trị hơn công việc của bạn.
+            li <strong>"Nhào bột" (Kneading):</strong> Hành động dùng hai chân trước nhún nhảy massage là hành vi ngây thơ từ lúc còn bú mẹ, nhưng khi mèo trưởng thành thực hiện điều này kèm theo tiếng gừ gừ, chúng biết bạn sẽ không nỡ đuổi chúng xuống.
+
+          h2 4. Kết luận: Sự cộng sinh hoàn hảo
+          p Tóm lại, mèo có thể không đứng trước gương và tự nhủ "Trời ơi mình thật xinh đẹp", nhưng chúng là những chuyên gia tâm lý học bẩm sinh. Chúng biết chính xác hành động nào, tư thế nào và âm thanh nào sẽ kích hoạt nút "yêu thương" trong não bộ của bạn.
+          
+          p Nhưng suy cho cùng, có quan trọng không khi biết chúng đang thao túng ta? Chúng ta được ngắm nhìn sự dễ thương, giảm stress và cảm thấy được cần đến; còn chúng có được thức ăn, chỗ ngủ ấm êm và sự an toàn. Đó là một bản hợp đồng tình cảm đôi bên cùng có lợi, nơi mà sự dễ thương chính là đơn vị tiền tệ đắt giá nhất.
+
+        //- Footer bài viết (Call to Action)
+        .article-footer
+          p "Hoàng thượng" của bạn có những biểu hiện lạ hoặc cần kiểm tra sức khỏe?
+          a.btn-booking(href="/service/examine") Đặt Lịch Khám Cho Mèo Cưng

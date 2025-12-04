@@ -1,0 +1,71 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền: Bác sĩ thú y đang kiểm tra sức khỏe/khám cho chó mèo
+      img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1600&auto=format&fit=crop" alt="Những chú chó dễ thương")
+    .inner-content
+      .container
+        h1.inner-title Kiến Thức Thú Y
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Blog
+          span Bệnh thiếu máu
+
+  //- 2. Nội dung bài viết
+  section.section-article
+    .container
+      .inner-wrap
+        //- Tiêu đề chính
+        h1.article-title Bệnh Thiếu Máu Ở Chó Mèo Có Nguy Hiểm Không? Những Dấu Hiệu "Báo Động Đỏ" Cần Biết
+
+        .article-meta
+          span <i class="fa-solid fa-calendar-days"></i> 12/08/2025
+          span <i class="fa-solid fa-user"></i> Bởi Dr. PetCare
+
+        .article-content
+          p.lead Bạn thấy cún cưng dạo này lười vận động, chỉ nằm ngủ cả ngày? Bạn nghĩ đó là do tuổi tác hay thời tiết? Hãy cẩn thận, đó có thể là dấu hiệu của Thiếu máu - "sát thủ thầm lặng" đang dần rút cạn sinh lực của thú cưng. Thiếu máu không phải là một bệnh đơn lẻ, nó là triệu chứng của nhiều vấn đề sức khỏe nghiêm trọng khác.
+
+          hr
+
+          h2 1. Thiếu máu thực chất là gì?
+          p Hiểu một cách đơn giản, thiếu máu là tình trạng giảm số lượng hồng cầu hoặc giảm nồng độ huyết sắc tố (Hemoglobin) trong máu. Hồng cầu đóng vai trò như những chiếc "xe tải" vận chuyển Oxy từ phổi đi nuôi khắp cơ thể.
+          
+          p Khi số lượng "xe tải" này giảm sút, các cơ quan nội tạng (tim, gan, thận, não) sẽ rơi vào trạng thái "đói Oxy". Để bù đắp, tim buộc phải đập nhanh hơn và mạnh hơn để bơm máu đi, dẫn đến kiệt sức theo thời gian. Đây chính là lý do vì sao thiếu máu nếu không được điều trị kịp thời có thể dẫn đến suy tim và tử vong.
+
+          h2 2. Dấu hiệu nhận biết sớm: Hãy kiểm tra Nướu!
+          p Một trong những cách kiểm tra nhanh nhất và chính xác nhất tại nhà là quan sát màu sắc niêm mạc (nướu lợi).
+          ul
+            li <strong>Bình thường:</strong> Nướu có màu hồng phấn, tươi tắn (giống màu thịt tôm luộc). Khi ấn ngón tay vào nướu và thả ra, màu hồng sẽ trở lại ngay lập tức (dưới 2 giây).
+            li <strong>Báo động:</strong> Nướu có màu trắng bệch, nhợt nhạt như giấy, hoặc có màu vàng vọt (dấu hiệu hoàng đản/vỡ hồng cầu).
+          
+          p Ngoài ra, các triệu chứng đi kèm thường thấy bao gồm: thở dốc ngay cả khi nghỉ ngơi, chán ăn, phân có màu đen (xuất huyết tiêu hóa) hoặc nước tiểu sẫm màu.
+
+          //- Ảnh minh họa kiểm tra nướu
+          figure.image-block
+            img(src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?q=80&w=1000&auto=format&fit=crop" alt="Kiểm tra sức khỏe chó")
+            figcaption Nướu nhợt nhạt là dấu hiệu điển hình nhất của thiếu máu.
+
+          h2 3. Thủ phạm đằng sau là ai?
+          p Thiếu máu ở chó mèo thường xuất phát từ 3 nhóm nguyên nhân chính, và mức độ nguy hiểm phụ thuộc vào nguyên nhân gốc rễ này:
+          
+          p <strong>a. Mất máu (Xuất huyết):</strong>
+          p Có thể do chấn thương tai nạn, hoặc âm thầm hơn là do ký sinh trùng đường ruột (giun móc, giun tóc) hút máu, hay loét dạ dày. Ở mức độ này, nếu cầm máu kịp thời, thú cưng có khả năng hồi phục cao.
+
+          p <strong>b. Tan máu (Vỡ hồng cầu):</strong>
+          p Đây là nguyên nhân cực kỳ nguy hiểm và phổ biến tại Việt Nam, thường do <em>Ký sinh trùng đường máu</em> (lây qua ve, rận) như Ehrlichia hay Babesia gây ra. Hồng cầu bị tấn công và vỡ hàng loạt. Ngoài ra, việc ăn phải hành, tỏi, hoặc ngộ độc thuốc cũng gây ra tình trạng này. Diễn biến thường rất nhanh và cấp tính.
+
+          p <strong>c. Giảm sản xuất hồng cầu:</strong>
+          p Liên quan đến các bệnh mãn tính như Suy thận mãn (thận không sản xuất đủ hormone kích thích tủy xương tạo máu) hoặc các bệnh lý tủy xương, ung thư. Đây là dạng thiếu máu tiến triển chậm nhưng khó điều trị dứt điểm.
+
+          h2 4. Kết luận: Có nguy hiểm không?
+          p Câu trả lời là <strong>CÓ, RẤT NGUY HIỂM.</strong> Thiếu máu làm suy giảm hệ miễn dịch, khiến thú cưng dễ mắc các bệnh khác và làm suy kiệt chức năng đa tạng.
+          
+          p Tuy nhiên, tin vui là khả năng hồi phục rất cao nếu được phát hiện sớm. Quy trình điều trị có thể bao gồm truyền máu (trong trường hợp cấp cứu), thuốc kích thích tạo máu, diệt ký sinh trùng hoặc thay đổi chế độ dinh dưỡng giàu Sắt và Vitamin B12. Đừng chờ đến khi thú cưng gục ngã mới đưa đi khám, hãy kiểm tra nướu của chúng hàng tuần!
+
+        //- Footer bài viết (Call to Action)
+        .article-footer
+          p Bạn thấy nướu của cún/miu nhợt nhạt bất thường?
+          a.btn-booking(href="/service/examine") Đặt Lịch Xét Nghiệm Máu Ngay

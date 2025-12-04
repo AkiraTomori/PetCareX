@@ -1,0 +1,62 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb (Tận dụng component cũ)
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền chủ đề huấn luyện chó
+      img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1600&auto=format&fit=crop" alt="Huấn luyện chó")
+    .inner-content
+      .container
+        h1.inner-title Kiến Thức Thú Y
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Blog
+          span Huấn luyện chó
+
+  //- 2. Nội dung bài viết
+  section.section-article
+    .container
+      .inner-wrap
+        //- Tiêu đề bài viết
+        h1.article-title Hướng Dẫn Huấn Luyện Chó Đi Vệ Sinh Đúng Giờ Cho Người Mới
+
+        .article-meta
+          span <i class="fa-solid fa-calendar-days"></i> 04/12/2025
+          span <i class="fa-solid fa-user"></i> Bởi Dr. PetCare
+
+        .article-content
+          p.lead Việc huấn luyện cún cưng đi vệ sinh đúng chỗ, đúng giờ là một trong những thử thách đầu tiên và quan trọng nhất đối với bất kỳ "con sen" nào. Sự kiên nhẫn và nhất quán chính là chìa khóa thành công.
+
+          hr
+
+          h2 1. Thiết lập lịch trình cố định
+          p Chó là loài động vật sống theo thói quen. Để chúng đi vệ sinh đúng giờ, bạn cần cho chúng ăn uống đúng giờ.
+          ul
+            li <strong>Bữa ăn:</strong> Cho chó ăn vào những khung giờ cố định trong ngày (ví dụ: 7h sáng và 5h chiều). Tránh để thức ăn cả ngày.
+            li <strong>Giờ đi vệ sinh:</strong> Dắt cún ra chỗ vệ sinh ngay sau khi ngủ dậy, sau khi ăn khoảng 15-30 phút, và sau khi vui chơi vận động mạnh.
+
+          h2 2. Chọn vị trí "giải quyết" cố định
+          p Hãy chọn một vị trí cụ thể (có thể là góc vườn, hoặc khay vệ sinh trong nhà) và luôn dắt chó đến đúng vị trí đó.
+          p Mùi hương cũ sẽ kích thích bản năng của chó, giúp chúng nhận ra "đây là chỗ mình được phép đi vệ sinh".
+
+          //- Chèn ảnh minh họa bài viết
+          figure.image-block
+            img(src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?q=80&w=1000&auto=format&fit=crop" alt="Chó đi dạo")
+            figcaption Dắt chó đi dạo đúng giờ giúp hình thành thói quen tốt.
+
+          h2 3. Sử dụng khẩu lệnh và Khen thưởng
+          p Khi thấy cún bắt đầu đi vệ sinh, hãy dùng một khẩu lệnh ngắn gọn như "Đi đi" hoặc "Nhanh lên".
+          p Ngay sau khi cún hoàn thành nhiệm vụ, hãy <strong>thưởng ngay lập tức</strong> (bánh thưởng, lời khen, xoa đầu). Điều này giúp cún hiểu rằng: <em>Đi vệ sinh đúng chỗ = Được thưởng.</em>
+
+          h2 4. Xử lý khi cún "gây tai nạn"
+          p Nếu bắt quả tang cún đang đi bậy, hãy vỗ tay to để làm chúng giật mình và ngừng lại, sau đó bế ngay ra chỗ vệ sinh đúng.
+          p <strong>Tuyệt đối không:</strong> Đánh mắng hay dí mũi chó vào vũng nước tiểu. Hành động này chỉ khiến cún sợ hãi và tìm cách giấu "sản phẩm" kỹ hơn vào lần sau (như gầm giường, góc khuất).
+
+          h2 5. Kiên nhẫn là chìa khóa
+          p Quá trình này có thể mất từ vài tuần đến vài tháng tùy thuộc vào độ tuổi và giống chó. Hãy giữ thái độ tích cực và kiên trì, người bạn nhỏ của bạn sẽ sớm học được quy tắc thôi!
+
+        //- Nút quay lại hoặc Call to Action
+        .article-footer
+          p Bạn cần tư vấn thêm về sức khỏe thú cưng?
+          a.btn-booking(href="/service/examine") Đặt Lịch Khám Ngay

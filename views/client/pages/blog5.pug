@@ -1,0 +1,69 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb
+  .box-breadcrumb
+    .inner-image
+      img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1600&auto=format&fit=crop" alt="Chú chó dễ thương")
+    .inner-content
+      .container
+        h1.inner-title Kiến Thức Thú Y
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Blog
+          span Chó đi khập khiễn
+
+  //- 2. Nội dung bài viết
+  section.section-article
+    .container
+      .inner-wrap
+        //- Tiêu đề chính
+        h1.article-title Chó Đi Lại Khập Khiễn Vì Nguyên Nhân Gì? Khi Nào Cần Đưa Đi Bác Sĩ?
+
+        .article-meta
+          span <i class="fa-solid fa-calendar-days"></i> 15/09/2025
+          span <i class="fa-solid fa-user"></i> Bởi Dr. PetCare
+
+        .article-content
+          p.lead Một buổi sáng thức dậy, bạn bỗng thấy chú cún cưng của mình đi chấm phẩy, nhấc một chân lên hoặc đi lại khó khăn. Đừng chủ quan! Dáng đi khập khiễn (Lameness) là dấu hiệu rõ ràng nhất cho thấy cún đang bị đau. Có thể chỉ là một cái gai nhỏ, nhưng cũng có thể là dấu hiệu của chấn thương xương khớp nghiêm trọng.
+
+          hr
+
+          h2 1. Kiểm tra đầu tiên: Hãy nhìn vào Bàn chân (Paws)
+          p Trước khi nghĩ đến những bệnh lý xa xôi, hãy kiểm tra nơi tiếp xúc trực tiếp với mặt đất. Bàn chân là nơi dễ bị tổn thương nhất.
+          ul
+            li <strong>Dị vật:</strong> Gai, mảnh thủy tinh, hoặc đá dăm kẹt giữa các kẽ ngón chân.
+            li <strong>Móng chân:</strong> Móng quá dài mọc cong đâm ngược vào thịt (thường gặp ở móng đeo), hoặc móng bị gãy/tước gây đau nhói.
+            li <strong>Bỏng đệm chân:</strong> Do đi trên đường nhựa nóng vào mùa hè hoặc dính hóa chất.
+
+          h2 2. Chấn thương mô mềm (Cơ và Dây chằng)
+          p Đây là nguyên nhân phổ biến nhất ở những chú chó năng động, hay chạy nhảy.
+          p Cũng giống như con người bị trật chân, chó có thể bị bong gân hoặc căng cơ do tiếp đất sai tư thế. Một chấn thương phổ biến và nghiêm trọng hơn là <strong>Đứt dây chằng chéo trước (CCL)</strong> ở đầu gối - tương đương với chấn thương ACL ở cầu thủ bóng đá. Dấu hiệu là chó đột ngột không thể chống chân xuống đất sau khi chạy nhanh.
+
+          //- Ảnh minh họa: Chó bị đau chân
+          figure.image-block
+            img(src="https://images.unsplash.com/photo-1535930749574-1399327ce78f?q=80&w=1000&auto=format&fit=crop" alt="Chó nằm nghỉ ngơi")
+            figcaption Chó cần được nghỉ ngơi tuyệt đối khi có dấu hiệu đau chân.
+
+          h2 3. Bệnh lý Xương khớp (Viêm khớp, Loạn sản)
+          p Nếu tình trạng khập khiễn diễn ra từ từ và nặng hơn vào buổi sáng hoặc khi trời lạnh, hãy nghĩ đến các bệnh mãn tính:
+          ul
+            li <strong>Thoái hóa khớp (Arthritis):</strong> Rất phổ biến ở chó già. Các sụn khớp bị mòn đi khiến hai đầu xương cọ xát vào nhau gây đau đớn.
+            li <strong>Loạn sản xương hông (Hip Dysplasia):</strong> Thường gặp ở các giống chó lớn (Golden, Becgie, Alaska). Khớp hông phát triển không bình thường khiến chó đi lắc lư phần mông.
+
+          h2 4. Khi nào là Tình huống Cấp cứu?
+          p Không phải lúc nào chó đi khập khiễn cũng cần đi viện ngay, nhưng bạn cần đưa bé đi khám gấp nếu gặp các dấu hiệu sau:
+          ul
+            li Chó hoàn toàn không thể đặt chân xuống đất (chân treo lơ lửng).
+            li Chân sưng to, nóng hoặc biến dạng rõ rệt (nghi gãy xương).
+            li Chó rên rỉ, bỏ ăn, sốt cao hoặc li bì.
+            li Tình trạng khập khiễn kéo dài quá 24 giờ dù đã nghỉ ngơi.
+
+          h2 5. Lời khuyên từ Bác sĩ
+          p <strong>Tuyệt đối không tự ý cho chó uống thuốc giảm đau của người (như Panadol, Ibuprofen)</strong>. Các loại thuốc này có thể gây ngộ độc và tử vong cho chó chỉ với một liều nhỏ.
+          p Hãy hạn chế vận động, nhốt chuồng (cage rest) để cún nghỉ ngơi và chườm lạnh nếu chân có dấu hiệu sưng. Nếu không đỡ, hãy để các bác sĩ thú y can thiệp bằng X-quang để tìm ra nguyên nhân chính xác.
+
+        //- Footer bài viết (Call to Action)
+        .article-footer
+          p Cún cưng của bạn đang đi lại khó khăn?
+          a.btn-booking(href="/service/examine") Đặt Lịch Chụp X-Quang Ngay
