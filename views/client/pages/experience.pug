@@ -1,0 +1,88 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền: Chủ đang chải lông hoặc chơi đùa với thú cưng
+      img(src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?q=80&w=1600&auto=format&fit=crop" alt="Kinh nghiệm chăm sóc")
+    .inner-content
+      .container
+        h1.inner-title Kinh Nghiệm Chăm Sóc
+        .inner-list
+          a(href="/") Trang chủ
+          span Kinh nghiệm chăm sóc
+
+  //- 2. Danh sách bài viết
+  section.section-experience
+    .container
+      .inner-wrap
+        .box-title Mẹo Hay Cho "Con Sen"
+        
+        //- ITEM 1: Dinh dưỡng
+        .experience-item
+          .inner-image
+            a(href="#")
+              img(src="/assets/images/catdog.jpg" alt="Dinh dưỡng chó mèo")
+            .inner-tag.orange Nutrition
+          .inner-content
+            .inner-meta
+              span <i class="fa-solid fa-clock"></i> 5 phút đọc
+              span <i class="fa-solid fa-eye"></i> 1.2k lượt xem
+            h3.inner-item-title 
+              a(href="#") Chế Độ Dinh Dưỡng Khoa Học Cho Chó Mèo Theo Từng Giai Đoạn
+            p.inner-desc Từ chó con cai sữa đến giai đoạn lão niên, nhu cầu Protein và Canxi thay đổi như thế nào? Hướng dẫn cách đọc bảng thành phần thức ăn hạt để tránh các chất độn gây hại.
+            
+            .inner-action
+              a.btn-read(href="#") Đọc tiếp <i class="fa-solid fa-arrow-right"></i>
+
+        //- ITEM 2: Vệ sinh / Tắm rửa
+        .experience-item
+          .inner-image
+            a(href="#")
+              img(src="/assets/images/catshower.jpg" alt="Tắm cho thú cưng")
+            .inner-tag.blue Grooming
+          .inner-content
+            .inner-meta
+              span <i class="fa-solid fa-clock"></i> 7 phút đọc
+              span <i class="fa-solid fa-eye"></i> 850 lượt xem
+            h3.inner-item-title 
+              a(href="#") Bí Kíp Tắm Và Vệ Sinh Cho Thú Cưng Sợ Nước
+            p.inner-desc "Chiến trường" nhà tắm sẽ trở nên bình yên hơn với quy trình 5 bước làm quen với nước. Mẹo chọn sữa tắm phù hợp để không gây kích ứng da và cách sấy lông nhanh khô nhất.
+            
+            .inner-action
+              a.btn-read(href="#") Đọc tiếp <i class="fa-solid fa-arrow-right"></i>
+
+        //- ITEM 3: Vận động / Giải trí
+        .experience-item
+          .inner-image
+            a(href="#")
+              img(src="/assets/images/toy.jpg" alt="Đồ chơi thú cưng")
+            .inner-tag.green Lifestyle
+          .inner-content
+            .inner-meta
+              span <i class="fa-solid fa-clock"></i> 4 phút đọc
+              span <i class="fa-solid fa-eye"></i> 2.1k lượt xem
+            h3.inner-item-title 
+              a(href="#") Top 5 Trò Chơi Giúp Thú Cưng Giảm Stress Tại Nhà (Khi Chủ Đi Vắng)
+            p.inner-desc Sợ cún cưng buồn chán và cắn phá đồ đạc khi ở nhà một mình? Khám phá các loại đồ chơi thông minh (Puzzle Toys) và mẹo giấu thức ăn giúp kích thích trí não thú cưng.
+            
+            .inner-action
+              a.btn-read(href="#") Đọc tiếp <i class="fa-solid fa-arrow-right"></i>
+
+        //- ITEM 4: Tủ thuốc gia đình
+        .experience-item
+          .inner-image
+            a(href="#")
+              img(src="/assets/images/med.jpg" alt="Tủ thuốc thú y")
+            .inner-tag.red First Aid
+          .inner-content
+            .inner-meta
+              span <i class="fa-solid fa-clock"></i> 10 phút đọc
+              span <i class="fa-solid fa-eye"></i> 3.5k lượt xem
+            h3.inner-item-title 
+              a(href="#") Tủ Thuốc Y Tế Cho Thú Cưng: Cần Chuẩn Bị Những Gì?
+            p.inner-desc Những vật dụng sơ cứu cơ bản nhất định phải có trong nhà: Bông băng, thuốc sát trùng Povidone, thuốc trị tiêu chảy khẩn cấp và cách sử dụng chúng đúng liều lượng.
+            
+            .inner-action
+              a.btn-read(href="#") Đọc tiếp <i class="fa-solid fa-arrow-right"></i>

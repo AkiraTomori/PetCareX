@@ -3582,3 +3582,502 @@ textarea.inner-input {
     font-size: 24px;
   }
 }
+
+/* ==========================================================
+   SECTION EVENT (Trang Sự kiện & Khuyến mãi)
+   ========================================================== */
+.section-event {
+  padding: 60px 0;
+}
+
+/* Danh sách các item xếp dọc */
+.section-event .inner-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  max-width: 900px; /* Giới hạn chiều rộng để list nhìn gọn */
+  margin: 0 auto;
+}
+
+/* --- Style cho từng thẻ sự kiện --- */
+.section-event .event-item {
+  display: flex;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  transition: transform 0.3s ease;
+}
+
+.section-event .event-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Phần Ảnh (Bên trái) */
+.section-event .event-item .inner-image {
+  width: 35%; /* Chiếm 35% chiều rộng */
+  position: relative;
+  overflow: hidden;
+}
+
+.section-event .event-item .inner-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Cắt ảnh vừa khung */
+  display: block;
+}
+
+/* Tag giảm giá trên ảnh */
+.section-event .event-item .inner-tag {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.section-event .inner-tag.red { background-color: #ff3b30; }
+.section-event .inner-tag.blue { background-color: #007aff; }
+.section-event .inner-tag.orange { background-color: #ff9500; }
+
+/* Phần Nội dung (Bên phải) */
+.section-event .event-item .inner-content {
+  flex: 1; /* Chiếm phần còn lại */
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-event .event-item .inner-date {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section-event .event-item .inner-item-title {
+  margin: 0 0 10px 0;
+  color: var(--color-primary);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.section-event .event-item .inner-desc {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 20px;
+  line-height: 1.6;
+  flex: 1; /* Đẩy phần action xuống đáy nếu nội dung ngắn */
+}
+
+/* Khu vực Mã giảm giá & Nút bấm */
+.section-event .event-item .inner-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 15px;
+}
+
+/* Ô mã giảm giá (Dashed border) */
+.section-event .coupon-box {
+  border: 1px dashed var(--color-primary);
+  background-color: rgba(69, 2, 199, 0.05);
+  border-radius: 6px;
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-event .coupon-box .code {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.section-event .coupon-box .btn-copy {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s;
+}
+
+.section-event .coupon-box .btn-copy:hover {
+  color: var(--color-primary);
+}
+
+/* Nút Đặt lịch */
+.section-event .event-item .btn-book {
+  background-color: var(--color-primary);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.section-event .event-item .btn-book:hover {
+  background-color: #320096;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 767.98px) {
+  /* Trên mobile: Chuyển thành thẻ dọc */
+  .section-event .event-item {
+    flex-direction: column;
+  }
+
+  .section-event .event-item .inner-image {
+    width: 100%;
+    height: 200px;
+  }
+
+  .section-event .event-item .inner-content {
+    padding: 20px;
+  }
+
+  .section-event .event-item .inner-action {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch; /* Kéo giãn full chiều ngang */
+  }
+
+  .section-event .coupon-box {
+    justify-content: space-between;
+  }
+  
+  .section-event .event-item .btn-book {
+    text-align: center;
+  }
+}
+
+/* ==========================================================
+   SECTION KNOWLEDGE (Trang danh sách Blog)
+   ========================================================== */
+.section-knowledge {
+  padding: 60px 0;
+  background-color: #f8f9fa;
+}
+
+.section-knowledge .inner-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* --- Style Thẻ bài viết (Horizontal Card) --- */
+.section-knowledge .knowledge-item {
+  display: flex;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section-knowledge .knowledge-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Phần Ảnh */
+.section-knowledge .knowledge-item .inner-image {
+  width: 35%;
+  position: relative;
+  overflow: hidden;
+}
+
+.section-knowledge .knowledge-item .inner-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* Hiệu ứng zoom ảnh khi hover */
+.section-knowledge .knowledge-item:hover .inner-image img {
+  transform: scale(1.05);
+}
+
+/* Tag danh mục */
+.section-knowledge .knowledge-item .inner-tag {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.section-knowledge .inner-tag.green { background-color: #28c76f; }
+.section-knowledge .inner-tag.purple { background-color: #7367f0; }
+.section-knowledge .inner-tag.orange { background-color: #ff9f43; }
+.section-knowledge .inner-tag.red { background-color: #ea5455; }
+
+/* Phần Nội dung */
+.section-knowledge .knowledge-item .inner-content {
+  flex: 1;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-knowledge .knowledge-item .inner-meta {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 15px;
+}
+
+.section-knowledge .knowledge-item .inner-meta span i {
+  margin-right: 5px;
+  color: var(--color-primary);
+}
+
+.section-knowledge .knowledge-item .inner-item-title {
+  margin: 0 0 12px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.section-knowledge .knowledge-item .inner-item-title a {
+  color: #333;
+  transition: color 0.2s;
+  text-decoration: none;
+}
+
+.section-knowledge .knowledge-item .inner-item-title a:hover {
+  color: var(--color-primary);
+}
+
+.section-knowledge .knowledge-item .inner-desc {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  flex: 1;
+  
+  /* Cắt dòng nếu quá dài (3 dòng) */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Nút Action */
+.section-knowledge .knowledge-item .inner-action {
+  padding-top: 15px;
+  border-top: 1px solid #f0f0f0;
+  text-align: right;
+}
+
+.section-knowledge .knowledge-item .btn-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: gap 0.2s;
+}
+
+.section-knowledge .knowledge-item .btn-detail:hover {
+  gap: 12px; /* Hiệu ứng mũi tên dịch chuyển */
+}
+
+/* Responsive Mobile */
+@media (max-width: 767.98px) {
+  .section-knowledge .knowledge-item {
+    flex-direction: column;
+  }
+  
+  .section-knowledge .knowledge-item .inner-image {
+    width: 100%;
+    height: 200px;
+  }
+  
+  .section-knowledge .knowledge-item .inner-content {
+    padding: 20px;
+  }
+}
+
+/* ==========================================================
+   SECTION EXPERIENCE (Trang Kinh nghiệm & Chăm sóc)
+   ========================================================== */
+.section-experience {
+  padding: 60px 0;
+  background-color: #f8f9fa;
+}
+
+.section-experience .inner-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* --- Style Thẻ bài viết (Horizontal Card) --- */
+.section-experience .experience-item {
+  display: flex;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section-experience .experience-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Phần Ảnh (Bên trái) */
+.section-experience .experience-item .inner-image {
+  width: 38%; /* Cho ảnh rộng hơn xíu so với trang tin tức */
+  position: relative;
+  overflow: hidden;
+}
+
+.section-experience .experience-item .inner-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* Zoom ảnh khi hover */
+.section-experience .experience-item:hover .inner-image img {
+  transform: scale(1.05);
+}
+
+/* Tag danh mục */
+.section-experience .experience-item .inner-tag {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.section-experience .inner-tag.orange { background-color: #ff9f43; }
+.section-experience .inner-tag.blue { background-color: #00cfe8; }
+.section-experience .inner-tag.green { background-color: #28c76f; }
+.section-experience .inner-tag.red { background-color: #ea5455; }
+
+/* Phần Nội dung (Bên phải) */
+.section-experience .experience-item .inner-content {
+  flex: 1;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Meta info (Thời gian đọc, lượt xem) */
+.section-experience .experience-item .inner-meta {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 15px;
+}
+
+.section-experience .experience-item .inner-meta span i {
+  margin-right: 4px;
+}
+
+/* Tiêu đề */
+.section-experience .experience-item .inner-item-title {
+  margin: 0 0 12px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.section-experience .experience-item .inner-item-title a {
+  color: #333;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.section-experience .experience-item .inner-item-title a:hover {
+  color: var(--color-primary);
+}
+
+/* Mô tả ngắn */
+.section-experience .experience-item .inner-desc {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+/* Nút Đọc tiếp */
+.section-experience .experience-item .inner-action {
+  text-align: right;
+  border-top: 1px solid #f5f5f5;
+  padding-top: 15px;
+}
+
+.section-experience .experience-item .btn-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: gap 0.2s;
+}
+
+.section-experience .experience-item .btn-read:hover {
+  gap: 10px;
+}
+
+/* Responsive Mobile */
+@media (max-width: 767.98px) {
+  .section-experience .experience-item {
+    flex-direction: column;
+  }
+  
+  .section-experience .experience-item .inner-image {
+    width: 100%;
+    height: 200px;
+  }
+  
+  .section-experience .experience-item .inner-content {
+    padding: 20px;
+  }
+}
