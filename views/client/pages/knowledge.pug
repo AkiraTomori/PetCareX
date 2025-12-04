@@ -1,0 +1,105 @@
+extends ../layouts/default.pug
+
+block main
+    //- 1. Breadcrumb
+    .box-breadcrumb
+        .inner-image
+            //- Ảnh nền thư viện/kiến thức
+            img(src="https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=1600&auto=format&fit=crop" alt="Kiến thức thú y")
+        .inner-content
+            .container
+                h1.inner-title Kiến Thức Thú Y
+                .inner-list
+                    a(href="/") Trang chủ
+                    span Blog
+
+    //- 2. Danh sách bài viết (Layout giống Event)
+    section.section-knowledge
+        .container
+            .inner-wrap
+                .box-title Bài Viết Mới Nhất
+
+                //- ITEM 1: Huấn luyện chó
+                .knowledge-item
+                    .inner-image
+                        a(href="/blog1")
+                            img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=800&auto=format&fit=crop" alt="Huấn luyện chó")
+                        .inner-tag.green Behaviour
+                    .inner-content
+                        .inner-meta
+                            span <i class="fa-solid fa-calendar-days"></i> 04/12/2025
+                            span <i class="fa-solid fa-user"></i> Dr. PetCare
+                        h3.inner-item-title 
+                            a(href="/blog1") Hướng Dẫn Huấn Luyện Chó Đi Vệ Sinh Đúng Giờ
+                        p.inner-desc Thử thách đầu tiên của mọi "con sen". Tìm hiểu cách thiết lập lịch trình và các mẹo tâm lý giúp cún cưng hình thành thói quen vệ sinh đúng chỗ chỉ sau vài tuần.
+
+                        .inner-action
+                            a.btn-detail(href="/blog1") Xem chi tiết <i class="fa-solid fa-arrow-right"></i>
+
+                //- ITEM 2: Tâm lý mèo
+                .knowledge-item
+                    .inner-image
+                        a(href="/blog2")
+                            img(src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=800&auto=format&fit=crop" alt="Mèo dễ thương")
+                        .inner-tag.purple Psychology
+                    .inner-content
+                        .inner-meta
+                            span <i class="fa-solid fa-calendar-days"></i> 05/12/2025
+                            span <i class="fa-solid fa-user"></i> Dr. PetCare
+                        h3.inner-item-title 
+                            a(href="/blog2") Mèo Có Biết Khi Nào Chúng Dễ Thương Không?
+                        p.inner-desc Giải mã bí ẩn đằng sau đôi mắt to tròn và tiếng kêu meo yếu ớt. Liệu "hoàng thượng" có thực sự ngây thơ hay đó là một chiến thuật thao túng tâm lý bậc thầy?
+
+                        .inner-action
+                            a.btn-detail(href="/blog2") Xem chi tiết <i class="fa-solid fa-arrow-right"></i>
+
+                //- ITEM 3: Chăm sóc mùa nóng
+                .knowledge-item
+                    .inner-image
+                        a(href="/blog3")
+                            img(src="https://images.unsplash.com/photo-1574144611937-0df059b5ef3e?q=80&w=800&auto=format&fit=crop" alt="Chăm sóc mùa hè")
+                        .inner-tag.orange Health Care
+                    .inner-content
+                        .inner-meta
+                            span <i class="fa-solid fa-calendar-days"></i> 06/05/2025
+                            span <i class="fa-solid fa-user"></i> Dr. PetCare
+                        h3.inner-item-title 
+                            a(href="/blog3") Chăm Sóc Thú Cưng Mùa Nắng Nóng: Những Điều "Sống Còn"
+                        p.inner-desc Sốc nhiệt, bỏng đệm chân và những sai lầm tai hại như cạo trọc lông. Trang bị ngay kiến thức để bảo vệ người bạn bốn chân trong những ngày hè oi bức.
+
+                        .inner-action
+                            a.btn-detail(href="/blog3") Xem chi tiết <i class="fa-solid fa-arrow-right"></i>
+
+                //- ITEM 4: Bệnh thiếu máu
+                .knowledge-item
+                    .inner-image
+                        a(href="/blog4")
+                            img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=800&auto=format&fit=crop" alt="Bệnh thiếu máu")
+                        .inner-tag.red Disease
+                    .inner-content
+                        .inner-meta
+                            span <i class="fa-solid fa-calendar-days"></i> 12/08/2025
+                            span <i class="fa-solid fa-user"></i> Dr. PetCare
+                        h3.inner-item-title 
+                            a(href="/blog4") Bệnh Thiếu Máu Ở Chó Mèo Có Nguy Hiểm Không?
+                        p.inner-desc Dấu hiệu "báo động đỏ" từ màu sắc nướu lợi mà chủ nuôi thường bỏ qua. Tìm hiểu về các nguyên nhân gây thiếu máu từ ký sinh trùng đến bệnh mãn tính.
+
+                        .inner-action
+                            a.btn-detail(href="/blog4") Xem chi tiết <i class="fa-solid fa-arrow-right"></i>
+
+                //- ITEM 5: Chó đi khập khiễn
+                .knowledge-item
+                    .inner-image
+                        a(href="/blog5")
+                            img(src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=800&auto=format&fit=crop" alt="Chó khập khiễn")
+                        .inner-tag.red Disease
+                    .inner-content
+                        .inner-meta
+                            span <i class="fa-solid fa-calendar-days"></i> 15/09/2025
+                            span <i class="fa-solid fa-user"></i> Dr. PetCare
+                        h3.inner-item-title 
+                            a(href="/blog5") Chó Đi Lại Khập Khiễn Vì Nguyên Nhân Gì?
+                        p.inner-desc Đừng chủ quan khi thấy cún đi chấm phẩy. Hướng dẫn cách tự kiểm tra bàn chân, xương khớp và nhận biết khi nào cần đưa thú cưng đi cấp cứu ngay lập tức.
+
+                        .inner-action
+                            a.btn-detail(href="/blog5") Xem chi tiết <i class="fa-solid fa-arrow-right"></i>
