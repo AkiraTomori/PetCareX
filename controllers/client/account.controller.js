@@ -95,3 +95,8 @@ module.exports.loginPost = async (req, res) => {
     role_code: roleDetails.role_code,
   });
 };
+
+module.exports.logout = async (req, res) => {
+  res.clearCookie("token");
+  res.redirect("/");
+};

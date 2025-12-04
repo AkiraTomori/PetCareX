@@ -16,15 +16,13 @@
           // Đã đăng nhập - Hiển thị avatar và tên
           .user-info
             img.user-avatar(
-              src=infoUser.avatar || "/assets/images/default-avatar.jpg" 
+              src=infoUser.avatar || "/assets/images/default-avatar.jpeg" 
               alt=infoUser.full_name
             )
-            span.user-name #{infoUser.full_name}
-            i.fa-solid.fa-chevron-down.dropdown-icon
             .user-dropdown
               .dropdown-header
                 img.dropdown-avatar(
-                  src=infoUser.avatar || "/assets/images/default-avatar.jpg" 
+                  src=infoUser.avatar || "/assets/images/default-avatar.jpeg" 
                   alt=infoUser.full_name
                 )
                 .dropdown-user-info
@@ -57,514 +55,37 @@
           a.register_button(href="/account/register") Đăng ký
 // End Top Header
 
-
-
-
 // ...existing code...
 
 style.
   .user-info {
     position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    padding: 8px 15px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-  }
-  
-  .user-info:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-  
-  .user-avatar {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-  
-  .user-name {
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-icon {
-    color: #fff;
-    font-size: 12px;
-    transition: transform 0.3s ease;
-  }
-  
-  .user-info:hover .dropdown-icon {
-    transform: rotate(180deg);
-  }
-  
-  .user-dropdown {
-    position: absolute;
-    top: calc(100% + 15px);
-    right: -30px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    min-width: 280px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-15px);
-    transition: all 0.3s ease;
-    z-index: 1000;
-    overflow: hidden;
-  }
-  
-  .user-info:hover .user-dropdown {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-  
-  /* Arrow pointing up */
-  .user-dropdown::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    right: 50px;
-    width: 16px;
-    height: 16px;
-    background: #fff;
-    transform: rotate(45deg);
-    box-shadow: -2px -2px 4px rgba(0,0,0,0.05);
-    z-index: -1;
-  }
-  
-  .dropdown-header {
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: relative;
-  }
-  
-  .dropdown-avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: none;
-  }
-  
-  .dropdown-user-info {
-    flex: 1;
-    min-width: 0;
-  }
-  
-  .dropdown-name {
-    color: #fff;
-    font-weight: 700;
-    font-size: 16px;
-    margin-bottom: 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-email {
-    color: rgba(255,255,255,0.9);
-    font-size: 13px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-divider {
-    height: 1px;
-    background: #e5e7eb;
-    margin: 0;
-  }
-  
-  .user-dropdown ul {
-    list-style: none;
-    padding: 8px;
-    margin: 0;
-  }
-  
-  .user-dropdown ul li {
-    margin: 0;
-  }
-  
-  .user-dropdown ul li a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    color: #374151;
-    text-decoration: none;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    font-size: 14px;
-  }
-  
-  .user-dropdown ul li a span {
     display: inline-block;
-    color: #374151;
-  }
-  
-  .user-dropdown ul li a:hover {
-    background-color: #f3f4f6;
-    color: #667eea;
-    transform: translateX(4px);
-  }
-  
-  .user-dropdown ul li a:hover span {
-    color: #667eea;
-  }
-  
-  .user-dropdown ul li a i {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #6b7280;
-    font-size: 16px;
-  }
-  
-  .user-dropdown ul li a:hover i {
-    color: #667eea;
-  }
-  
-  .logout-link {
-    color: #dc2626 !important;
-  }
-  
-  .logout-link span {
-    color: #dc2626 !important;
-  }
-  
-  .logout-link:hover {
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important;
-  }
-  
-  .logout-link i {
-    color: #dc2626 !important;
-  }
-  
-  /* Style cho nút đăng nhập/đăng ký */
-  .login_button, .register_button {
-    color: #fff;
-    text-decoration: none;
-    padding: 6px 16px;
-    border-radius: 20px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    font-size: 14px;
-  }
-  
-  .login_button {
-    background-color: rgba(255, 255, 255, 0.15);
-  }
-  
-  .login_button:hover {
-    background-color: rgba(255, 255, 255, 0.25);
-  }
-  
-  .register_button {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-  
-  .register_button:hover {
-    background-color: rgba(255, 255, 255, 0.3);
-  }
-  
-  .divider {
-    color: rgba(255, 255, 255, 0.6);
-    margin: 0 4px;
-  }
-  .user-info {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
     cursor: pointer;
-    padding: 8px 15px;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-  }
-  
-  .user-info:hover {
-    background-color: rgba(255, 255, 255, 0.1);
   }
   
   .user-avatar {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: none;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-  
-  .user-name {
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-icon {
-    color: #fff;
-    font-size: 12px;
-    transition: transform 0.3s ease;
-  }
-  
-  .user-info:hover .dropdown-icon {
-    transform: rotate(180deg);
-  }
-  
-  .user-dropdown {
-    position: absolute;
-    top: calc(100% + 15px);
-    right: 0;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    min-width: 280px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-15px);
-    transition: all 0.3s ease;
-    z-index: 1000;
-    overflow: hidden;
-  }
-  
-  .user-info:hover .user-dropdown {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-  
-  /* Arrow pointing up */
-  .user-dropdown::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    right: 20px;
-    width: 16px;
-    height: 16px;
-    background: #fff;
-    transform: rotate(45deg);
-    box-shadow: -2px -2px 4px rgba(0,0,0,0.05);
-    z-index: -1;
-  }
-  
-  .dropdown-header {
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: relative;
-  }
-  
-  .dropdown-avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: none;
-  }
-  
-  .dropdown-user-info {
-    flex: 1;
-    min-width: 0;
-  }
-  
-  .dropdown-name {
-    color: #fff;
-    font-weight: 700;
-    font-size: 16px;
-    margin-bottom: 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-email {
-    color: rgba(255,255,255,0.9);
-    font-size: 13px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-divider {
-    height: 1px;
-    background: #e5e7eb;
-    margin: 0;
-  }
-  
-  .user-dropdown ul {
-    list-style: none;
-    padding: 8px;
-    margin: 0;
-  }
-  
-  .user-dropdown ul li {
-    margin: 0;
-  }
-  
-  .user-dropdown ul li a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    color: #374151;
-    text-decoration: none;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    font-size: 14px;
-  }
-  
-  .user-dropdown ul li a span {
-    display: inline-block;
-    color: #374151;
-  }
-  
-  .user-dropdown ul li a:hover {
-    background-color: #f3f4f6;
-    color: #667eea;
-    transform: translateX(4px);
-  }
-  
-  .user-dropdown ul li a:hover span {
-    color: #667eea;
-  }
-  
-  .user-dropdown ul li a i {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #6b7280;
-    font-size: 16px;
-  }
-  
-  .user-dropdown ul li a:hover i {
-    color: #667eea;
-  }
-  
-  .logout-link {
-    color: #dc2626 !important;
-  }
-  
-  .logout-link span {
-    color: #dc2626 !important;
-  }
-  
-  .logout-link:hover {
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important;
-  }
-  
-  .logout-link i {
-    color: #dc2626 !important;
-  }
-  
-  /* Style cho nút đăng nhập/đăng ký */
-  .login_button, .register_button {
-    color: #fff;
-    text-decoration: none;
-    padding: 6px 16px;
-    border-radius: 20px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    font-size: 14px;
-  }
-  
-  .login_button {
-    background-color: rgba(255, 255, 255, 0.15);
-  }
-  
-  .login_button:hover {
-    background-color: rgba(255, 255, 255, 0.25);
-  }
-  
-  .register_button {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-  
-  .register_button:hover {
-    background-color: rgba(255, 255, 255, 0.3);
-  }
-  
-  .divider {
-    color: rgba(255, 255, 255, 0.6);
-    margin: 0 4px;
-  }
-
-  .user-info {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    padding: 8px 15px;
-    transition: all 0.3s ease;
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-  
-  .user-info:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-  
-  .user-avatar {
-    width: 35px;
-    height: 35px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
   }
   
-  .user-name {
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .dropdown-icon {
-    color: #fff;
-    font-size: 12px;
-    transition: transform 0.3s ease;
-  }
-  
-  .user-info:hover .dropdown-icon {
-    transform: rotate(180deg);
+  .user-avatar:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    transform: scale(1.05);
   }
   
   .user-dropdown {
     position: absolute;
     top: calc(100% + 15px);
-    right: 0;
+    right: -20px;
     background: #fff;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
     min-width: 280px;
     opacity: 0;
     visibility: hidden;
@@ -585,7 +106,7 @@ style.
     content: '';
     position: absolute;
     top: -8px;
-    right: 20px;
+    right: 35px;
     width: 16px;
     height: 16px;
     background: #fff;
