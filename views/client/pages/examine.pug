@@ -21,7 +21,7 @@ block main
           h2.inner-title Điền Thông Tin Đặt Lịch
           p.inner-desc Quý khách vui lòng điền đầy đủ thông tin để dịch vụ chúng tôi phục vụ tốt nhất.
 
-        form(action="/service/examine" method="POST")
+        form(action="/service/examine" method="POST" id="form-examine")
           input(type="hidden" name="serviceType" value="KhamBenh")
 
           //- Hàng 1: Chi nhánh & Ngày hẹn (Date Only)
@@ -91,23 +91,3 @@ block main
           //- Nút Submit
           .inner-button-wrap
             button(type="submit") Xác Nhận Đặt Lịch
-
-  //- Script Flatpickr (Cập nhật logic chỉ chọn Ngày)
-  script(src="https://cdn.jsdelivr.net/npm/flatpickr")
-  //- script.
-  //-   document.addEventListener('DOMContentLoaded', function() {
-  //-     flatpickr("#appointmentDate", {
-  //-       enableTime: false, // TẮT chọn giờ trong lịch
-  //-       dateFormat: "Y-m-d", // Format gửi về server là Năm-Tháng-Ngày
-  //-       minDate: "today",    // Không chọn ngày quá khứ
-  //-       disable: [
-  //-         function(date) {
-  //-           // Vẫn giữ logic tắt ngày Chủ Nhật (0) nếu muốn
-  //-           return (date.getDay() === 0);
-  //-         }
-  //-       ],
-  //-       locale: {
-  //-         firstDayOfWeek: 1 // Tuần bắt đầu từ Thứ 2
-  //-       }
-  //-     });
-  //-   });
