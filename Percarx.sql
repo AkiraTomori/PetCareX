@@ -156,7 +156,7 @@ CREATE TABLE Veterinarian (
     vet_id    INT           NOT NULL PRIMARY KEY,
     degree    NVARCHAR(100),
     specialty NVARCHAR(100)
-    -- Có thể thêm staff_id nếu bạn muốn liên kết 1-1 với Staff
+    CONSTRAINT FK_Vet_Staff FOREIGN KEY(vet_id) REFERENCES Staff(staff_id)
 );
 
 ------------------------------------------------------------

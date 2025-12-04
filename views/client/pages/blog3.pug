@@ -1,0 +1,70 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb (Giữ nguyên cấu trúc)
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền: Chó đeo kính râm hoặc bối cảnh mùa hè
+      img(src="https://images.unsplash.com/photo-1574144611937-0df059b5ef3e?q=80&w=1600&auto=format&fit=crop" alt="Chăm sóc thú cưng mùa hè")
+    .inner-content
+      .container
+        h1.inner-title Kiến Thức Thú Y
+        .inner-list
+          a(href="/") Trang chủ
+          a(href="#") Blog
+          span Chăm sóc mùa nóng
+
+  //- 2. Nội dung bài viết
+  section.section-article
+    .container
+      .inner-wrap
+        //- Tiêu đề chính
+        h1.article-title Chăm Sóc Thú Cưng Mùa Nắng Nóng Và Những Điều "Sống Còn" Cần Biết
+
+        .article-meta
+          span <i class="fa-solid fa-calendar-days"></i> 06/05/2025
+          span <i class="fa-solid fa-user"></i> Bởi Dr. PetCare
+
+        .article-content
+          p.lead Mùa hè mang đến những chuyến đi biển thú vị và những buổi dạo chơi công viên, nhưng đây cũng là thời điểm tiềm ẩn nhiều rủi ro sức khỏe nghiêm trọng nhất đối với thú cưng. Sốc nhiệt, bỏng đệm chân hay mất nước không chỉ gây khó chịu mà còn có thể đe dọa tính mạng người bạn bốn chân của chúng ta chỉ trong vài phút.
+
+          hr
+
+          h2 1. Sai lầm kinh điển: Cạo trọc lông để "cho mát"
+          p Rất nhiều chủ nuôi tin rằng việc cạo sạch lông cho chó mèo vào mùa hè sẽ giúp chúng giải nhiệt tốt hơn. Tuy nhiên, dưới góc độ khoa học thú y, đây là một quan niệm sai lầm tai hại, đặc biệt đối với các giống chó có lớp lông kép (như Husky, Alaska, Golden Retriever).
+          
+          p Lớp lông của thú cưng hoạt động như một hệ thống cách nhiệt hai chiều: nó giữ ấm vào mùa đông nhưng cũng ngăn chặn hơi nóng xâm nhập trực tiếp vào da vào mùa hè. Việc cạo trọc lông không chỉ phá vỡ cơ chế điều hòa thân nhiệt tự nhiên này mà còn khiến làn da mỏng manh của chúng tiếp xúc trực tiếp với tia UV, dẫn đến nguy cơ cháy nắng và ung thư da cao hơn gấp nhiều lần. Thay vì cạo trọc, hãy chải lông thường xuyên để loại bỏ lớp lông chết, giúp không khí lưu thông tốt hơn qua da.
+
+          h2 2. Quy tắc "5 Giây" kiểm tra mặt đường
+          p Bạn có biết rằng khi nhiệt độ không khí là 30°C, nhiệt độ mặt đường nhựa có thể lên tới 57°C? Đệm chân (paw pads) của chó mèo rất nhạy cảm và có thể bị phỏng rộp chỉ sau 60 giây tiếp xúc với mặt đường nóng.
+          
+          p Trước khi dắt cún đi dạo, hãy thực hiện bài kiểm tra đơn giản này: <strong>Đặt mu bàn tay của bạn xuống mặt đường và giữ trong 5 giây.</strong> Nếu bạn không thể chịu được sức nóng đó, thì cún cưng của bạn cũng vậy. Hãy chuyển lịch đi dạo sang sáng sớm tinh mơ hoặc chiều tối muộn khi mặt trời đã lặn hẳn.
+
+          //- Ảnh minh họa
+          figure.image-block
+            img(src="https://images.unsplash.com/photo-1561037404-61cd46aa615b?q=80&w=1000&auto=format&fit=crop" alt="Chó uống nước")
+            figcaption Luôn mang theo nước sạch khi dắt thú cưng ra ngoài.
+
+          h2 3. Chiến lược cấp nước: Đừng chờ đến khi khát
+          p Mất nước diễn ra rất nhanh ở động vật nhỏ. Đừng chỉ đổ đầy bát nước một lần vào buổi sáng. Vào mùa nóng, nước bốc hơi nhanh và vi khuẩn sinh sôi mạnh trong bát nước ấm.
+          ul
+            li <strong>Đa dạng nguồn nước:</strong> Đặt nhiều bát nước ở các vị trí khác nhau trong nhà, đặc biệt là những nơi thoáng mát.
+            li <strong>Đá lạnh giải nhiệt:</strong> Thả vài viên đá vào bát nước, hoặc làm các viên "kem" từ nước hầm xương/thịt xay đông lạnh để khuyến khích thú cưng liếm láp và bổ sung nước.
+            li <strong>Thức ăn ướt:</strong> Tăng cường pate hoặc thức ăn ướt trong khẩu phần ăn hàng ngày để bù đắp lượng nước thiếu hụt.
+
+          h2 4. Dấu hiệu Sốc nhiệt (Heatstroke) và Sơ cứu khẩn cấp
+          p Chó mèo không toát mồ hôi qua da như người, chúng chỉ giải nhiệt qua việc thở dốc (thè lưỡi) và qua tuyến mồ hôi ở chân. Khi cơ chế này quá tải, sốc nhiệt xảy ra. Hãy chú ý các dấu hiệu:
+          ul
+            li Thở dốc dữ dội, lưỡi thè dài và chuyển sang màu đỏ tươi hoặc tím tái.
+            li Nướu (lợi) khô, dính hoặc đổi màu nhợt nhạt.
+            li Đi loạng choạng, nôn mửa hoặc ngất xỉu.
+          
+          p <strong>Hành động ngay lập tức:</strong> Đưa thú cưng vào chỗ mát. Dùng khăn thấm nước mát (không dùng nước đá lạnh buốt vì sẽ gây co mạch máu, làm nhiệt khó thoát ra hơn) lau vùng nách, bẹn và cổ. Bật quạt nhẹ và đưa đến bác sĩ thú y ngay lập tức, kể cả khi chúng có vẻ đã hồi phục.
+
+          h2 5. Lời kết
+          p Mùa hè nên là mùa của những kỷ niệm vui vẻ chứ không phải những chuyến đi cấp cứu. Chỉ cần một chút thay đổi trong lịch trình sinh hoạt và sự quan sát tinh tế, bạn hoàn toàn có thể giúp người bạn nhỏ của mình vượt qua cái nóng gay gắt một cách an toàn và khỏe mạnh.
+
+        //- Footer bài viết (Call to Action)
+        .article-footer
+          p Thú cưng của bạn có dấu hiệu mệt mỏi do nắng nóng?
+          a.btn-booking(href="/service/examine") Liên Hệ Bác Sĩ Tư Vấn Ngay

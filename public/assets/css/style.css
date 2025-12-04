@@ -3450,3 +3450,135 @@ textarea.inner-input {
 .pagination .page-item {
   margin: 0 4px;        /* cho các nút cách nhau chút xíu */
 }
+
+/* ==========================================================
+   SECTION ARTICLE (Trang chi tiết tin tức)
+   ========================================================== */
+.section-article {
+  padding: 60px 0;
+  background-color: #f9f9f9;
+}
+
+/* Tái sử dụng khung trắng căn giữa giống trang Booking */
+.section-article .inner-wrap {
+  background-color: #fff;
+  max-width: 800px;       /* Độ rộng chuẩn cho bài đọc (dễ đọc hơn full width) */
+  margin: 0 auto;
+  padding: 50px;
+  border-radius: 20px;
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Header bài viết */
+.section-article .article-title {
+  color: var(--color-primary);
+  font-size: 32px;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 15px;
+  line-height: 1.3;
+}
+
+.section-article .article-meta {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 30px;
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 20px;
+}
+
+/* Nội dung bài viết (Typography) */
+.section-article .article-content {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.8; /* Giãn dòng thoáng để dễ đọc */
+}
+
+.section-article .article-content p {
+  margin-bottom: 20px;
+}
+
+.section-article .article-content .lead {
+  font-size: 18px;
+  font-weight: 500;
+  color: #555;
+  font-style: italic;
+}
+
+.section-article .article-content h2 {
+  color: var(--color-primary);
+  font-size: 22px;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.section-article .article-content ul {
+  margin-bottom: 20px;
+  padding-left: 20px;
+}
+
+.section-article .article-content ul li {
+  margin-bottom: 10px;
+}
+
+/* Ảnh minh họa trong bài */
+.section-article .image-block {
+  margin: 30px 0;
+  text-align: center;
+}
+
+.section-article .image-block img {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.section-article .image-block figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #777;
+  font-style: italic;
+}
+
+/* Footer bài viết (Call to Action) */
+.section-article .article-footer {
+  margin-top: 50px;
+  padding-top: 30px;
+  border-top: 1px solid #eee;
+  text-align: center;
+}
+
+.section-article .article-footer p {
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 15px;
+}
+
+.section-article .article-footer .btn-booking {
+  display: inline-block;
+  background-color: var(--color-primary);
+  color: #fff;
+  padding: 12px 30px;
+  border-radius: 50px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.section-article .article-footer .btn-booking:hover {
+  background-color: #320096;
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+  .section-article .inner-wrap {
+    padding: 30px 20px;
+  }
+  .section-article .article-title {
+    font-size: 24px;
+  }
+}

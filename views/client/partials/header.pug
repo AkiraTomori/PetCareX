@@ -260,3 +260,55 @@ style.
     color: rgba(255, 255, 255, 0.6);
     margin: 0 4px;
   }
+// Header
+header.header
+  .container
+    .inner-wrap
+      // Menu Mobile
+      button.inner-menu-mobile
+        i.fa-solid.fa-bars
+      // Logo
+      .inner-logo
+        a(href="/")
+          img(
+            alt="TRAVEL" 
+            src="/assets/images/logo_petcare.svg"
+            )
+          span CỬA HÀNG THÚ CƯNG
+      // Menu
+      nav.inner-menu
+        ul
+          li
+            a.active(href="/") TRANG CHỦ
+          li
+            a(href="#") DỊCH VỤ
+            i.fa-solid.fa-caret-down
+            ul
+              li
+                a(href="/service/examine") Đặt khám
+              li
+                a(href="/service/inoculate") Tiêm phòng vaccine
+              li
+                a(href="/service/buyProduct") PET SHOP
+          li
+            a(href="#") THÔNG TIN
+            i.fa-solid.fa-caret-down
+            ul
+              li
+                a(href="/info/event") SỰ KIỆN VÀ KHUYẾN MÃI
+              li
+                a(href="/info/knowledge") KIẾN THỨC THÚ Y
+              li
+                a(href="/info/experience") KINH NGHIỆM CHĂM SÓC
+          li
+            a(href="#") Liên hệ
+        .inner-overlay
+      // Cart
+      .inner-cart
+        a(href="#")
+          img(
+            alt="Cart" 
+            src="/assets/images/icon-cart.svg"
+            )
+          span 1
+// End Header
