@@ -74,3 +74,31 @@ module.exports.editPatch = async (req, res) => {
     });
   }
 };
+
+module.exports.handleDelete = async (req, res) => {
+  try {
+    const branchID = req.params.id;
+
+    if (!branchID || isNaN(parseInt(branchID))) {
+      return res.json({
+        code: "error",
+        message: "ID dịch vụ không hợp lệ.",
+      });
+    }
+
+    const id = parseInt(branchID);
+    await branchModel.deleteBranchService(id);
+    await branchModel.deleteBranch(id);
+
+    res.json({
+      code: "success",
+      message: "Xóa dịch vụ thành công!",
+    });
+  }
+  catch (error) {
+    res.json({
+      code: "error",
+      message: "Bản ghi không hợp lệ"
+    })
+  }
+}

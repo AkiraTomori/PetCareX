@@ -104,3 +104,12 @@ module.exports.getCurrentMaxID = async () => {
     .query(`Select MAX(service_id) as max_id from Service`);
   return result.recordset[0].max_id;
 };
+
+
+module.exports.deleteService = async (id) => {
+  const db = await getDb();
+  await db.request().input("service_id", sql.Int, id).query(`
+    DELETE FROM Service
+    where service_id = @service_id     
+  `);
+}

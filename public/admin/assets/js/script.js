@@ -1172,3 +1172,83 @@ if (sider) {
     }
   });
 }
+
+const listButtonDeleteService = document.querySelectorAll(
+  ".inner-delete-service"
+);
+
+if (listButtonDeleteService.length > 0) {
+  listButtonDeleteService.forEach((button) => {
+    button.addEventListener("click", () => {
+      // Lấy ID dịch vụ từ thuộc tính data-id
+      const id = button.getAttribute("data-id");
+
+      // Hỏi xác nhận từ người dùng
+      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa dịch vụ này không?");
+
+      if (isConfirmed) {
+        fetch(`/${pathAdmin}/service/delete/${id}`, {
+          method: "DELETE", 
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.code == "success") {
+              // Thông báo thành công và load lại trang
+              setNotificationInSession(data.code, data.message);
+              window.location.reload();
+            } else if (data.code == "error") {
+              // Thông báo lỗi
+              notify.error(data.message);
+            }
+          })
+          .catch((error) => {
+            console.error("Lỗi khi xóa dịch vụ:", error);
+            notify.error("Đã xảy ra lỗi trong quá trình xóa.");
+          });
+      }
+    });
+  });
+}
+
+const listButtonDeleteBranch = document.querySelectorAll(
+  ".inner-delete-branch"
+);
+
+if (listButtonDeleteBranch.length > 0) {
+  listButtonDeleteBranch.forEach((button) => {
+    button.addEventListener("click", () => {
+      // Lấy ID dịch vụ từ thuộc tính data-id
+      const id = button.getAttribute("data-id");
+
+      // Hỏi xác nhận từ người dùng
+      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa chi nhánh này không?");
+
+      if (isConfirmed) {
+        fetch(`/${pathAdmin}/branch/delete/${id}`, {
+          method: "DELETE", 
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.code == "success") {
+              // Thông báo thành công và load lại trang
+              setNotificationInSession(data.code, data.message);
+              window.location.reload();
+            } else if (data.code == "error") {
+              // Thông báo lỗi
+              notify.error(data.message);
+            }
+          })
+          .catch((error) => {
+            console.error("Lỗi khi xóa chi nhánh:", error);
+            notify.error("Đã xảy ra lỗi trong quá trình xóa.");
+          });
+      }
+    });
+  });
+}

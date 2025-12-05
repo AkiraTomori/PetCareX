@@ -63,7 +63,7 @@ module.exports.edit = async (req, res) => {
 
 module.exports.editPatch = async (req, res) => {
   try {
-    
+
     const { id } = req.params;
     const { branches } = req.body;
     delete req.body.branches;
@@ -88,3 +88,31 @@ module.exports.editPatch = async (req, res) => {
     });
   }
 };
+
+module.exports.handleDelete = async (req, res) => {
+  try {
+    const serviceID = req.params.id;
+
+    if (!serviceID || isNaN(parseInt(serviceID))) {
+      return res.json({
+        code: "error",
+        message: "ID dịch vụ không hợp lệ.",
+      });
+    }
+
+    const id = parseInt(serviceID);
+    await serviceModel.deleteBranchService(id);
+    await serviceModel.deleteService(id);
+
+    res.json({
+      code: "success",
+      message: "Xóa dịch vụ thành công!",
+    });
+  }
+  catch (error) {
+    res.json({
+      code: "error",
+      message: "Bản ghi không hợp lệ"
+    })
+  }
+}

@@ -12,6 +12,6 @@ route.get("/edit/:id", serviceController.edit)
 
 route.patch("/edit/:id", serviceController.editPatch)
 
-
+route.delete("/delete/:id", serviceController.handleDelete)
 
 module.exports = route;

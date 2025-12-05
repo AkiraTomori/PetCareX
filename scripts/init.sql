@@ -88,6 +88,7 @@ CREATE TABLE Species (
 CREATE TABLE Service (
     service_id          INT           NOT NULL PRIMARY KEY,
     service_name        NVARCHAR(10) NOT NULL, -- Khám Bệnh (9), Tiêm Phòng (10), Bán Hàng (8)
+	service_status		VARCHAR(8),
     service_description NVARCHAR(30) -- Ví dụ: Dịch vụ khám sức khỏe thú cưng (30), Dịch vụ bán hàng (16) => 30 bytes
 );
 
@@ -95,8 +96,8 @@ CREATE TABLE Branch (
     branch_id      INT           NOT NULL PRIMARY KEY,
     branch_name    NVARCHAR(40) NOT NULL,
     address        NVARCHAR(55) NOT NULL,
-    phone_number   CHAR(10), -- số điện thoại hiện giờ cố định là 10 số
-    branch_status  CHAR(8)  NOT NULL, -- ACTIVE (6) / INACTIVE (8) (để eng thì vừa đủ)
+    phone_number   VARCHAR(10), -- số điện thoại hiện giờ cố định là 10 số
+    branch_status  VARCHAR(8)  NOT NULL, -- ACTIVE (6) / INACTIVE (8) (để eng thì vừa đủ)
     deleted        BIT           NOT NULL DEFAULT 0,
     open_time      TIME(0)       NOT NULL,
     close_time     TIME(0)       NOT NULL
@@ -444,7 +445,7 @@ CREATE TABLE InoculationPackageShot (
 );
 
 ------------------------------------------------------------
--- 11. FEEDBACK & STAFFFEEDBACK (DDL: KHÔNG ĐỔI)
+-- 11. FEEDBACK & STAFFFEEDBACK
 ------------------------------------------------------------
 CREATE TABLE Feedback (
     feedback_id        INT           NOT NULL PRIMARY KEY,
@@ -467,240 +468,3 @@ CREATE TABLE StaffFeedback (
     CONSTRAINT FK_StaffFeedback_Staff FOREIGN KEY (staff_id)
         REFERENCES Staff(staff_id)
 );
-
-------------------------------------------------------------
--- INSERT DỮ LIỆU MẪU (DML)
-------------------------------------------------------------
-
--------------------------
--- 1. ROLE
--------------------------
-INSERT INTO Role (role_id, role_name, role_code, description)
-VALUES
-(1, N'Quản trị hệ thống', 'ADMIN', N'Quản trị'),
-(2, N'Nhân viên',          'STAFF', N'Nhân viên chi nhánh'),
-(3, N'Khách hàng',         'CUSTOMER', N'Tài khoản khách hàng');
-
--------------------------
--- 2. ACCOUNT (Bổ sung ID 2, 3, 4)
--------------------------
-INSERT INTO Account (account_id, email, citizen_id_card, gender, date_of_birth, password, created_at, role_id)
-VALUES
--- Account 1: Cho Quản lý / Staff 1
-(1, 'manager@petcarex.com',  '012345678901', N'Nam',   '1990-01-01', '123456', '2025-01-01', 2),
--- Account 2: Cho Staff 2 (Bác sĩ)
-(2, 'vet@petcarex.com',      '012345678902', N'Nữ',   '1995-05-15', '123456', '2025-01-01', 2),
--- Account 3: Cho Staff 3 (Thu ngân)
-(3, 'cashier@petcarex.com',  '012345678903', N'Nữ', '1998-10-20', '123456', '2025-01-01', 2),
--- Account 4: Cho Customer 1
-(4, 'custA@email.com',       '123456789012', N'Nam',   '1990-01-01', '123456', '2025-01-01', 3);
-
-
-------------------------------------------------------------
--- 3. CÁC BẢNG ĐỘC LẬP
-------------------------------------------------------------
-
-INSERT INTO Membership (membership_id, membership_type, achieve_threshold_year, retain_threshold_year)
-VALUES
-(1, N'Silver', 5000000, 3000000),
-(2, N'Gold',   10000000, 7000000);
-
-INSERT INTO Species (species_id, species_name, species_description)
-VALUES
-(1, N'Chó', N'Các giống chó'),
-(2, N'Mèo', N'Các giống mèo');
-
-INSERT INTO Service (service_id, service_name, service_description)
-VALUES
-(1, N'Khám bệnh', N'Dịch vụ khám sức khỏe thú cưng'),
-(2, N'Tiêm phòng', N'Dịch vụ tiêm vaccine');
-
-INSERT INTO Branch (branch_id, branch_name, address, phone_number, branch_status, open_time, close_time)
-VALUES
-(1, N'PetCareX Sài Gòn', N'1 Trần Hưng Đạo, Q1, TP.HCM', '0909000001', N'ACTIVE', '08:00', '21:00'),
-(2, N'PetCareX Hà Nội',  N'1 Cầu Giấy, Hà Nội',           '0909000002', N'ACTIVE', '08:00', '21:00');
-
-INSERT INTO Disease (disease_id, disease_name, disease_description)
-VALUES
-(1, N'Viêm da dị ứng', N'Ngứa, rụng lông nhẹ'),
-(2, N'Cảm cúm',        N'Hắt hơi, sổ mũi');
-
-INSERT INTO ExaminationType (exam_type_id, exam_type_name, exam_type_code, exam_price)
-VALUES
-(1, N'Khám tổng quát', N'GEN', 200000),
-(2, N'Khám da liễu',   N'SKIN', 250000);
-
-INSERT INTO Vaccine (vaccine_id, vaccine_name, origin, entry_date, expiry_date, unit_price, vaccine_dosage)
-VALUES
-(1, N'Dại',        N'Việt Nam', '2025-01-01', '2026-01-01', 300000, N'1 ml'),
-(2, N'5 trong 1',  N'Mỹ',       '2025-01-10', '2026-01-10', 450000, N'1 ml');
-
-INSERT INTO VaccinePackage (vaccine_package_id, vaccine_package_name, vaccine_package_discount)
-VALUES
-(1, N'Gói tiêm cơ bản cho chó con', 0.10);
-
-INSERT INTO Product (product_id, product_name, product_price, product_type)
-VALUES
-(1, N'Hạt cho chó nhỏ', 500000, 'FOOD'),
-(2, N'Thuốc kháng sinh X', 150000, 'MEDICINE'),
-(3, N'Dây dắt chó', 80000, 'ACCESSORY');
-
-
-------------------------------------------------------------
--- 4. STAFF & CUSTOMER (Phụ thuộc vào Account)
-------------------------------------------------------------
-
--- STAFF: Bổ sung Staff ID 2 & 3 và thiết lập quan hệ manage_id (Staff 1 là quản lý)
-INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id)
-VALUES
-(1, N'Nguyễn Thanh Tiến (Manager)',  '2020-01-01', 20000000, 3, '0933125577', NULL, 1),
-(2, N'Lê Văn Bác Sĩ (Vet)',          '2022-01-01', 15000000, 1, '0933125578', 1, 2),  -- Account ID 2
-(3, N'Trần Thị Thu Ngân (Cashier)',  '2023-01-01', 10000000, 0, '0933125579', 1, 3);  -- Account ID 3
-
--- VETERINARIAN: Phụ thuộc vào Staff
-INSERT INTO Veterinarian (vet_id, degree, specialty)
-VALUES
-(2, N'Bác sĩ thú y', N'Chó & Mèo'); -- Sử dụng Staff ID 2 làm Vet ID
-
--- CUSTOMER: Phụ thuộc vào Account
-INSERT INTO Customer (customer_id, full_name, phone_number, account_id)
-VALUES
-(1, N'Nguyễn Văn A', '0909123456', 4); -- Account ID 4
-
--- CUSTOMER ACCOUNT: Phụ thuộc vào Customer
-INSERT INTO CustomerAccount (account_id, loyalty)
-VALUES
-(4, 100); -- Account ID 4
-
--- MEMBERSHIP HISTORY: Phụ thuộc vào Membership và CustomerAccount
-INSERT INTO MembershipHistory (membership_id, account_id, [year])
-VALUES
-(1, 4, 2025);
-
-
-------------------------------------------------------------
--- 5. CÁC BẢNG INTERMEDIATE VÀ PHỤ
-------------------------------------------------------------
-
-INSERT INTO Food (product_id, min_age, max_age, species, breed, weight, entry_date, expiry_date)
-VALUES
-(1, 2, 12, N'Chó', N'Poodle', N'2-10kg', '2025-01-01', '2026-01-01');
-
-INSERT INTO Medicine (product_id, min_age, max_age, species, breed, origin, entry_date, expiry_date)
-VALUES
-(2, 3, 120, N'Chó', N'Chung', N'Pháp', '2025-01-05', '2026-01-05');
-
-INSERT INTO Accessory (product_id, material, color, size)
-VALUES
-(3, N'Nylon', N'Đỏ', N'M');
-
-INSERT INTO BranchService (branch_id, service_id)
-VALUES
-(1, 1),
-(1, 2),
-(2, 1),
-(2, 2);
-
-INSERT INTO VaccinePackageItem (vaccine_id, vaccine_package_id)
-VALUES
-(1, 1),
-(2, 1);
-
-INSERT INTO VaccineBranch (vaccine_id, branch_id, stock)
-VALUES
-(1, 1, 50),
-(2, 1, 40),
-(1, 2, 30),
-(2, 2, 20);
-
-INSERT INTO TranferHistory (staff_id, branch_id, start_date, end_date)
-VALUES
-(2, 1, '2022-01-01', NULL), -- Staff 2 ở Branch 1
-(3, 1, '2023-01-01', NULL); -- Staff 3 ở Branch 1
-
-
-------------------------------------------------------------
--- 6. PET & BOOKING (Phụ thuộc vào Customer, Species, Branch)
-------------------------------------------------------------
-
-INSERT INTO Pet (pet_id, pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id)
-VALUES
-(1, N'Milu', 1, N'Poodle', '2022-06-01', N'Đực', N'Khỏe mạnh', 1),
-(2, N'MeoMeo', 2, N'Anh lông ngắn', '2023-03-01', N'Cái', N'Ít ăn', 1);
-
-INSERT INTO Booking (booking_id, booking_date, booking_time, booking_status, booking_type, pet_id, branch_id)
-VALUES
-(1, '2025-02-01', '09:00', N'CONFIRMED', 'EXAM',         1, 1),
-(2, '2025-02-01', '10:00', N'CONFIRMED', 'INOCULATION',  1, 1),
-(3, '2025-02-10', '15:00', N'CONFIRMED', 'INOCULATION',  2, 1); -- cho gói tiêm
-
-------------------------------------------------------------
--- 7. MEDICAL EXAMINATION & INOCULATION (Phụ thuộc vào Booking, Staff, Disease)
-------------------------------------------------------------
-
--- MedicalExamination: Staff ID 2 (Bác sĩ)
-INSERT INTO MedicalExamination (booking_id, symptom_description, next_appointment, level, disease_id, staff_id)
-VALUES
-(1, N'Ngứa, gãi nhiều', '2025-02-15', N'MEDIUM', 1, 2);
-
-INSERT INTO MedicalExaminationType (booking_id, exam_type_id)
-VALUES
-(1, 1),
-(1, 2);
-
--- Inoculation: Staff ID 2 (Bác sĩ)
-INSERT INTO Inoculation (booking_id, staff_id)
-VALUES
-(2, 2),
-(3, 2);
-
-INSERT INTO VaccineIncoculation (booking_id, vaccine_id)
-VALUES
-(2, 1),
-(2, 2),
-(3, 1);
-
-------------------------------------------------------------
--- 8. INVOICE & DETAIL (Phụ thuộc vào Customer, Staff, Branch, Product, Vaccine, ExamType)
-------------------------------------------------------------
-
--- Invoice: Staff ID 3 (Thu ngân)
-INSERT INTO Invoice (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id)
-VALUES
-(1, '2025-02-01 10:05', N'CASH',    N'PAID', 580000, N'PRODUCT', 1, 3, 1),
-(2, '2025-02-01 10:30', N'CARD',    N'PAID', 950000, N'SERVICE', 1, 3, 1),
-(3, '2025-02-10 15:30', N'CASH',    N'PAID', 800000, N'PACKAGE', 1, 3, 1);
-
-INSERT INTO ProductInvoiceDetail (invoice_id, no, product_id, quantity)
-VALUES
-(1, 1, 1, 1), -- 1 túi thức ăn (Product 1)
-(1, 2, 3, 1); -- 1 dây dắt (Product 3)
-
-INSERT INTO MedicalExaminationInvoiceDetail (invoice_id, no, exam_type_id)
-VALUES
-(2, 1, 1); -- khám tổng quát (ExamType 1)
-
-INSERT INTO InculationSingleDetail (invoice_id, no, vaccine_id)
-VALUES
-(2, 2, 1); -- tiêm 1 mũi vaccine Dại (Vaccine 1)
-
-INSERT INTO InoculationPackageDetail (invoice_id, no, vaccine_package_id)
-VALUES
-(3, 1, 1); -- Gói tiêm cơ bản cho chó con (Package 1)
-
-INSERT INTO InoculationPackageShot (invoice_id, no, vaccine_package_id, vaccine_id, pet_id)
-VALUES
-(3, 1, 1, 1, 2),  -- mũi vaccine Dại (Vaccine 1) cho MeoMeo (Pet 2)
-(3, 1, 1, 2, 2);  -- mũi vaccine 5 trong 1 (Vaccine 2) cho MeoMeo (Pet 2)
-
-------------------------------------------------------------
--- 9. FEEDBACK (Phụ thuộc vào Invoice, Staff)
-------------------------------------------------------------
-
-INSERT INTO Feedback (feedback_id, service_quality, overall_satisfaction, comment, created_at, invoice_id)
-VALUES
-(1, 5, 5, N'Dịch vụ rất tốt, nhân viên thân thiện', '2025-02-01 11:00', 1);
-
-INSERT INTO StaffFeedback (feedback_id, staff_id, staff_attitude_score)
-VALUES
-(1, 3, 5); -- Khách hàng (Invoice 1) đánh giá Thu ngân (Staff 3)

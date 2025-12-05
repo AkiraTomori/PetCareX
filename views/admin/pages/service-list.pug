@@ -1,5 +1,5 @@
 extends ../layouts/default.pug
-  
+
 block main
   h1.box-title Quản lý dịch vụ
 
@@ -63,15 +63,6 @@ block main
               td
                 .inner-buttons
                   a(href=`/${pathAdmin}/service/edit/${item.service_id}` class="inner-edit") <i class="fa-regular fa-pen-to-square"></i>
-                  button(class="inner-delete") <i class="fa-regular fa-trash-can"></i>
-         
-  //- End Section 6
+                  button(class="inner-delete-service" data-id=`${item.service_id}`) <i class="fa-regular fa-trash-can"></i>
 
-  //- Section 7
-  .section-7
-    span(class="inner-label") Hiển thị 1 - 9 của 78
-    select(class="inner-pagination")
-      option Trang 1
-      option Trang 2
-      option Trang 3
-  //- End Section 7
+  //- End Section 6

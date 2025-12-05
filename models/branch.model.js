@@ -1,5 +1,6 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
+const { get } = require("../routes/admin/branch.route");
 
 module.exports.insertBranch = async (finalData) => {
   const db = await getDb(); // db là pool
@@ -87,4 +88,21 @@ module.exports.countBranches = async () => {
   const db = await getDb();
   const res = await db.request().query(`Select MAX(branch_id) as max_id from Branch`);
   return res.recordset[0].max_id;
+};
+
+module.exports.deleteBranch = async (id) => {
+  const db = await getDb();
+  await db.request().input("branch_id", sql.Int, id).query(
+    `DELETE FROM BRANCH
+    WHERE branch_id = @branch_id`
+  )
+}
+
+module.exports.deleteBranchService = async (id) => {
+  const db = await getDb();
+
+  await db.request().input("branch_id", sql.Int, id).query(`
+      DELETE FROM BranchService
+      WHERE branch_id = @branch_id
+    `);
 };

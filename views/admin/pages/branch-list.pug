@@ -76,15 +76,6 @@ block main
                 .inner-buttons
                   a(href=`/${pathAdmin}/branch/edit/${item.branch_id}` class="inner-edit") 
                    <i class="fa-regular fa-pen-to-square"></i>
-                  button(class="inner-delete") <i class="fa-regular fa-trash-can"></i>
+                  button(class="inner-delete-branch" data-id=`${item.branch_id}`) <i class="fa-regular fa-trash-can"></i>
            
   //- End Section 6
-
-  //- Section 7
-  .section-7
-    span(class="inner-label") Hiển thị 1 - 9 của 78
-    select(class="inner-pagination")
-      option Trang 1
-      option Trang 2
-      option Trang 3
-  //- End Section 7
