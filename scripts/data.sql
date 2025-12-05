@@ -73,3 +73,8 @@ INSERT INTO BranchService(branch_id, service_id) values
 (10, 1),
 (10, 2),
 (10, 3);
+
+INSERT INTO Membership(membership_id, membership_type, achieve_threshold_year, retain_threshold_year) values
+(1, N'Basic', 0, 0),
+(2, N'Friendly', 5000000, 3000000),
+(3, N'VIP', 12000000, 8000000);

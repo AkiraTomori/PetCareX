@@ -88,7 +88,7 @@ CREATE TABLE Species (
 CREATE TABLE Service (
     service_id          INT           NOT NULL PRIMARY KEY,
     service_name        NVARCHAR(10) NOT NULL, -- Khám Bệnh (9), Tiêm Phòng (10), Bán Hàng (8)
-	service_status		VARCHAR(8),
+	service_status		VARCHAR(8) default 'active',
     service_description NVARCHAR(30) -- Ví dụ: Dịch vụ khám sức khỏe thú cưng (30), Dịch vụ bán hàng (16) => 30 bytes
 );
 

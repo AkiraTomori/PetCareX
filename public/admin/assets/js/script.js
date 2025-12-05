@@ -1252,3 +1252,42 @@ if (listButtonDeleteBranch.length > 0) {
     });
   });
 }
+
+const listButtonDeleteCustomer = document.querySelectorAll(
+  ".inner-delete-customer"
+);
+
+if (listButtonDeleteCustomer.length > 0) {
+  listButtonDeleteCustomer.forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.getAttribute("data-id");
+
+      // Hỏi xác nhận từ người dùng
+      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa khách hàng này không?");
+
+      if (isConfirmed) {
+        fetch(`/${pathAdmin}/customer/delete/${id}`, {
+          method: "DELETE", 
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.code == "success") {
+              // Thông báo thành công và load lại trang
+              setNotificationInSession(data.code, data.message);
+              window.location.reload();
+            } else if (data.code == "error") {
+              // Thông báo lỗi
+              notify.error(data.message);
+            }
+          })
+          .catch((error) => {
+            console.error("Lỗi khi xóa khách hàng:", error);
+            notify.error("Đã xảy ra lỗi trong quá trình xóa.");
+          });
+      }
+    });
+  });
+}
