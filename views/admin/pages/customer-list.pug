@@ -1,7 +1,7 @@
 extends ../layouts/default.pug
 
 block main
-    h1.box-title Quản lý Tài khoản Khách hàng
+    h1.box-title Quản lý thông tin khách hàng
 
     .section-4
         .inner-wrap
@@ -44,11 +44,6 @@ block main
                         th ID
                         th Họ và tên
                         th Số điện thoại
-                        th CCCD
-                        th(class="inner-center") Ngày sinh
-                        th(class="inner-center") Loyalty
-                        th(class="inner-center") Vai trò
-                        th(class="inner-center") Hạng thành viên
                         th Hành động
                 tbody
                     each item in customers 
@@ -57,30 +52,14 @@ block main
                                 input(type="checkbox" class="inner-check")
                             td #{item.customer_id}
                             td #{item.full_name}
-                            td #{item.email}
                             td #{item.phone_number}
-                            td #{item.citizen_id_card}
-
-                            td(class="inner-center")
-                                #{item.date_of_birth ? item.date_of_birth.toLocaleDateString('vi-VN') : 'N/A'}
-                            td(class="inner-center") 
-                                span.text-bold #{item.loyalty}
-
-                            td
-                                span(class="inner-badge inner-badge-info") #{item.role_name}
-
-                            td(class="inner-center")
-                                if(item.membership_type == "VIP")
-                                    .badge.badge-green VIP
-                                else if(item.membership_type == "Friendly")
-                                    .badge.badge-orange Thân Thiết
-                                else
-                                    .badge.badge-red Thường
-
                             td
                                 .inner-buttons
-                                    a(href=`/${pathAdmin}/customer/edit/${item.customer_id}` class="inner-edit") 
-                                        <i class="fa-regular fa-pen-to-square"></i>
+                                    a.btn.btn-sm.btn-outline-primary(
+                                        href=`/${pathAdmin}/customer/detail/${item.customer_id}`
+                                        title="Xem chi tiết"
+                                        )
+                                        i.fa-solid.fa-eye
                                     button(class="inner-delete-customer" data-id=`${item.customer_id}`) 
                                         <i class="fa-regular fa-trash-can"></i>
     //- End Section 6

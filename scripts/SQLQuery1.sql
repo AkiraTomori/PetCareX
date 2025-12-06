@@ -14,9 +14,9 @@ CREATE TABLE Role (
 
 CREATE TABLE Account (
     account_id       INT           NOT NULL PRIMARY KEY,
-    email            NVARCHAR(50) NOT NULL UNIQUE,
+    email            VARCHAR(70) NOT NULL UNIQUE,
     citizen_id_card  CHAR(12)  UNIQUE,
-    gender           NVARCHAR(3),
+    gender           NVAR   CHAR(3),
     date_of_birth    DATE,
     password         VARCHAR(255) NOT NULL,
     created_at		 DATETIME2(0) NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -87,7 +87,7 @@ VALUES
 (6, 'minhlv@petcarex.vn',   '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
 (7, 'anhph@petcarex.vn',    '080205012126', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
 (8, 'trangtt@petcarex.vn',  '080205012127', N'Nữ',  '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
-(9, 'huydq@petcarex.vn',    '080205012128', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2);
+(9, 'huydq@petcarex.vn',    '080205012128', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2);   
 
 
 

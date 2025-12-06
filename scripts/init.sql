@@ -48,10 +48,10 @@ GO
 -- 1. BẢNG ROLE & ACCOUNT
 ------------------------------------------------------------
 CREATE TABLE Role (
-    role_id         VARCHAR(10)   NOT NULL PRIMARY KEY, 
-    role_name       NVARCHAR(50)  NOT NULL, 
-    role_code       VARCHAR(15)   NOT NULL UNIQUE,
-    role_description NVARCHAR(255)
+    role_id        INT          NOT NULL PRIMARY KEY,
+    role_name      NVARCHAR(30) NOT NULL, 
+    role_code      VARCHAR(15)  NOT NULL UNIQUE,
+    description    NVARCHAR(50)
 );
 
 CREATE TABLE Account (
@@ -84,10 +84,10 @@ CREATE TABLE Species (
 );
 
 CREATE TABLE Service (
-    service_id          VARCHAR(10)   NOT NULL PRIMARY KEY, 
-    service_name        NVARCHAR(50)  NOT NULL, 
-    service_status      VARCHAR(8)    DEFAULT 'active' CHECK(service_status in ('active', 'inactive')),
-    service_description NVARCHAR(255)
+    service_id          INT           NOT NULL PRIMARY KEY,
+    service_name        NVARCHAR(10) NOT NULL, -- Khám Bệnh (9), Tiêm Phòng (10), Bán Hàng (8)
+	service_status		VARCHAR(8) default 'active',
+    service_description NVARCHAR(30) -- Ví dụ: Dịch vụ khám sức khỏe thú cưng (30), Dịch vụ bán hàng (16) => 30 bytes
 );
 
 CREATE TABLE Branch (
@@ -102,9 +102,9 @@ CREATE TABLE Branch (
 );
 
 CREATE TABLE Disease (
-    disease_id          VARCHAR(10)   NOT NULL PRIMARY KEY, 
-    disease_name        NVARCHAR(50)  NOT NULL,
-    disease_description NVARCHAR(255)
+    disease_id          INT           NOT NULL PRIMARY KEY,
+    disease_name        NVARCHAR(20) NOT NULL, -- Thường tên bệnh có tối đa 3 chữ
+    disease_description NVARCHAR(30)
 );
 
 CREATE TABLE ExaminationType (

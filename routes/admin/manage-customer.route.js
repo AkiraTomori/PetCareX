@@ -5,4 +5,6 @@ route.get('/list', customerController.renderCustomer);
 
 route.delete('/delete/:id', customerController.handleDelete);
 
+route.get('/detail/:id', customerController.detailCustomer);
+
 module.exports = route;

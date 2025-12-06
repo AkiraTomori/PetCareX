@@ -9,7 +9,7 @@ const revenueRouters = require("./revenue.route.js");
 const orderRouters = require("./order.route");
 const profileRouters = require("./profile.route");
 const manageProductRouters = require("./manage-product.route");
-const customerRouters = require('./customer.route.js');
+const customerRouters = require('./manage-customer.route.js');
 
 route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 

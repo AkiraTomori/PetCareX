@@ -7,4 +7,6 @@ route.get("/inoculation/list", orderController.inoculationList);
 
 route.get("/product/list", orderController.productList);
 
+route.get("/product/detail/:id", orderController.productDetail);
+
 module.exports = route;

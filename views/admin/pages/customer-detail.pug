@@ -1,0 +1,631 @@
+extends ../layouts/default.pug
+
+block main
+  
+  .customer-detail-page
+    //- Header với breadcrumb
+    .section-header
+      .container-fluid
+        .d-flex.justify-content-center.align-items-center
+          div
+            h1.box-title Chi tiết khách hàng
+
+
+    //- Thông tin khách hàng
+    if customerDetail.account_id
+      .section-8.mt-4
+        .container-fluid
+          .row
+            .col-md-4
+              .profile-card
+                .profile-name
+                  h3 #{customerDetail.full_name}
+                  p.text-muted Mã KH: #{customerDetail.customer_id}
+                
+                .membership-badge
+                  .badge-container
+                    if true
+                      .membership-card.gold
+                        <i class="fa-solid fa-crown"></i>
+                        div
+                          .membership-tier Hạng Vàng
+                          .membership-name GOLD MEMBER
+                    else if false
+                      .membership-card.silver
+                        <i class="fa-solid fa-medal"></i>
+                        div
+                          .membership-tier Hạng Bạc
+                          .membership-name SILVER MEMBER
+                    else
+                      .membership-card.bronze
+                        <i class="fa-solid fa-star"></i>
+                        div
+                          .membership-tier Hạng Đồng
+                          .membership-name BRONZE MEMBER
+
+                .loyalty-score
+                  .score-header
+                    <i class="fa-solid fa-gift"></i>
+                    span Điểm tích lũy
+                  .score-value #{customerDetail.loyalty} điểm
+                  .progress.mt-2
+                    .progress-bar.bg-warning(role="progressbar" style="width: 62.5%" aria-valuenow="1250" aria-valuemin="0" aria-valuemax="2000")
+                  small.text-muted Còn 750 điểm để lên hạng Platinum
+
+            //- Cột phải - Thông tin chi tiết
+            .col-md-8
+              //- Thông tin cá nhân
+              .info-card.mb-4
+                h5.card-title
+                  <i class="fa-solid fa-user"></i> Thông tin cá nhân
+                .row
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-signature"></i> Họ và tên
+                      .info-value #{customerDetail.full_name}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-id-card"></i> CCCD/CMND
+                      .info-value #{customerDetail.citizen_id_card}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-envelope"></i> Email
+                      .info-value #{customerDetail.email}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-phone"></i> Số điện thoại
+                      .info-value #{customerDetail.phone_number}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-venus-mars"></i> Giới tính
+                      .info-value
+                        span.badge.bg-info #{customerDetail.gender}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-cake-candles"></i> Ngày sinh
+                      .info-value #{customerDetail.date_of_birth}
+
+
+              //- Thông tin tài khoản
+              .info-card.mb-4
+                h5.card-title
+                  <i class="fa-solid fa-user-gear"></i> Thông tin tài khoản
+                .row
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-calendar-plus"></i> Ngày đăng ký
+                      .info-value #{customerDetail.created_at}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-shield-halved"></i> Trạng thái tài khoản
+                      .info-value
+                        span.badge.bg-success
+                          <i class="fa-solid fa-check-circle"></i> Đã xác thực
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-envelope-open-text"></i> Xác thực email
+                      .info-value
+                        span.badge.bg-success
+                          <i class="fa-solid fa-check"></i> Đã xác thực
+
+              //- Thống kê hoạt động
+              .info-card
+                h5.card-title
+                  <i class="fa-solid fa-chart-line"></i> Thống kê hoạt động
+                .row
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-primary
+                        <i class="fa-solid fa-shopping-cart"></i>
+                      .stat-info
+                        .stat-value 45
+                        .stat-label Đơn hàng
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-success
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                      .stat-info
+                        .stat-value 25,500,000đ
+                        .stat-label Tổng chi tiêu
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-info
+                        <i class="fa-solid fa-paw"></i>
+                      .stat-info
+                        .stat-value 3
+                        .stat-label Thú cưng
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-warning
+                        <i class="fa-solid fa-star"></i>
+                      .stat-info
+                        .stat-value 4.8/5
+                        .stat-label Đánh giá
+
+    //- Lịch sử thú cưng
+    .section-8.mt-4
+      .container-fluid
+        .info-card
+          h5.card-title
+            <i class="fa-solid fa-paw"></i> Thú cưng của khách hàng
+          .row
+            .col-md-4
+              .pet-card
+                .pet-header
+                  img.pet-avatar(src="/assets/images/dog.jpg" alt="Pet")
+                  .pet-badge.dog
+                    <i class="fa-solid fa-dog"></i>
+                .pet-info
+                  h6.pet-name Milo
+                  .pet-detail
+                    span.label Giống:
+                    span.value Poodle
+                  .pet-detail
+                    span.label Tuổi:
+                    span.value 2 năm
+                  .pet-detail
+                    span.label Giới tính:
+                    span.value Đực
+                  .pet-detail
+                    span.label Cân nặng:
+                    span.value 5.5kg
+
+            .col-md-4
+              .pet-card
+                .pet-header
+                  img.pet-avatar(src="/assets/images/cat.jpg" alt="Pet")
+                  .pet-badge.cat
+                    <i class="fa-solid fa-cat"></i>
+                .pet-info
+                  h6.pet-name Luna
+                  .pet-detail
+                    span.label Giống:
+                    span.value Munchkin
+                  .pet-detail
+                    span.label Tuổi:
+                    span.value 1 năm 6 tháng
+                  .pet-detail
+                    span.label Giới tính:
+                    span.value Cái
+                  .pet-detail
+                    span.label Cân nặng:
+                    span.value 3.2kg
+
+            .col-md-4
+              .pet-card
+                .pet-header
+                  img.pet-avatar(src="/assets/images/dog2.jpg" alt="Pet")
+                  .pet-badge.dog
+                    <i class="fa-solid fa-dog"></i>
+                .pet-info
+                  h6.pet-name Max
+                  .pet-detail
+                    span.label Giống:
+                    span.value Golden Retriever
+                  .pet-detail
+                    span.label Tuổi:
+                    span.value 3 năm
+                  .pet-detail
+                    span.label Giới tính:
+                    span.value Đực
+                  .pet-detail
+                    span.label Cân nặng:
+                    span.value 28kg
+
+    //- Lịch sử đơn hàng gần đây
+    .section-8.mt-4.mb-5
+      .container-fluid
+        .info-card
+          h5.card-title
+            <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử đơn hàng gần đây
+          .table-responsive
+            table.table.table-hover
+              thead.table-light
+                tr
+                  th Mã đơn
+                  th Ngày mua
+                  th Chi nhánh
+                  th Loại dịch vụ
+                  th Tổng tiền
+                  th Trạng thái
+                  th Hành động
+              tbody
+                tr
+                  td #DH045
+                  td 05/12/2024
+                  td CN TP.HCM - Q1
+                  td Mua sản phẩm
+                  td 850,000đ
+                  td
+                    span.badge.bg-success Đã thanh toán
+                  td
+                    a.btn.btn-sm.btn-outline-primary(href=`/${pathAdmin}/order/product/detail/DH045`)
+                      <i class="fa-solid fa-eye"></i> Xem
+                tr
+                  td #DH042
+                  td 28/11/2024
+                  td CN TP.HCM - Q1
+                  td Khám bệnh
+                  td 500,000đ
+                  td
+                    span.badge.bg-success Hoàn thành
+                  td
+                    a.btn.btn-sm.btn-outline-primary(href=`/${pathAdmin}/order/examination/detail/DH042`)
+                      <i class="fa-solid fa-eye"></i> Xem
+                tr
+                  td #DH038
+                  td 15/11/2024
+                  td CN Hà Nội - CG
+                  td Tiêm phòng
+                  td 350,000đ
+                  td
+                    span.badge.bg-success Hoàn thành
+                  td
+                    a.btn.btn-sm.btn-outline-primary(href=`/${pathAdmin}/order/inoculation/detail/DH038`)
+                      <i class="fa-solid fa-eye"></i> Xem
+                tr
+                  td #DH035
+                  td 10/11/2024
+                  td CN TP.HCM - Q1
+                  td Mua sản phẩm
+                  td 1,200,000đ
+                  td
+                    span.badge.bg-success Đã thanh toán
+                  td
+                    a.btn.btn-sm.btn-outline-primary(href=`/${pathAdmin}/order/product/detail/DH035`)
+                      <i class="fa-solid fa-eye"></i> Xem
+
+
+  style.
+    .customer-detail-page {
+      background: #f8f9fa;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+    
+    .section-header {
+      background: white;
+      padding: 20px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .box-title {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    
+    .breadcrumb {
+      margin-bottom: 0;
+      background: transparent;
+      padding: 0;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    /* Profile Card */
+    .profile-card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    
+    .profile-avatar {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    
+    .avatar-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #e9ecef;
+    }
+    
+    .profile-status {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: white;
+      border-radius: 20px;
+      padding: 2px;
+    }
+    
+    .profile-status .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+    
+    .profile-name h3 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+    
+    .profile-name p {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    
+    /* Membership Badge */
+    .membership-badge {
+      margin: 25px 0;
+    }
+    
+    .membership-card {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .membership-card.gold {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+    }
+    
+    .membership-card.silver {
+      background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+    }
+    
+    .membership-card.bronze {
+      background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%);
+    }
+    
+    .membership-card i {
+      font-size: 32px;
+    }
+    
+    .membership-tier {
+      font-size: 12px;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .membership-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    /* Loyalty Score */
+    .loyalty-score {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 10px;
+    }
+    
+    .score-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f39c12;
+      margin-bottom: 10px;
+    }
+    
+    /* Info Card */
+    .info-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .info-card .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e9ecef;
+      color: #2c3e50;
+    }
+    
+    .info-card .card-title i {
+      margin-right: 8px;
+      color: #007bff;
+    }
+    
+    .info-item {
+      margin-bottom: 20px;
+    }
+    
+    .info-label {
+      font-size: 13px;
+      color: #6c757d;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .info-label i {
+      font-size: 14px;
+    }
+    
+    .info-value {
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+    
+    /* Stat Item */
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+    
+    .stat-info {
+      flex: 1;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.2;
+    }
+    
+    .stat-label {
+      font-size: 13px;
+      color: #6c757d;
+    }
+    
+    /* Pet Card */
+    .pet-card {
+      background: white;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .pet-card:hover {
+      border-color: #007bff;
+      box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+      transform: translateY(-2px);
+    }
+    
+    .pet-header {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+    
+    .pet-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .pet-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    
+    .pet-badge.dog {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .pet-badge.cat {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .pet-info {
+      padding: 20px;
+    }
+    
+    .pet-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 15px;
+    }
+    
+    .pet-detail {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f3f5;
+      font-size: 14px;
+    }
+    
+    .pet-detail:last-child {
+      border-bottom: none;
+    }
+    
+    .pet-detail .label {
+      color: #6c757d;
+    }
+    
+    .pet-detail .value {
+      color: #2c3e50;
+      font-weight: 500;
+    }
+    
+    /* Table */
+    .table thead th {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      font-size: 13px;
+      color: #495057;
+      border-bottom: 2px solid #dee2e6;
+      white-space: nowrap;
+    }
+    
+    .table tbody td {
+      vertical-align: middle;
+      font-size: 14px;
+    }
+    
+    .table-hover tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    @media (max-width: 768px) {
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .stat-item {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .pet-card {
+        margin-bottom: 20px;
+      }
+    }
