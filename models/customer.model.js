@@ -51,16 +51,49 @@ module.exports.deleteCustomer = async (customerID) => {
 
 module.exports.getDetailCustomer = async (id) => {
   const db = await getDb();
-  const result = await db
-    .request()
-    .input("customer_id", sql.Int, id)
-    .query(`SeleCT* FROM Customer C
-        Join Account A ON C.account_id = A.account_id
-        Join CustomerAccount CA ON A.account_id = CA.account_id
-        join MembershipHistory MH ON A.account_id = MH.account_id
-        Join Membership M ON MH.membership_id = M.membership_id
-      WHERE C.customer_id = @customer_id`);
+  const result = await db.request().input("customer_id", sql.Int, id).query(`
+    SELECT TOP 1
+      C.customer_id,
+      C.full_name,
+      C.phone_number,
+      a.account_id,
+      a.email,
+      a.citizen_id_card,
+      a.gender,
+      a.date_of_birth,
+      a.created_at,
+      ca.loyalty,
+      MH.[year],
+      M.membership_type,
+      M.achieve_threshold_year,
+      M.retain_threshold_year
+    FROM Customer C
+      JOIN Account A          ON C.account_id = A.account_id
+      JOIN CustomerAccount CA ON A.account_id = CA.account_id
+      JOIN MembershipHistory MH ON A.account_id = MH.account_id
+      JOIN Membership M       ON MH.membership_id = M.membership_id
+    WHERE C.customer_id = @customer_id
+    ORDER BY MH.[year] DESC;
+  `);
+
   return result.recordset[0];
 };
 
-
+module.exports.getPetsByCustomerID = async (customerID) => {
+  const db = await getDb();
+  const result = await db.request().input("customer_id", sql.Int, customerID)
+    .query(`
+    SELECT
+      P.pet_id,
+      P.pet_name,
+      S.species_name,
+      P.breed,
+      P.date_of_birth,  
+      P.gender,
+      P.health_condition
+    FROM Pet P
+      JOIN Species S ON P.species_id = S.species_id
+    WHERE P.customer_id = @customer_id;
+  `);
+  return result.recordset;
+};

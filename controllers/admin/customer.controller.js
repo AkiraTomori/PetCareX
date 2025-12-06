@@ -48,11 +48,18 @@ module.exports.handleDelete = async (req, res) => {
 module.exports.detailCustomer = async (req, res) => {
   const customerID = req.params.id;
 
-  const customerDetail = await customerModel.getDetailCustomer(customerID);
-  customerDetail.date_of_birth = moment(customerDetail.date_of_birth).format("DD-MM-YYYY");
-  customerDetail.created_at = moment(customerDetail.created_at).format("DD-MM-YYYY HH:mm:ss");
-  res.render("admin/pages/customer-detail.pug", {
+  const infoDetail = await customerModel.getDetailCustomer(customerID);
+  infoDetail.date_of_birth = moment(infoDetail.date_of_birth).format("DD-MM-YYYY");
+  infoDetail.created_at = moment(infoDetail.created_at).format("DD-MM-YYYY HH:mm:ss");
+
+
+  const petDetails = await customerModel.getPetsByCustomerID(customerID);
+  for (const pet of petDetails) {
+    pet.date_of_birth = moment(pet.date_of_birth).format("DD-MM-YYYY");
+  }
+    res.render("admin/pages/customer-detail.pug", {
     pageTitle: "Chi tiết khách hàng",
-    customerDetail: customerDetail,
+    infoDetail: infoDetail,
+    petDetails: petDetails,
   });
 };

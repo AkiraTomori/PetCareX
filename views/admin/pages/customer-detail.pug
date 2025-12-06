@@ -12,15 +12,15 @@ block main
 
 
     //- Thông tin khách hàng
-    if customerDetail.account_id
+    if infoDetail.account_id
       .section-8.mt-4
         .container-fluid
           .row
             .col-md-4
               .profile-card
                 .profile-name
-                  h3 #{customerDetail.full_name}
-                  p.text-muted Mã KH: #{customerDetail.customer_id}
+                  h3 #{infoDetail.full_name}
+                  p.text-muted Mã KH: #{infoDetail.customer_id}
                 
                 .membership-badge
                   .badge-container
@@ -47,7 +47,7 @@ block main
                   .score-header
                     <i class="fa-solid fa-gift"></i>
                     span Điểm tích lũy
-                  .score-value #{customerDetail.loyalty} điểm
+                  .score-value #{infoDetail.loyalty} điểm
                   .progress.mt-2
                     .progress-bar.bg-warning(role="progressbar" style="width: 62.5%" aria-valuenow="1250" aria-valuemin="0" aria-valuemax="2000")
                   small.text-muted Còn 750 điểm để lên hạng Platinum
@@ -63,33 +63,33 @@ block main
                     .info-item
                       .info-label
                         <i class="fa-solid fa-signature"></i> Họ và tên
-                      .info-value #{customerDetail.full_name}
+                      .info-value #{infoDetail.full_name}
                   .col-md-6
                     .info-item
                       .info-label
                         <i class="fa-solid fa-id-card"></i> CCCD/CMND
-                      .info-value #{customerDetail.citizen_id_card}
+                      .info-value #{infoDetail.citizen_id_card}
                   .col-md-6
                     .info-item
                       .info-label
                         <i class="fa-solid fa-envelope"></i> Email
-                      .info-value #{customerDetail.email}
+                      .info-value #{infoDetail.email}
                   .col-md-6
                     .info-item
                       .info-label
                         <i class="fa-solid fa-phone"></i> Số điện thoại
-                      .info-value #{customerDetail.phone_number}
+                      .info-value #{infoDetail.phone_number}
                   .col-md-6
                     .info-item
                       .info-label
                         <i class="fa-solid fa-venus-mars"></i> Giới tính
                       .info-value
-                        span.badge.bg-info #{customerDetail.gender}
+                        span.badge.bg-info #{infoDetail.gender}
                   .col-md-6
                     .info-item
                       .info-label
                         <i class="fa-solid fa-cake-candles"></i> Ngày sinh
-                      .info-value #{customerDetail.date_of_birth}
+                      .info-value #{infoDetail.date_of_birth}
 
 
               //- Thông tin tài khoản
@@ -101,7 +101,7 @@ block main
                     .info-item
                       .info-label
                         <i class="fa-solid fa-calendar-plus"></i> Ngày đăng ký
-                      .info-value #{customerDetail.created_at}
+                      .info-value #{infoDetail.created_at}
                   .col-md-6
                     .info-item
                       .info-label
@@ -152,77 +152,39 @@ block main
                         .stat-label Đánh giá
 
     //- Lịch sử thú cưng
-    .section-8.mt-4
-      .container-fluid
-        .info-card
-          h5.card-title
-            <i class="fa-solid fa-paw"></i> Thú cưng của khách hàng
-          .row
-            .col-md-4
-              .pet-card
-                .pet-header
-                  img.pet-avatar(src="/assets/images/dog.jpg" alt="Pet")
-                  .pet-badge.dog
-                    <i class="fa-solid fa-dog"></i>
-                .pet-info
-                  h6.pet-name Milo
-                  .pet-detail
-                    span.label Giống:
-                    span.value Poodle
-                  .pet-detail
-                    span.label Tuổi:
-                    span.value 2 năm
-                  .pet-detail
-                    span.label Giới tính:
-                    span.value Đực
-                  .pet-detail
-                    span.label Cân nặng:
-                    span.value 5.5kg
+    if petDetails && petDetails.length
+      .section-8.mt-4
+        .container-fluid
+          .info-card
+            h5.card-title
+              i.fa-solid.fa-paw
+              |  Thú cưng của khách hàng
 
-            .col-md-4
-              .pet-card
-                .pet-header
-                  img.pet-avatar(src="/assets/images/cat.jpg" alt="Pet")
-                  .pet-badge.cat
-                    <i class="fa-solid fa-cat"></i>
-                .pet-info
-                  h6.pet-name Luna
-                  .pet-detail
-                    span.label Giống:
-                    span.value Munchkin
-                  .pet-detail
-                    span.label Tuổi:
-                    span.value 1 năm 6 tháng
-                  .pet-detail
-                    span.label Giới tính:
-                    span.value Cái
-                  .pet-detail
-                    span.label Cân nặng:
-                    span.value 3.2kg
+            .row
+              each pet in petDetails
+                .col-md-4.mb-3
+                  .pet-card
+                    .pet-header
+                      // nếu sau này có ảnh riêng cho pet thì đổi src = pet.image_url
+                      img.pet-avatar(src="/assets/images/dog.jpg" alt=pet.pet_name)
+                      .pet-badge.dog
+                        i.fa-solid.fa-dog
+                    .pet-info
+                      h6.pet-name #{pet.pet_name}
+                      .pet-detail
+                        span.label Giống:
+                        span.value #{pet.breed}
+                      .pet-detail
+                        span.label Ngày sinh:
+                        span.value #{pet.date_of_birth}
+                      .pet-detail
+                        span.label Giới tính:
+                        span.value #{pet.gender}
+                      .pet-detail
+                        span.label Tình trạng sức khỏe:
+                        span.value #{pet.health_condition}
 
-            .col-md-4
-              .pet-card
-                .pet-header
-                  img.pet-avatar(src="/assets/images/dog2.jpg" alt="Pet")
-                  .pet-badge.dog
-                    <i class="fa-solid fa-dog"></i>
-                .pet-info
-                  h6.pet-name Max
-                  .pet-detail
-                    span.label Giống:
-                    span.value Golden Retriever
-                  .pet-detail
-                    span.label Tuổi:
-                    span.value 3 năm
-                  .pet-detail
-                    span.label Giới tính:
-                    span.value Đực
-                  .pet-detail
-                    span.label Cân nặng:
-                    span.value 28kg
-
-    //- Lịch sử đơn hàng gần đây
-    .section-8.mt-4.mb-5
+  .section-8.mt-4.mb-5
       .container-fluid
         .info-card
           h5.card-title
@@ -283,6 +245,8 @@ block main
                   td
                     a.btn.btn-sm.btn-outline-primary(href=`/${pathAdmin}/order/product/detail/DH035`)
                       <i class="fa-solid fa-eye"></i> Xem
+
+
 
 
   style.

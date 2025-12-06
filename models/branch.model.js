@@ -35,7 +35,7 @@ module.exports.updateBranch = async (branchId, finalData) => {
 
   await db
     .request()
-    .input("branch_id", sql.Int, branchId)
+    .input("branch_id", sql.VarChar, branchId)
     .input("branch_name", sql.NVarChar, branch_name)
     .input("address", sql.NVarChar, address)
     .input("phone_number", sql.VarChar, phone_number)
@@ -76,7 +76,7 @@ module.exports.findAllBranchWithStatus = async (status) => {
 
 module.exports.findBranchWithID = async (id) => {
   const db = await getDb();
-  const result = await db.request().input("branch_id", sql.Int, id).query(`
+  const result = await db.request().input("branch_id", sql.VarChar, id).query(`
       SELECT*
       FROM Branch
       where branch_id = @branch_id
@@ -92,7 +92,7 @@ module.exports.countBranches = async () => {
 
 module.exports.deleteBranch = async (id) => {
   const db = await getDb();
-  await db.request().input("branch_id", sql.Int, id).query(
+  await db.request().input("branch_id", sql.VarChar, id).query(
     `DELETE FROM BRANCH
     WHERE branch_id = @branch_id`
   )
@@ -101,7 +101,7 @@ module.exports.deleteBranch = async (id) => {
 module.exports.deleteBranchService = async (id) => {
   const db = await getDb();
 
-  await db.request().input("branch_id", sql.Int, id).query(`
+  await db.request().input("branch_id", sql.VarChar, id).query(`
       DELETE FROM BranchService
       WHERE branch_id = @branch_id
     `);

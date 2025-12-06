@@ -612,3 +612,70 @@ VALUES
     -- Feedback 3 đánh giá Staff 2 (Nguyễn Thị Lan - Thu ngân)
     (3, 2, 5);
 GO
+
+INSERT INTO MembershipHistory (membership_id, account_id, year) VALUES
+    -- Account 30: Basic -> Friendly
+    ('MS01', 30, '2022-01-01'),
+    ('MS02', 30, '2023-01-01'),
+
+    -- Account 31: Basic -> Friendly
+    ('MS01', 31, '2022-01-01'),
+    ('MS02', 31, '2023-01-01'),
+
+    -- Account 32: Basic -> Friendly -> VIP
+    ('MS01', 32, '2021-01-01'),
+    ('MS02', 32, '2022-01-01'),
+    ('MS03', 32, '2023-01-01'),
+
+    -- Account 33: Basic -> Friendly -> VIP
+    ('MS01', 33, '2021-01-01'),
+    ('MS02', 33, '2022-01-01'),
+    ('MS03', 33, '2023-01-01'),
+
+    -- Account 34: Basic -> Friendly
+    ('MS01', 34, '2022-01-01'),
+    ('MS02', 34, '2023-01-01'),
+
+    -- Account 35: Basic -> Friendly -> VIP
+    ('MS01', 35, '2020-01-01'),
+    ('MS02', 35, '2021-01-01'),
+    ('MS03', 35, '2022-01-01'),
+
+    -- Account 36: Friendly -> VIP
+    ('MS02', 36, '2022-01-01'),
+    ('MS03', 36, '2023-01-01'),
+
+    -- Account 37: Basic -> Friendly
+    ('MS01', 37, '2021-01-01'),
+    ('MS02', 37, '2022-01-01'),
+
+    -- Account 38: Basic -> Friendly -> VIP
+    ('MS01', 38, '2020-01-01'),
+    ('MS02', 38, '2021-01-01'),
+    ('MS03', 38, '2022-01-01'),
+
+    -- Account 39: Friendly (giữ hạng ổn định)
+    ('MS02', 39, '2022-01-01'),
+    ('MS02', 39, '2023-01-01'),
+
+    -- Account 40: Basic -> Friendly
+    ('MS01', 40, '2021-01-01'),
+    ('MS02', 40, '2022-01-01'),
+
+    -- Account 41: Basic -> Friendly -> VIP
+    ('MS01', 41, '2020-01-01'),
+    ('MS02', 41, '2021-01-01'),
+    ('MS03', 41, '2022-01-01'),
+
+    -- Account 42: Friendly -> VIP
+    ('MS02', 42, '2021-01-01'),
+    ('MS03', 42, '2022-01-01'),
+
+    -- Account 43: Basic -> Friendly
+    ('MS01', 43, '2021-01-01'),
+    ('MS02', 43, '2022-01-01'),
+
+    -- Account 44: Basic -> Friendly -> VIP
+    ('MS01', 44, '2020-01-01'),
+    ('MS02', 44, '2021-01-01'),
+    ('MS03', 44, '2022-01-01');

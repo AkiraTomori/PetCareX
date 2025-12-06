@@ -70,10 +70,10 @@ module.exports.editPatch = async (req, res) => {
 
     await serviceModel.updateService(id, req.body);
 
-    await serviceModel.deleteBranchService(Number(id));
+    await serviceModel.deleteBranchService(id);
     if (Array.isArray(branches) && branches.length > 0) {
       for (const branchId of branches) {
-        await serviceModel.insertBranchService(id, Number(branchId));
+        await serviceModel.insertBranchService(id, branchId);
       }
     }
 

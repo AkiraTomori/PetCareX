@@ -8,7 +8,7 @@ module.exports.insertService = async (finalData) => {
     finalData;
   await db
     .request()
-    .input("service_id", sql.Int, service_id)
+    .input("service_id", sql.VarChar, service_id)
     .input("service_name", sql.NVarChar, service_name)
     .input("service_status", sql.VarChar, service_status)
     .input("service_description", sql.NVarChar, service_description).query(`
@@ -24,7 +24,7 @@ module.exports.updateService = async (serviceID, finalData) => {
 
   await db
     .request()
-    .input("service_id", sql.Int, serviceID)
+    .input("service_id", sql.VarChar, serviceID)
     .input("service_name", sql.NVarChar, service_name)
     .input("service_status", sql.VarChar, service_status)
     .input("service_description", sql.NVarChar, service_description).query(`
@@ -59,7 +59,7 @@ module.exports.findServiceWithName = async (name) => {
 
 module.exports.findServiceWithID = async (id) => {
   const db = await getDb();
-  const result = await db.request().input("service_id", sql.Int, id).query(`
+  const result = await db.request().input("service_id", sql.VarChar, id).query(`
       SELECT*
       FROM Service
       where service_id = @service_id
@@ -71,8 +71,8 @@ module.exports.insertBranchService = async (service_id, branch_id) => {
   const db = await getDb();
   await db
     .request()
-    .input("service_id", sql.Int, service_id)
-    .input("branch_id", sql.Int, branch_id).query(`
+    .input("service_id", sql.VarChar, service_id)
+    .input("branch_id", sql.VarChar, branch_id).query(`
       INSERT INTO BranchService (service_id, branch_id)
       VALUES (@service_id, @branch_id)
     `);
@@ -81,7 +81,7 @@ module.exports.insertBranchService = async (service_id, branch_id) => {
 module.exports.deleteBranchService = async (serviceID) => {
   const db = await getDb();
 
-  await db.request().input("service_id", sql.Int, serviceID).query(`
+  await db.request().input("service_id", sql.VarChar, serviceID).query(`
       DELETE FROM BranchService
       WHERE service_id = @service_id
     `);
@@ -89,7 +89,7 @@ module.exports.deleteBranchService = async (serviceID) => {
 
 module.exports.findServiceBranchWithID = async (id) => {
   const db = await getDb();
-  const result = await db.request().input("service_id", sql.Int, id).query(`
+  const result = await db.request().input("service_id", sql.VarChar, id).query(`
       SELECT sb.branch_id
       FROM BranchService sb
       WHERE service_id = @service_id
@@ -108,7 +108,7 @@ module.exports.getCurrentMaxID = async () => {
 
 module.exports.deleteService = async (id) => {
   const db = await getDb();
-  await db.request().input("service_id", sql.Int, id).query(`
+  await db.request().input("service_id", sql.VarChar, id).query(`
     DELETE FROM Service
     where service_id = @service_id     
   `);

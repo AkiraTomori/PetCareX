@@ -15,7 +15,7 @@ module.exports.findRoleById = async (roleId) => {
   const db = await getDb();
   const result = await db
     .request()
-    .input("role_id", sql.Int, roleId)
+    .input("role_id", sql.VarChar, roleId)
     .query(`SELECT * FROM Role WHERE role_id = @role_id`);
   return result.recordset[0];
 };
