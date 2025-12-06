@@ -10,8 +10,11 @@ INSERT INTO Role
     (role_id, role_name, role_code, role_description)
 VALUES
     ('R01', N'Quản trị hệ thống', 'ADMIN', N'Quản trị viên cao cấp'),
-    ('R02', N'Nhân viên', 'STAFF', N'Nhân viên chi nhánh (Bác sĩ, Thu ngân)'),
-    ('R03', N'Khách hàng', 'CUSTOMER', N'Khách hàng sử dụng dịch vụ');
+    ('R02', N'Quản lý chi nhánh', 'MANAGER', N'Quản lý hoạt động và nhân sự tại một chi nhánh'),
+    ('R03', N'Bác sĩ thú y', 'VET', N'Chuyên môn khám chữa bệnh và tiêm chủng'),
+    ('R04', N'Nhân viên tiếp tân', 'RECEPTIONIST', N'Tiếp đón, đặt lịch hẹn và thu ngân dịch vụ'),
+    ('R05', N'Nhân viên bán hàng', 'SALES', N'Bán hàng hóa, phụ kiện và thức ăn'),
+    ('R06', N'Khách hàng', 'CUSTOMER', N'Khách hàng sử dụng dịch vụ');
 
 -- Branch (B01 -> B10)
 INSERT INTO Branch
@@ -111,25 +114,25 @@ VALUES
     (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
     (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2005-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
     (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (5, 'lannt@petcarex.vn', '080205012124', N'Nữ', '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (6, 'minhlv@petcarex.vn', '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (7, 'anhph@petcarex.vn', '080205012126', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (8, 'trangtt@petcarex.vn', '080205012127', N'Nữ', '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (5, 'lannt@petcarex.vn', '080205012124', N'Nữ', '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (6, 'minhlv@petcarex.vn', '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (7, 'anhph@petcarex.vn', '080205012126', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (8, 'trangtt@petcarex.vn', '080205012127', N'Nữ', '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
     (9, 'huydq@petcarex.vn', '080205012128', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (10, 'tuanvm@petcarex.vn', '079200000010', N'Nam', '1995-05-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (11, 'hoaith@petcarex.vn', '079200000011', N'Nữ', '1998-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (12, 'hungpd@petcarex.vn', '079200000012', N'Nam', '1992-12-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (13, 'linhkg@petcarex.vn', '079200000013', N'Nữ', '2000-02-28', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (10, 'tuanvm@petcarex.vn', '079200000010', N'Nam', '1995-05-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (11, 'hoaith@petcarex.vn', '079200000011', N'Nữ', '1998-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (12, 'hungpd@petcarex.vn', '079200000012', N'Nam', '1992-12-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (13, 'linhkg@petcarex.vn', '079200000013', N'Nữ', '2000-02-28', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
     (14, 'thanhnx@petcarex.vn', '079200000014', N'Nam', '1996-06-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (15, 'ngocnt@petcarex.vn', '079200000015', N'Nữ', '1997-09-09', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (16, 'duonglv@petcarex.vn', '079200000016', N'Nam', '1994-11-11', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (17, 'maidt@petcarex.vn', '079200000017', N'Nữ', '1999-01-25', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (18, 'khoapd@petcarex.vn', '079200000018', N'Nam', '1993-04-30', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (19, 'nhunth@petcarex.vn', '079200000019', N'Nữ', '2001-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (20, 'namdh@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (15, 'ngocnt@petcarex.vn', '079200000015', N'Nữ', '1997-09-09', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (16, 'duonglv@petcarex.vn', '079200000016', N'Nam', '1994-11-11', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (17, 'maidt@petcarex.vn', '079200000017', N'Nữ', '1999-01-25', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (18, 'khoapd@petcarex.vn', '079200000018', N'Nam', '1993-04-30', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (19, 'nhunth@petcarex.vn', '079200000019', N'Nữ', '2001-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (20, 'namdh@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
     (21, 'hiennt@petcarex.vn', '079200000021', N'Nữ', '1995-03-08', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (22, 'quanglm@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (23, 'vytt@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02');
+    (22, 'quanglm@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (23, 'vytt@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04');
 
 SET IDENTITY_INSERT Account OFF;
 
@@ -292,21 +295,21 @@ SET IDENTITY_INSERT Account ON;
 INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
 VALUES
-    (30, 'khachhang1@gmail.com', '012345678001', N'Nam', '1990-01-01', '$2b$10$HASH', 'R03'),
-    (31, 'khachhang2@gmail.com', '012345678002', N'Nữ', '1995-02-02', '$2b$10$HASH', 'R03'),
-    (32, 'hoangvanlong@gmail.com', '012345678003', N'Nam', '1988-03-03', '$2b$10$HASH', 'R03'),
-    (33, 'thuha@gmail.com', '012345678004', N'Nữ', '1992-04-04', '$2b$10$HASH', 'R03'),
-    (34, 'minhquoc@gmail.com', '012345678005', N'Nam', '2000-05-05', '$2b$10$HASH', 'R03'),
-    (35, 'bichphuong@gmail.com', '012345678006', N'Nữ', '1998-06-06', '$2b$10$HASH', 'R03'),
-    (36, 'thanhcong@gmail.com', '012345678007', N'Nam', '1985-07-07', '$2b$10$HASH', 'R03'),
-    (37, 'myduyen@gmail.com', '012345678008', N'Nữ', '1999-08-08', '$2b$10$HASH', 'R03'),
-    (38, 'ducmanh@gmail.com', '012345678009', N'Nam', '1993-09-09', '$2b$10$HASH', 'R03'),
-    (39, 'kimngan@gmail.com', '012345678010', N'Nữ', '1996-10-10', '$2b$10$HASH', 'R03'),
-    (40, 'vando@gmail.com', '012345678011', N'Nam', '1991-11-11', '$2b$10$HASH', 'R03'),
-    (41, 'thuytien@gmail.com', '012345678012', N'Nữ', '2001-12-12', '$2b$10$HASH', 'R03'),
-    (42, 'huuthao@gmail.com', '012345678013', N'Nam', '1997-01-13', '$2b$10$HASH', 'R03'),
-    (43, 'baochau@gmail.com', '012345678014', N'Nữ', '2003-02-14', '$2b$10$HASH', 'R03'),
-    (44, 'quocbao@gmail.com', '012345678015', N'Nam', '1989-03-15', '$2b$10$HASH', 'R03');
+    (30, 'khachhang1@gmail.com', '012345678001', N'Nam', '1990-01-01', '$2b$10$HASH', 'R06'),
+    (31, 'khachhang2@gmail.com', '012345678002', N'Nữ', '1995-02-02', '$2b$10$HASH', 'R06'),
+    (32, 'hoangvanlong@gmail.com', '012345678003', N'Nam', '1988-03-03', '$2b$10$HASH', 'R06'),
+    (33, 'thuha@gmail.com', '012345678004', N'Nữ', '1992-04-04', '$2b$10$HASH', 'R06'),
+    (34, 'minhquoc@gmail.com', '012345678005', N'Nam', '2000-05-05', '$2b$10$HASH', 'R06'),
+    (35, 'bichphuong@gmail.com', '012345678006', N'Nữ', '1998-06-06', '$2b$10$HASH', 'R06'),
+    (36, 'thanhcong@gmail.com', '012345678007', N'Nam', '1985-07-07', '$2b$10$HASH', 'R06'),
+    (37, 'myduyen@gmail.com', '012345678008', N'Nữ', '1999-08-08', '$2b$10$HASH', 'R06'),
+    (38, 'ducmanh@gmail.com', '012345678009', N'Nam', '1993-09-09', '$2b$10$HASH', 'R06'),
+    (39, 'kimngan@gmail.com', '012345678010', N'Nữ', '1996-10-10', '$2b$10$HASH', 'R06'),
+    (40, 'vando@gmail.com', '012345678011', N'Nam', '1991-11-11', '$2b$10$HASH', 'R06'),
+    (41, 'thuytien@gmail.com', '012345678012', N'Nữ', '2001-12-12', '$2b$10$HASH', 'R06'),
+    (42, 'huuthao@gmail.com', '012345678013', N'Nam', '1997-01-13', '$2b$10$HASH', 'R06'),
+    (43, 'baochau@gmail.com', '012345678014', N'Nữ', '2003-02-14', '$2b$10$HASH', 'R06'),
+    (44, 'quocbao@gmail.com', '012345678015', N'Nam', '1989-03-15', '$2b$10$HASH', 'R06');
 SET IDENTITY_INSERT Account OFF;
 
 -- Tạo Customer (15 có account, 5 vãng lai NULL account)
@@ -475,13 +478,13 @@ SET IDENTITY_INSERT Invoice ON;
 INSERT INTO Invoice
     (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id)
 VALUES
-    (1, '2024-06-01 10:00:00', 'CASH', 'PAID', 680000, 'SERVICE', 1, 2, 'B01'),
-    (2, '2024-06-01 10:30:00', 'QR', 'PAID', 150000, 'VACCINE', 1, 2, 'B01'),
-    (3, '2024-06-01 11:00:00', 'CASH', 'PAID', 180000, 'PRODUCT', 2, 2, 'B01'),
-    (4, '2024-06-02 10:30:00', 'CARD', 'PAID', 450000, 'SERVICE', 2, 8, 'B02'),
-    (5, '2024-06-03 09:00:00', 'CASH', 'PAID', 350000, 'SERVICE', 4, 10, 'B03'),
-    (6, '2024-06-05 17:00:00', 'QR', 'PAID', 80000, 'VACCINE', 1, 2, 'B01'),
-    (7, '2024-06-10 12:00:00', 'CASH', 'PAID', 550000, 'PRODUCT', 5, 2, 'B01');
+    (1, '2024-06-01 10:00:00', 'cash', 'paid', 680000, 'exam', 1, 2, 'B01'),
+    (2, '2024-06-01 10:30:00', 'card', 'paid', 150000, 'inoculation', 1, 2, 'B01'),
+    (3, '2024-06-01 11:00:00', 'cash', 'paid', 180000, 'product', 2, 2, 'B01'),
+    (4, '2024-06-02 10:30:00', 'cash', 'paid', 450000, 'exam', 2, 8, 'B02'),
+    (5, '2024-06-03 09:00:00', 'cash', 'paid', 350000, 'exam', 4, 10, 'B03'),
+    (6, '2024-06-05 17:00:00', 'card', 'paid', 80000, 'inoculation', 1, 2, 'B01'),
+    (7, '2024-06-10 12:00:00', 'cash', 'paid', 550000, 'product', 5, 2, 'B01');
 SET IDENTITY_INSERT Invoice OFF;
 
 -- Invoice Detail
@@ -564,9 +567,9 @@ INSERT INTO Invoice
     (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id)
 VALUES
     -- Hóa đơn 8: Mua Gói chó con (VP01) - Khách 1 (Lê Văn A)
-    (8, '2024-06-12 09:00:00', 'CARD', 'PAID', 1500000, 'PACKAGE', 1, 2, 'B01'),
+    (8, '2024-06-12 09:00:00', 'card', 'paid', 1500000, 'package', 1, 2, 'B01'),
     -- Hóa đơn 9: Mua Gói mèo con (VP02) - Khách 2 (Nguyễn Thị B)
-    (9, '2024-06-12 10:00:00', 'QR', 'PAID', 1200000, 'PACKAGE', 2, 2, 'B01');
+    (9, '2024-06-12 10:00:00', 'cash', 'paid', 1200000, 'package', 2, 2, 'B01');
 
 SET IDENTITY_INSERT Invoice OFF;
 
