@@ -1,33 +1,120 @@
 USE PetCareX;
 GO
 
-INSERT INTO Role (role_id, role_name, role_code, description) VALUES
-(1, N'Quản trị hệ thống', 'ADMIN', N'Quản trị viên cao cấp'),
-(2, N'Nhân viên',          'STAFF', N'Nhân viên chi nhánh (Bác sĩ, Thu ngân)'),
-(3, N'Khách hàng',         'CUSTOMER', N'Khách hàng sử dụng dịch vụ');
+------------------------------------------------------------
+-- 1. DANH MỤC (ID VARCHAR - KHÔNG CẦN IDENTITY_INSERT)
+------------------------------------------------------------
 
+-- Role
+INSERT INTO Role (role_id, role_name, role_code, role_description) VALUES
+('R01', N'Quản trị hệ thống', 'ADMIN', N'Quản trị viên cao cấp'),
+('R02', N'Nhân viên',          'STAFF', N'Nhân viên chi nhánh (Bác sĩ, Thu ngân)'),
+('R03', N'Khách hàng',         'CUSTOMER', N'Khách hàng sử dụng dịch vụ');
+
+-- Branch (CN01 -> CN10)
 INSERT INTO Branch (branch_id, branch_name, address, phone_number, branch_status, open_time, close_time) VALUES
-(1, N'PetCare - Hà Nội', N'123 Hoàng Quốc Việt, Quận Cầu Giấy, Hà Nội', '0241234567', 'active', '08:00', '21:00'),
-(2, N'PetCare - TP Hồ Chí Minh', N'45 Nguyễn Thị Minh Khai, Quận 1, TP Hồ Chí Minh', '0281234567', 'active', '08:00', '21:00'),
-(3, N'PetCare Branch - Đà Nẵng', N'89 Phan Châu Trinh, Quận Hải Châu, Đà Nẵng', '0236123456', 'active', '08:00', '21:00'),
-(4, N'PetCare - Hải Phòng', N'56 Lạch Tray, Quận Ngô Quyền, Hải Phòng', '0225123456', 'active', '08:00', '21:00'),
-(5, N'PetCare - Cần Thơ', N'12 Nguyễn Trãi, Quận Ninh Kiều, Cần Thơ', '0292123456', 'active', '08:00', '21:00'),
-(6, N'PetCare Branch - Bình Dương', N'101 Đại Lộ Bình Dương, TP Thủ Dầu Một, Bình Dương', '0274123456', 'active', '08:00', '21:00'),
-(7, N'PetCare Branch - Đồng Nai', N'78 Phạm Văn Thuận, TP Biên Hòa, Đồng Nai', '0251123456', 'active', '08:00', '21:00'),
-(8, N'PetCare - Khánh Hòa', N'234 Trần Phú, TP Nha Trang, Khánh Hòa', '0258123456', 'active', '08:00', '21:00'),
-(9, N'PetCare - Nghệ An', N'67 Lê Lợi, TP Vinh, Nghệ An', '0238123456', 'active', '08:00', '21:00'),
-(10, N'PetCare Branch - Thừa Thiên Huế', N'90 Hùng Vương, TP Huế, Thừa Thiên Huế', '0234123456', 'active', '08:00', '21:00');
+('CN01', N'PetCare - Hà Nội', N'123 Hoàng Quốc Việt, Quận Cầu Giấy, Hà Nội', '0241234567', 'active', '08:00', '21:00'),
+('CN02', N'PetCare - TP Hồ Chí Minh', N'45 Nguyễn Thị Minh Khai, Quận 1, TP Hồ Chí Minh', '0281234567', 'active', '08:00', '21:00'),
+('CN03', N'PetCare Branch - Đà Nẵng', N'89 Phan Châu Trinh, Quận Hải Châu, Đà Nẵng', '0236123456', 'active', '08:00', '21:00'),
+('CN04', N'PetCare - Hải Phòng', N'56 Lạch Tray, Quận Ngô Quyền, Hải Phòng', '0225123456', 'active', '08:00', '21:00'),
+('CN05', N'PetCare - Cần Thơ', N'12 Nguyễn Trãi, Quận Ninh Kiều, Cần Thơ', '0292123456', 'active', '08:00', '21:00'),
+('CN06', N'PetCare Branch - Bình Dương', N'101 Đại Lộ Bình Dương, TP Thủ Dầu Một, Bình Dương', '0274123456', 'active', '08:00', '21:00'),
+('CN07', N'PetCare Branch - Đồng Nai', N'78 Phạm Văn Thuận, TP Biên Hòa, Đồng Nai', '0251123456', 'active', '08:00', '21:00'),
+('CN08', N'PetCare - Khánh Hòa', N'234 Trần Phú, TP Nha Trang, Khánh Hòa', '0258123456', 'active', '08:00', '21:00'),
+('CN09', N'PetCare - Nghệ An', N'67 Lê Lợi, TP Vinh, Nghệ An', '0238123456', 'active', '08:00', '21:00'),
+('CN10', N'PetCare Branch - Thừa Thiên Huế', N'90 Hùng Vương, TP Huế, Thừa Thiên Huế', '0234123456', 'active', '08:00', '21:00');
+
+-- Service
+INSERT INTO Service (service_id, service_name, service_description) VALUES
+('DV01', N'Khám bệnh', N'Dịch vụ khám sức khỏe thú cưng'),
+('DV02', N'Tiêm phòng', N'Dịch vụ tiêm vaccine'),
+('DV03', N'Bán hàng', N'Dịch vụ mua bán phụ kiện');
+
+-- Membership
+INSERT INTO Membership(membership_id, membership_type, achieve_threshold_year, retain_threshold_year) VALUES
+('HV01', N'Basic', 0, 0),
+('HV02', N'Friendly', 5000000, 3000000),
+('HV03', N'VIP', 12000000, 8000000);
+
+-- Species
+INSERT INTO Species (species_id, species_name, species_description) VALUES
+('LO01', N'Chó', N'Loài chó nhà'),
+('LO02', N'Mèo', N'Loài mèo nhà'),
+('LO03', N'Thỏ', N'Thỏ cảnh'),
+('LO04', N'Chim', N'Vẹt, Yến phụng'),
+('LO05', N'Chuột', N'Hamster');
+
+-- Disease
+INSERT INTO Disease (disease_id, disease_name, disease_description) VALUES
+('BE01', N'Parvovirus', N'Viêm ruột truyền nhiễm'),
+('BE02', N'Care', N'Bệnh sài sốt chó'),
+('BE03', N'Viêm da', N'Nấm, ghẻ'),
+('BE04', N'Giảm bạch cầu', N'Bệnh FPV ở mèo'),
+('BE05', N'Viêm hô hấp', N'Ho cũi chó'),
+('BE06', N'Ký sinh máu', N'Do ve rận'),
+('BE07', N'Viêm tai', N'Nhiễm trùng tai'),
+('BE08', N'Tiêu chảy', N'Rối loạn tiêu hóa'),
+('BE09', N'Dại', N'Rabies'),
+('BE10', N'Sỏi niệu', N'Tắc nghẽn đường tiểu');
+
+-- ExaminationType
+INSERT INTO ExaminationType (exam_type_id, exam_type_name, exam_type_code, exam_price) VALUES
+('LK01', N'Khám lâm sàng', 'KHAMLS', 150000),
+('LK02', N'Xét nghiệm máu', 'XNMAU', 350000),
+('LK03', N'Siêu âm', 'SIEUAM', 250000),
+('LK04', N'X-Quang', 'XQUANG', 300000),
+('LK05', N'Soi da', 'SOIDA', 100000),
+('LK06', N'Test Parvo', 'TESTPC', 200000),
+('LK07', N'Test FPV', 'TESTFPV', 200000),
+('LK08', N'Lấy cao răng', 'CAORANG', 500000),
+('LK09', N'Triệt sản Đực', 'TRIETSAN_D', 800000),
+('LK10', N'Triệt sản Cái', 'TRIETSAN_C', 1200000);
+
+-- VaccinePackage
+INSERT INTO VaccinePackage (vaccine_package_id, vaccine_package_name, vaccine_package_discount) VALUES
+('GT01', N'Gói chó con', 0.05),
+('GT02', N'Gói mèo con', 0.05),
+('GT03', N'Gói dại', 0.10);
+
+-- Branch Service (Mapping)
+INSERT INTO BranchService(branch_id, service_id) 
+SELECT branch_id, service_id FROM Branch CROSS JOIN Service;
+
+------------------------------------------------------------
+-- 2. TÀI KHOẢN & NHÂN VIÊN (CÓ IDENTITY_INSERT)
+------------------------------------------------------------
+-- Bật Identity Insert cho Account
+SET IDENTITY_INSERT Account ON;
 
 INSERT INTO Account (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id) VALUES
-(1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2005-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
-(2, 'ntqdat23@clc.fitus.edu.vn',  '080205012121', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
-(3, 'tmhuy23@clc.fitus.edu.vn',  '080205012122', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
-(4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 1),
-(5, 'lannt@petcarex.vn',          '080205012124', N'Nữ',  '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
-(6, 'minhlv@petcarex.vn',         '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
-(7, 'anhph@petcarex.vn',          '080205012126', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
-(8, 'trangtt@petcarex.vn',        '080205012127', N'Nữ',  '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2),
-(9, 'huydq@petcarex.vn',          '080205012128', N'Nam', NULL,         '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 2);
+(1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2005-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+(2, 'ntqdat23@clc.fitus.edu.vn',  '080205012121', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+(3, 'tmhuy23@clc.fitus.edu.vn',  '080205012122', N'Nam', '2005-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+(4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+(5, 'lannt@petcarex.vn',          '080205012124', N'Nữ',  '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(6, 'minhlv@petcarex.vn',         '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(7, 'anhph@petcarex.vn',          '080205012126', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(8, 'trangtt@petcarex.vn',        '080205012127', N'Nữ',  '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(9, 'huydq@petcarex.vn',          '080205012128', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(10, 'tuanvm@petcarex.vn', '079200000010', N'Nam', '1995-05-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(11, 'hoaith@petcarex.vn', '079200000011', N'Nữ', '1998-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(12, 'hungpd@petcarex.vn', '079200000012', N'Nam', '1992-12-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(13, 'linhkg@petcarex.vn', '079200000013', N'Nữ', '2000-02-28', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(14, 'thanhnx@petcarex.vn', '079200000014', N'Nam', '1996-06-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(15, 'ngocnt@petcarex.vn', '079200000015', N'Nữ', '1997-09-09', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(16, 'duonglv@petcarex.vn', '079200000016', N'Nam', '1994-11-11', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(17, 'maidt@petcarex.vn', '079200000017', N'Nữ', '1999-01-25', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(18, 'khoapd@petcarex.vn', '079200000018', N'Nam', '1993-04-30', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(19, 'nhunth@petcarex.vn', '079200000019', N'Nữ', '2001-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(20, 'namdh@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(21, 'hiennt@petcarex.vn', '079200000021', N'Nữ', '1995-03-08', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(22, 'quanglm@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+(23, 'vytt@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02');
+
+SET IDENTITY_INSERT Account OFF;
+
+-- Bật Identity Insert cho Staff
+SET IDENTITY_INSERT Staff ON;
 
 INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id) VALUES
 (1, N'Nguyễn Thanh Tiến', '2020-01-01', 20000000, 3, '0933125577', NULL, 1),
@@ -35,46 +122,287 @@ INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience,
 (3, N'Lê Văn Minh',       '2019-08-20', 22000000, 4, '0912345678', 1,    6),
 (4, N'Phạm Hoàng Anh',    '2022-05-10', 15000000, 1, '0938123456', 1,    7),
 (5, N'Trần Thu Trang',    '2018-11-01', 25000000, 5, '0978123456', NULL, 8),
-(6, N'Đỗ Quang Huy',      '2023-02-01', 16000000, 1, '0967123456', 1,    9);
+(6, N'Đỗ Quang Huy',      '2023-02-01', 16000000, 1, '0967123456', 1,    9),
+(7, N'Vũ Minh Tuấn', '2021-06-01', 18000000, 4, '0909111222', 1, 10),
+(8, N'Trịnh Thu Hoài', '2022-01-15', 15000000, 2, '0909111223', 1, 11),
+(9, N'Phạm Đình Hưng', '2020-03-10', 20000000, 6, '0909111224', 1, 12),
+(10, N'Kiều Gia Linh', '2023-05-01', 12000000, 1, '0909111225', 1, 13),
+(11, N'Nguyễn Xuân Thành', '2021-09-01', 17000000, 3, '0909111226', 1, 14),
+(12, N'Ngô Thanh Ngọc', '2022-11-20', 16000000, 2, '0909111227', 1, 15),
+(13, N'Lê Văn Dương', '2019-02-14', 21000000, 5, '0909111228', 1, 16),
+(14, N'Đặng Tuyết Mai', '2023-01-01', 13000000, 1, '0909111229', 1, 17),
+(15, N'Phan Đăng Khoa', '2020-08-08', 19000000, 4, '0909111230', 1, 18),
+(16, N'Nguyễn Thị Hồng Nhung', '2022-04-30', 15500000, 2, '0909111231', 1, 19),
+(17, N'Đỗ Hải Nam', '2018-05-05', 24000000, 7, '0909111232', 1, 20),
+(18, N'Nguyễn Thu Hiền', '2021-12-12', 18000000, 3, '0909111233', 1, 21),
+(19, N'Lý Minh Quang', '2022-07-07', 16500000, 2, '0909111234', 1, 22),
+(20, N'Trần Thảo Vy', '2024-01-01', 10000000, 0, '0909111235', 1, 23);
 
-INSERT INTO Service (service_id, service_name, service_description) VALUES
-(1, N'Khám bệnh', N'Dịch vụ khám sức khỏe thú cưng'),
-(2, N'Tiêm phòng', N'Dịch vụ tiêm vaccine'),
-(3, N'Bán hàng', N'Dịch vụ mua bán phụ kiện');
+SET IDENTITY_INSERT Staff OFF;
 
-INSERT INTO BranchService(branch_id, service_id) values
-(1, 1),
-(1, 2),
-(1, 3),
-(2, 1),
-(2, 2),
-(2, 3),
-(3, 1),
-(3, 2),
-(3, 3),
-(4, 1),
-(4, 2),
-(4, 3),
-(5, 1),
-(5, 2),
-(5, 3),
-(6, 1),
-(6, 2),
-(6, 3),
-(7, 1),
-(7, 2),
-(7, 3),
-(8, 1),
-(8, 2),
-(8, 3),
-(9, 1),
-(9, 2),
-(9, 3),
-(10, 1),
-(10, 2),
-(10, 3);
+-- Veterinarian (Bác sĩ)
+INSERT INTO Veterinarian (vet_id, degree, specialty) VALUES
+(1, N'Đại học Nông Lâm', N'Nội khoa'),
+(3, N'Đại học Nông Lâm', N'Phẫu thuật'),
+(5, N'Học viện Nông nghiệp', N'Da liễu'),
+(7, N'Đại học Cần Thơ', N'Chẩn đoán hình ảnh'),
+(9, N'Đại học Nông Lâm', N'Nha khoa'),
+(13, N'Đại học Nông Lâm', N'Cấp cứu'),
+(15, N'Đại học Huế', N'Thú y cộng đồng'),
+(17, N'ĐH Thú y Hà Nội', N'Chỉnh hình');
 
-INSERT INTO Membership(membership_id, membership_type, achieve_threshold_year, retain_threshold_year) values
-(1, N'Basic', 0, 0),
-(2, N'Friendly', 5000000, 3000000),
-(3, N'VIP', 12000000, 8000000);
+------------------------------------------------------------
+-- 3. VACCINE & PRODUCT
+------------------------------------------------------------
+SET IDENTITY_INSERT Vaccine ON;
+
+INSERT INTO Vaccine (vaccine_id, vaccine_name, origin, entry_date, expiry_date, unit_price, vaccine_dosage) VALUES
+(1, N'Vanguard 5', N'Mỹ', '2024-01-01', '2025-01-01', 150000, N'1 ml'),
+(2, N'Rabisin (Dại)', N'Pháp', '2024-02-01', '2026-02-01', 80000, N'1 ml'),
+(3, N'Felocell 4 (Mèo)', N'Mỹ', '2024-03-01', '2025-03-01', 180000, N'1 ml'),
+(4, N'Recombitek C4', N'Pháp', '2024-01-15', '2025-01-15', 200000, N'1 ml'),
+(5, N'Tricat Trio', N'Hà Lan', '2024-04-01', '2025-04-01', 160000, N'1 ml'),
+(6, N'Bio-Rabies', N'Việt Nam', '2024-01-01', '2025-06-01', 50000, N'1 ml'),
+(7, N'Eurican', N'Pháp', '2024-05-01', '2025-05-01', 250000, N'1 ml'),
+(8, N'Leucorifelin', N'Pháp', '2024-02-20', '2025-02-20', 190000, N'1 ml'),
+(9, N'Nobivac DHPPi', N'Hà Lan', '2024-03-10', '2025-03-10', 170000, N'1 ml'),
+(10, N'Bronchi-Shield', N'Mỹ', '2024-01-05', '2025-01-05', 120000, N'0.5 ml');
+
+SET IDENTITY_INSERT Vaccine OFF;
+
+-- Vaccine Package Items
+INSERT INTO VaccinePackageItem (vaccine_id, vaccine_package_id) VALUES
+(1, 'GT01'), (2, 'GT01'), -- Gói chó con
+(3, 'GT02'), (2, 'GT02'), -- Gói mèo con
+(2, 'GT03');            -- Gói dại
+
+-- Vaccine Branch (Kho)
+INSERT INTO VaccineBranch (vaccine_id, branch_id, stock) VALUES
+(1, 'CN01', 100), (2, 'CN01', 200), (3, 'CN01', 50),
+(1, 'CN02', 80), (2, 'CN02', 150), (3, 'CN02', 60),
+(5, 'CN03', 40), (9, 'CN03', 30);
+
+-- Product
+SET IDENTITY_INSERT Product ON;
+
+INSERT INTO Product (product_id, product_name, product_price, product_type) VALUES
+(100, N'Royal Canin Mini Puppy', 180000, 'food'),
+(101, N'Whiskas Ocean Fish', 120000, 'food'),
+(102, N'Me-O Adult Seafood', 90000, 'food'),
+(103, N'Pedigree Beef & Veg', 110000, 'food'),
+(104, N'SmartHeart Adult', 85000, 'food'),
+(105, N'Royal Canin Kitten', 190000, 'food'),
+(106, N'Pate Gan Ngỗng', 35000, 'food'),
+(107, N'Xương gặm sạch răng', 50000, 'food'),
+(200, N'NexGard Spectra', 350000, 'medicine'),
+(201, N'Bravecto', 450000, 'medicine'),
+(202, N'Broadline (Mèo)', 280000, 'medicine'),
+(203, N'Frontline Plus', 180000, 'medicine'),
+(204, N'Thuốc tẩy giun Sanpet', 15000, 'medicine'),
+(205, N'Bio-Gentamycin', 25000, 'medicine'),
+(300, N'Vòng cổ chuông', 30000, 'accessory'),
+(301, N'Dây dắt 2m', 60000, 'accessory'),
+(302, N'Chuồng sơn tĩnh điện', 450000, 'accessory'),
+(303, N'Bát ăn đôi', 40000, 'accessory'),
+(304, N'Cát vệ sinh Mèo', 80000, 'accessory'),
+(305, N'Sữa tắm SOS', 110000, 'accessory');
+
+SET IDENTITY_INSERT Product OFF;
+
+-- Product Details
+INSERT INTO Food (product_id, min_age, max_age, species, breed, weight, entry_date, expiry_date) VALUES
+(100, 2, 10, N'Chó', N'Small', N'1.5kg', '2024-01-01', '2025-06-01'),
+(101, 12, 120, N'Mèo', N'All', N'1.2kg', '2024-01-01', '2025-06-01'),
+(102, 12, 120, N'Mèo', N'All', N'1.2kg', '2024-01-01', '2025-06-01'),
+(103, 12, 120, N'Chó', N'All', N'1.5kg', '2024-02-01', '2025-07-01'),
+(104, 12, 120, N'Chó', N'All', N'1.5kg', '2024-02-01', '2025-07-01'),
+(105, 2, 12, N'Mèo', N'All', N'2kg', '2024-03-01', '2025-08-01'),
+(106, 0, 120, N'Chó/Mèo', N'All', N'85g', '2024-05-01', '2026-05-01'),
+(107, 3, 120, N'Chó', N'All', N'100g', '2024-05-01', '2026-05-01');
+
+INSERT INTO Medicine (product_id, min_age, max_age, species, breed, origin, entry_date, expiry_date) VALUES
+(200, 2, 120, N'Chó', N'All', N'Pháp', '2024-01-01', '2026-01-01'),
+(201, 6, 120, N'Chó', N'All', N'Mỹ', '2024-01-01', '2026-01-01'),
+(202, 2, 120, N'Mèo', N'All', N'Pháp', '2024-01-01', '2026-01-01'),
+(203, 2, 120, N'Chó', N'All', N'Pháp', '2024-01-01', '2026-01-01'),
+(204, 1, 120, N'Chó/Mèo', N'All', N'Việt Nam', '2024-01-01', '2026-01-01'),
+(205, 0, 120, N'Chó/Mèo', N'All', N'Việt Nam', '2024-01-01', '2026-01-01');
+
+INSERT INTO Accessory (product_id, material, color, size) VALUES
+(300, N'Vải', N'Đỏ', 'S'),
+(301, N'Dù', N'Xanh', '2m'),
+(302, N'Sắt', N'Đen', 'L'),
+(303, N'Nhựa', N'Hồng', 'M'),
+(304, N'Đất sét', N'Nâu', '8L'),
+(305, N'Dung dịch', N'Xanh', '500ml');
+
+------------------------------------------------------------
+-- 4. KHÁCH HÀNG & PET (CÓ IDENTITY_INSERT)
+------------------------------------------------------------
+-- Tạo Account cho Khách (ID 30 trở đi)
+SET IDENTITY_INSERT Account ON;
+INSERT INTO Account (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id) VALUES
+(30, 'khachhang1@gmail.com', '012345678001', N'Nam', '1990-01-01', '$2b$10$HASH', 'R03'),
+(31, 'khachhang2@gmail.com', '012345678002', N'Nữ', '1995-02-02', '$2b$10$HASH', 'R03'),
+(32, 'hoangvanlong@gmail.com', '012345678003', N'Nam', '1988-03-03', '$2b$10$HASH', 'R03'),
+(33, 'thuha@gmail.com', '012345678004', N'Nữ', '1992-04-04', '$2b$10$HASH', 'R03'),
+(34, 'minhquoc@gmail.com', '012345678005', N'Nam', '2000-05-05', '$2b$10$HASH', 'R03'),
+(35, 'bichphuong@gmail.com', '012345678006', N'Nữ', '1998-06-06', '$2b$10$HASH', 'R03'),
+(36, 'thanhcong@gmail.com', '012345678007', N'Nam', '1985-07-07', '$2b$10$HASH', 'R03'),
+(37, 'myduyen@gmail.com', '012345678008', N'Nữ', '1999-08-08', '$2b$10$HASH', 'R03'),
+(38, 'ducmanh@gmail.com', '012345678009', N'Nam', '1993-09-09', '$2b$10$HASH', 'R03'),
+(39, 'kimngan@gmail.com', '012345678010', N'Nữ', '1996-10-10', '$2b$10$HASH', 'R03'),
+(40, 'vando@gmail.com', '012345678011', N'Nam', '1991-11-11', '$2b$10$HASH', 'R03'),
+(41, 'thuytien@gmail.com', '012345678012', N'Nữ', '2001-12-12', '$2b$10$HASH', 'R03'),
+(42, 'huuthao@gmail.com', '012345678013', N'Nam', '1997-01-13', '$2b$10$HASH', 'R03'),
+(43, 'baochau@gmail.com', '012345678014', N'Nữ', '2003-02-14', '$2b$10$HASH', 'R03'),
+(44, 'quocbao@gmail.com', '012345678015', N'Nam', '1989-03-15', '$2b$10$HASH', 'R03');
+SET IDENTITY_INSERT Account OFF;
+
+-- Tạo Customer (15 có account, 5 vãng lai NULL account)
+SET IDENTITY_INSERT Customer ON;
+
+INSERT INTO Customer (customer_id, full_name, phone_number, account_id) VALUES
+(1, N'Lê Văn A', '0988111001', 30),
+(2, N'Nguyễn Thị B', '0988111002', 31),
+(3, N'Hoàng Văn Long', '0988111003', 32),
+(4, N'Phạm Thu Hà', '0988111004', 33),
+(5, N'Trần Minh Quốc', '0988111005', 34),
+(6, N'Đặng Bích Phương', '0988111006', 35),
+(7, N'Vũ Thành Công', '0988111007', 36),
+(8, N'Lý Mỹ Duyên', '0988111008', 37),
+(9, N'Bùi Đức Mạnh', '0988111009', 38),
+(10, N'Hồ Kim Ngân', '0988111010', 39),
+(11, N'Đỗ Văn Đô', '0988111011', 40),
+(12, N'Cao Thủy Tiên', '0988111012', 41),
+(13, N'Ngô Hữu Thảo', '0988111013', 42),
+(14, N'Dương Bảo Châu', '0988111014', 43),
+(15, N'Phan Quốc Bảo', '0988111015', 44),
+(16, N'Khách Vãng Lai 1', '0900000001', NULL),
+(17, N'Khách Vãng Lai 2', '0900000002', NULL),
+(18, N'Khách Vãng Lai 3', '0900000003', NULL),
+(19, N'Khách Vãng Lai 4', '0900000004', NULL),
+(20, N'Khách Vãng Lai 5', '0900000005', NULL);
+
+SET IDENTITY_INSERT Customer OFF;
+
+-- Customer Account (Loyalty)
+INSERT INTO CustomerAccount (account_id, loyalty) VALUES
+(30, 100), (31, 50), (32, 200), (33, 10), (34, 0),
+(35, 120), (36, 500), (37, 30), (38, 0), (39, 80),
+(40, 150), (41, 60), (42, 90), (43, 0), (44, 300);
+
+-- Pet
+SET IDENTITY_INSERT Pet ON;
+INSERT INTO Pet (pet_id, pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id) VALUES
+(1, N'Miu', 'LO02', N'Mèo Anh Lông Ngắn', '2023-01-01', N'Cái', N'Tốt', 1),
+(2, N'Lu', 'LO01', N'Chó Poodle', '2022-05-10', N'Đực', N'Bình thường', 1),
+(3, N'Kiki', 'LO01', N'Chó Corgi', '2021-11-20', N'Đực', N'Tốt', 2),
+(4, N'Bông', 'LO03', N'Thỏ Trắng', '2023-06-01', N'Cái', N'Tốt', 3),
+(5, N'Mực', 'LO01', N'Chó Phú Quốc', '2020-08-15', N'Đực', N'Tốt', 4),
+(6, N'Vàng', 'LO02', N'Mèo Ta', '2022-02-02', N'Đực', N'Tốt', 5),
+(7, N'Xám', 'LO02', N'Mèo Nga', '2021-09-09', N'Cái', N'Bình thường', 6),
+(8, N'Jerry', 'LO05', N'Hamster Bear', '2023-08-01', N'Đực', N'Tốt', 7),
+(9, N'Bella', 'LO01', N'Golden', '2019-12-12', N'Cái', N'Xấu', 8),
+(10, N'Lucky', 'LO01', N'Husky', '2022-03-30', N'Đực', N'Tốt', 9),
+(11, N'Daisy', 'LO02', N'Mèo Ba Tư', '2021-07-07', N'Cái', N'Tốt', 10),
+(12, N'Nimo', 'LO01', N'Chó Pug', '2023-04-14', N'Đực', N'Tốt', 11),
+(13, N'Sunny', 'LO04', N'Vẹt Cockatiel', '2022-09-01', N'Cái', N'Bình thường', 12),
+(14, N'Mimi', 'LO02', N'Mèo Xiêm', '2020-10-20', N'Cái', N'Tốt', 13),
+(15, N'Rocky', 'LO01', N'Chó Becgie', '2018-05-05', N'Đực', N'Tốt', 14),
+(16, N'Coco', 'LO01', N'Chó Chihuahua', '2023-02-28', N'Cái', N'Tốt', 15),
+(17, N'Luna', 'LO02', N'Mèo Munchkin', '2022-11-11', N'Cái', N'Tốt', 16),
+(18, N'Sóc', 'LO01', N'Chó Phốc Sóc', '2021-04-01', N'Đực', N'Bình thường', 17),
+(19, N'Đen', 'LO02', N'Mèo Mướp', '2020-01-01', N'Đực', N'Tốt', 18),
+(20, N'Béo', 'LO01', N'Chó Bull Pháp', '2022-06-15', N'Đực', N'Nghiêm trọng', 19);
+SET IDENTITY_INSERT Pet OFF;
+
+------------------------------------------------------------
+-- 5. NGHIỆP VỤ: BOOKING & INVOICE
+------------------------------------------------------------
+SET IDENTITY_INSERT Booking ON;
+INSERT INTO Booking (booking_id, booking_date, booking_time, booking_status, booking_type, pet_id, branch_id) VALUES
+(1, '2024-06-01', '09:00:00', 'COMPLETED', 'exam', 1, 'CN01'),
+(2, '2024-06-01', '10:00:00', 'COMPLETED', 'inoculation', 2, 'CN01'),
+(3, '2024-06-02', '09:30:00', 'COMPLETED', 'exam', 3, 'CN02'),
+(4, '2024-06-02', '14:00:00', 'CANCELLED', 'exam', 4, 'CN01'),
+(5, '2024-06-03', '08:00:00', 'COMPLETED', 'exam', 5, 'CN03'),
+(6, '2024-06-03', '15:00:00', 'COMPLETED', 'inoculation', 1, 'CN01'),
+(7, '2024-06-04', '10:00:00', 'PENDING', 'exam', 6, 'CN02'),
+(8, '2024-06-05', '11:00:00', 'COMPLETED', 'exam', 7, 'CN01'),
+(9, '2024-06-05', '16:00:00', 'COMPLETED', 'inoculation', 2, 'CN01'),
+(10, '2024-06-06', '09:00:00', 'COMPLETED', 'exam', 8, 'CN04'),
+(11, '2024-06-07', '09:00:00', 'COMPLETED', 'exam', 9, 'CN01'),
+(12, '2024-06-07', '10:00:00', 'COMPLETED', 'inoculation', 10, 'CN02'),
+(13, '2024-06-08', '14:00:00', 'COMPLETED', 'exam', 11, 'CN03'),
+(14, '2024-06-08', '15:30:00', 'PENDING', 'exam', 12, 'CN01'),
+(15, '2024-06-09', '08:30:00', 'COMPLETED', 'exam', 13, 'CN02'),
+(16, '2024-06-09', '09:30:00', 'COMPLETED', 'inoculation', 14, 'CN01'),
+(17, '2024-06-10', '10:00:00', 'COMPLETED', 'exam', 15, 'CN01'),
+(18, '2024-06-11', '11:00:00', 'CANCELLED', 'exam', 16, 'CN02'),
+(19, '2024-06-12', '16:00:00', 'COMPLETED', 'exam', 17, 'CN03'),
+(20, '2024-06-13', '09:00:00', 'COMPLETED', 'exam', 20, 'CN01');
+SET IDENTITY_INSERT Booking OFF;
+
+-- Medical Detail
+INSERT INTO MedicalExamination (booking_id, symptom_description, next_appointment, level, disease_id, staff_id) VALUES
+(1, N'Mèo bỏ ăn, mệt mỏi', '2024-06-08', N'Bình thường', 'BE08', 1),
+(3, N'Chó bị ho khạc', NULL, N'Bình thường', 'BE05', 7),
+(5, N'Chó đi ngoài ra máu', '2024-06-05', N'Nghiêm trọng', 'BE01', 3),
+(8, N'Mèo bị nấm da vùng lưng', '2024-06-15', N'Bình thường', 'BE03', 5),
+(10, N'Hamster bị tiêu chảy', NULL, N'Bình thường', 'BE08', 1),
+(11, N'Chó gãi tai nhiều', NULL, N'Bình thường', 'BE07', 9),
+(13, N'Mèo chảy nước mắt', NULL, N'Nhẹ', 'BE05', 15),
+(15, N'Vẹt xù lông, ít nói', NULL, N'Bình thường', 'BE05', 17),
+(17, N'Chó đi khập khiễng', '2024-06-20', N'Nặng', 'BE10', 13),
+(19, N'Mèo nôn khan', NULL, N'Bình thường', 'BE08', 1),
+(20, N'Chó khó thở', '2024-06-14', N'Nguy kịch', 'BE02', 3);
+
+INSERT INTO MedicalExaminationType (booking_id, exam_type_id) VALUES
+(1, 'LK01'), (1, 'LK02'),
+(3, 'LK01'), (3, 'LK04'),
+(5, 'LK01'), (5, 'LK06'),
+(8, 'LK05'),
+(10, 'LK01'),
+(11, 'LK01'), (11, 'LK05'),
+(13, 'LK01'),
+(15, 'LK01'),
+(17, 'LK01'), (17, 'LK04'),
+(19, 'LK01'),
+(20, 'LK01'), (20, 'LK03');
+
+-- Inoculation Detail
+INSERT INTO Inoculation (booking_id, staff_id) VALUES
+(2, 2), (6, 4), (9, 6), (12, 8), (16, 2);
+
+INSERT INTO VaccineIncoculation (booking_id, vaccine_id) VALUES
+(2, 1), (6, 3), (9, 2), (12, 1), (16, 3);
+
+-- Invoice
+SET IDENTITY_INSERT Invoice ON;
+INSERT INTO Invoice (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id) VALUES
+(1, '2024-06-01 10:00:00', 'CASH', 'PAID', 680000, 'SERVICE', 1, 2, 'CN01'),
+(2, '2024-06-01 10:30:00', 'QR', 'PAID', 150000, 'VACCINE', 1, 2, 'CN01'),
+(3, '2024-06-01 11:00:00', 'CASH', 'PAID', 180000, 'PRODUCT', 2, 2, 'CN01'),
+(4, '2024-06-02 10:30:00', 'CARD', 'PAID', 450000, 'SERVICE', 2, 8, 'CN02'),
+(5, '2024-06-03 09:00:00', 'CASH', 'PAID', 350000, 'SERVICE', 4, 10, 'CN03'),
+(6, '2024-06-05 17:00:00', 'QR', 'PAID', 80000, 'VACCINE', 1, 2, 'CN01'),
+(7, '2024-06-10 12:00:00', 'CASH', 'PAID', 550000, 'PRODUCT', 5, 2, 'CN01');
+SET IDENTITY_INSERT Invoice OFF;
+
+-- Invoice Detail
+INSERT INTO ProductInvoiceDetail (invoice_id, no, product_id, quantity) VALUES
+(1, 1, 200, 1),
+(3, 1, 100, 1),
+(7, 1, 302, 1),
+(7, 2, 303, 1);
+
+INSERT INTO MedicalExaminationInvoiceDetail (invoice_id, no, exam_type_id) VALUES
+(1, 2, 'LK01'), (1, 3, 'LK02'),
+(4, 1, 'LK01'), (4, 2, 'LK04'),
+(5, 1, 'LK01'), (5, 2, 'LK06');
+
+INSERT INTO InculationSingleDetail (invoice_id, no, vaccine_id) VALUES
+(2, 1, 1),
+(6, 1, 2);
+GO
