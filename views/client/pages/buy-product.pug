@@ -55,14 +55,20 @@ block main
                               max=product.stock
                             )
                           td.text-center
-                            button.btn.btn-sm.btn-primary.add-btn(type='button')
-                              i.fa-solid.fa-cart-plus.me-1
-                              | Thêm
+                            .btn-group
+                              a.btn.btn-sm.btn-outline-secondary(
+                                href='/service/products/' + product.id
+                                title='Xem chi tiết sản phẩm'
+                              )
+                                i.fa-solid.fa-circle-info.me-1
+                                | Chi tiết
+                              button.btn.btn-sm.btn-primary.add-btn(type='button')
+                                i.fa-solid.fa-cart-plus.me-1
+                                | Thêm
                     else
                       tr
                         td.text-center(colspan='7') Không có sản phẩm
 
-              //- PHÂN TRANG
               //- PHÂN TRANG
               if page_numbers && page_numbers.length > 1
                 nav.mt-4

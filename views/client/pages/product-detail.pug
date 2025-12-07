@@ -1,0 +1,87 @@
+extends ../layouts/default
+
+block main
+  .container.product-detail-page
+    //- BREADCRUMB
+    .row.mb-3
+      .col-12
+        nav(aria-label='breadcrumb')
+          ol.breadcrumb.mb-0
+            li.breadcrumb-item
+              a(href='/') Trang chủ
+            li.breadcrumb-item
+              a(href='/buy-product') Mua hàng
+            li.breadcrumb-item.active(aria-current='page')= product.name
+
+    .row.gy-4
+      //- ẢNH / HÌNH ĐẠI DIỆN SẢN PHẨM
+      .col-12.col-md-5
+        .card.product-media-card
+          .card-body.d-flex.align-items-center.justify-content-center
+            .product-media-placeholder.text-center.text-muted
+              i.fa-solid.fa-box-open.mb-3
+              p.mb-0 Hình ảnh sản phẩm
+              small.d-block.text-muted.mt-1 (Đang dùng placeholder)
+
+      //- THÔNG TIN CHI TIẾT
+      .col-12.col-md-7
+        .card.product-info-card
+          .card-body
+            //- Tên + mã sản phẩm
+            h1.product-title.mb-2= product.name
+            p.text-muted.mb-2.product-code
+              | Mã sản phẩm: 
+              strong= product.code
+
+            //- Loại / danh mục
+            p.mb-3
+              span.badge.product-category-badge= product.categoryLabel
+
+            //- Giá
+            .d-flex.align-items-baseline.mb-3
+              span.price-main.me-2= product.priceDisplay
+              small.text-muted /sản phẩm
+
+            //- Tình trạng tồn kho
+            if product.stock > 0
+              p.mb-3
+                | Tồn kho: 
+                span.stock-badge.text-success.ms-1
+                  strong= product.stock + ' sản phẩm'
+            else
+              p.text-danger.mb-3
+                strong Hết hàng
+
+            //- Mô tả sản phẩm
+            if product.description
+              h2.h6.mt-3.mb-2 Mô tả sản phẩm
+              p.mb-3.product-description= product.description
+
+            //- Chọn số lượng + hành động
+            form#productDetailForm(action='/cart/add' method='POST')
+              input(type='hidden' name='productId' value=product.id)
+              .row.g-3.align-items-end
+                .col-12.col-sm-4
+                  label.form-label(for='quantity') Số lượng
+                  input#quantity.form-control.product-qty-input(
+                    type='number'
+                    name='quantity'
+                    min='1'
+                    value='1'
+                    max=product.stock
+                  )
+
+                .col-12.col-sm-8
+                  .d-flex.flex-wrap.gap-2
+                    button.btn.btn-primary.btn-lg.product-add-btn(type='submit')
+                      i.fa-solid.fa-cart-plus.me-2
+                      | Thêm vào giỏ hàng
+                    a.btn.btn-outline-success.btn-lg.product-cart-btn(href='/cart')
+                      i.fa-solid.fa-bag-shopping.me-2
+                      | Xem giỏ hàng
+
+            //- Nút quay lại trang mua hàng
+            .mt-4
+              a.btn.btn-link.p-0.product-back-link(href='/buy-product')
+                i.fa-solid.fa-chevron-left.me-1
+                | Quay lại danh sách sản phẩm

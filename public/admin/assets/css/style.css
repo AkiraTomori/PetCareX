@@ -1899,3 +1899,237 @@ a {
   .chart-body { height: auto; min-height: 250px; }
 }
 /* end doanh thu */
+/* Trang chi tiết sản phẩm */
+.product-detail-page {
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+/* Card chung */
+.product-detail-page .card {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+/* Card hình ảnh */
+.product-media-card {
+  height: 100%;
+}
+
+.product-media-card .card-body {
+  min-height: 260px;
+  background: radial-gradient(circle at top left, #eef2ff, #f9fafb);
+  border-radius: 16px;
+}
+
+.product-media-placeholder i {
+  font-size: 3.5rem;
+  opacity: 0.75;
+}
+
+/* Card thông tin */
+.product-info-card .card-body {
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+
+.product-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.product-code {
+  font-size: 0.9rem;
+}
+
+/* Badge loại sản phẩm */
+.product-category-badge {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.1);
+  color: #1d4ed8;
+  font-weight: 500;
+}
+
+/* Giá */
+.price-main {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+/* Tồn kho */
+.stock-badge {
+  font-size: 0.95rem;
+}
+
+/* Mô tả */
+.product-description {
+  line-height: 1.6;
+}
+
+/* Input số lượng */
+.product-qty-input {
+  max-width: 150px;
+  text-align: center;
+}
+
+/* Nút hành động */
+.product-add-btn,
+.product-cart-btn {
+  padding-inline: 1.5rem;
+}
+
+/* Link quay lại */
+.product-back-link {
+  font-size: 0.95rem;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+  .product-info-card .card-body {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+
+  .product-title {
+    font-size: 1.35rem;
+  }
+
+  .price-main {
+    font-size: 1.5rem;
+  }
+
+  .product-qty-input {
+    max-width: 120px;
+  }
+}
+/* ===== Trang quản lý sản phẩm (admin) ===== */
+
+.manage-product-page {
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+
+.manage-product-page .inner-desc {
+  max-width: 640px;
+  color: #6b7280;
+}
+
+/* Section chọn loại */
+.section-choose-type {
+  margin-top: 16px;
+}
+
+.manage-product-page .type-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    border-color 0.18s ease, background-color 0.18s ease;
+  cursor: pointer;
+}
+
+.manage-product-page .type-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+  border-color: rgba(79, 70, 229, 0.4);
+}
+
+/* Icon tròn */
+.manage-product-page .type-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(59, 130, 246, 0.08);
+  color: #2563eb;
+  font-size: 1.5rem;
+}
+
+.manage-product-page .type-icon--medicine {
+  background: rgba(16, 185, 129, 0.08);
+  color: #059669;
+}
+
+.manage-product-page .type-icon--accessory {
+  background: rgba(244, 114, 182, 0.08);
+  color: #db2777;
+}
+
+/* Nội dung card */
+.manage-product-page .type-content h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #0f172a;
+}
+
+.manage-product-page .type-content p {
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+  color: #6b7280;
+}
+
+/* Nút */
+.manage-product-page .btn-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid transparent;
+  background: #eff6ff;
+  color: #1d4ed8;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.manage-product-page .btn-type:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.manage-product-page .btn-type--medicine {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.manage-product-page .btn-type--medicine:hover {
+  background: #047857;
+  color: #ffffff;
+  border-color: #047857;
+}
+
+.manage-product-page .btn-type--accessory {
+  background: #fdf2f8;
+  color: #db2777;
+}
+
+.manage-product-page .btn-type--accessory:hover {
+  background: #db2777;
+  color: #ffffff;
+  border-color: #db2777;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+  .manage-product-page .type-card {
+    padding: 16px;
+  }
+
+  .manage-product-page .type-content h2 {
+    font-size: 1rem;
+  }
+}
