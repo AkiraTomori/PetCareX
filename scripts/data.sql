@@ -2,7 +2,7 @@ USE PetCareX;
 GO
 
 ------------------------------------------------------------
--- 1. DANH MỤC (ID VARCHAR - KHÔNG CẦN IDENTITY_INSERT)
+-- 1. DANH MỤC
 ------------------------------------------------------------
 
 -- Role
@@ -102,7 +102,7 @@ SELECT branch_id, service_id
 FROM Branch CROSS JOIN Service;
 
 ------------------------------------------------------------
--- 2. TÀI KHOẢN & NHÂN VIÊN (CÓ IDENTITY_INSERT)
+-- 2. TÀI KHOẢN & NHÂN VIÊN
 ------------------------------------------------------------
 -- Bật Identity Insert cho Account
 SET IDENTITY_INSERT Account ON;
@@ -110,29 +110,29 @@ SET IDENTITY_INSERT Account ON;
 INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
 VALUES
-    (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2005-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2005-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2005-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (5, 'lannt@petcarex.vn', '080205012124', N'Nữ', '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
-    (6, 'minhlv@petcarex.vn', '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (7, 'anhph@petcarex.vn', '080205012126', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
-    (8, 'trangtt@petcarex.vn', '080205012127', N'Nữ', '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (9, 'huydq@petcarex.vn', '080205012128', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (10, 'tuanvm@petcarex.vn', '079200000010', N'Nam', '1995-05-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (11, 'hoaith@petcarex.vn', '079200000011', N'Nữ', '1998-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
-    (12, 'hungpd@petcarex.vn', '079200000012', N'Nam', '1992-12-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (13, 'linhkg@petcarex.vn', '079200000013', N'Nữ', '2000-02-28', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
-    (14, 'thanhnx@petcarex.vn', '079200000014', N'Nam', '1996-06-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (15, 'ngocnt@petcarex.vn', '079200000015', N'Nữ', '1997-09-09', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
-    (16, 'duonglv@petcarex.vn', '079200000016', N'Nam', '1994-11-11', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (17, 'maidt@petcarex.vn', '079200000017', N'Nữ', '1999-01-25', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
-    (18, 'khoapd@petcarex.vn', '079200000018', N'Nam', '1993-04-30', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (19, 'nhunth@petcarex.vn', '079200000019', N'Nữ', '2001-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
-    (20, 'namdh@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
-    (21, 'hiennt@petcarex.vn', '079200000021', N'Nữ', '1995-03-08', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
-    (22, 'quanglm@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
-    (23, 'vytt@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04');
+    (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2000-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2000-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (5, 'ntlan@petcarex.vn', '080205012124', N'Nữ', '2000-03-12', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (6, 'lvminh@petcarex.vn', '080205012125', N'Nam', '1999-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (7, 'phanh@petcarex.vn', '080205012126', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (8, 'tttrang@petcarex.vn', '080205012127', N'Nữ', '2001-11-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (9, 'dqhuy@petcarex.vn', '080205012128', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (10, 'vmtuan@petcarex.vn', '079200000010', N'Nam', '1995-05-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (11, 'thhoai@petcarex.vn', '079200000011', N'Nữ', '1998-08-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (12, 'pdhung@petcarex.vn', '079200000012', N'Nam', '1992-12-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (13, 'kglinh@petcarex.vn', '079200000013', N'Nữ', '2000-02-28', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (14, 'nxthanh@petcarex.vn', '079200000014', N'Nam', '1996-06-15', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (15, 'ntngoc@petcarex.vn', '079200000015', N'Nữ', '1997-09-09', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (16, 'lvduong@petcarex.vn', '079200000016', N'Nam', '1994-11-11', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (17, 'dtmai@petcarex.vn', '079200000017', N'Nữ', '1999-01-25', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (18, 'pdkhoa@petcarex.vn', '079200000018', N'Nam', '1993-04-30', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (19, 'nthnhu@petcarex.vn', '079200000019', N'Nữ', '2001-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04'),
+    (20, 'dhnam@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
+    (21, 'nthien@petcarex.vn', '079200000021', N'Nữ', '1995-03-08', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
+    (22, 'lmquang@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
+    (23, 'ttvy@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04')
 
 SET IDENTITY_INSERT Account OFF;
 
@@ -258,14 +258,14 @@ SET IDENTITY_INSERT Product OFF;
 INSERT INTO Food
     (product_id, min_age, max_age, species, breed, weight, entry_date, expiry_date)
 VALUES
-    (100, 2, 10, N'Chó', N'Small', N'1.5kg', '2024-01-01', '2025-06-01'),
-    (101, 12, 120, N'Mèo', N'All', N'1.2kg', '2024-01-01', '2025-06-01'),
-    (102, 12, 120, N'Mèo', N'All', N'1.2kg', '2024-01-01', '2025-06-01'),
-    (103, 12, 120, N'Chó', N'All', N'1.5kg', '2024-02-01', '2025-07-01'),
-    (104, 12, 120, N'Chó', N'All', N'1.5kg', '2024-02-01', '2025-07-01'),
-    (105, 2, 12, N'Mèo', N'All', N'2kg', '2024-03-01', '2025-08-01'),
-    (106, 0, 120, N'Chó/Mèo', N'All', N'85g', '2024-05-01', '2026-05-01'),
-    (107, 3, 120, N'Chó', N'All', N'100g', '2024-05-01', '2026-05-01');
+    (100, 2, 10, N'Chó', N'Small', 1.5, '2024-01-01', '2025-06-01'),
+    (101, 12, 120, N'Mèo', N'All', 1.2, '2024-01-01', '2025-06-01'),
+    (102, 12, 120, N'Mèo', N'All', 1.2, '2024-01-01', '2025-06-01'),
+    (103, 12, 120, N'Chó', N'All', 1.5, '2024-02-01', '2025-07-01'),
+    (104, 12, 120, N'Chó', N'All', 1.5, '2024-02-01', '2025-07-01'),
+    (105, 2, 12, N'Mèo', N'All', 2, '2024-03-01', '2025-08-01'),
+    (106, 0, 120, N'Chó/Mèo', N'All', 0.085, '2024-05-01', '2026-05-01'),
+    (107, 3, 120, N'Chó', N'All', 0.1, '2024-05-01', '2026-05-01');
 
 INSERT INTO Medicine
     (product_id, min_age, max_age, species, breed, origin, entry_date, expiry_date)
@@ -288,9 +288,8 @@ VALUES
     (305, N'Dung dịch', N'Xanh', '500ml');
 
 ------------------------------------------------------------
--- 4. KHÁCH HÀNG & PET (CÓ IDENTITY_INSERT)
+-- 4. KHÁCH HÀNG & PET
 ------------------------------------------------------------
--- Tạo Account cho Khách (ID 30 trở đi)
 SET IDENTITY_INSERT Account ON;
 INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
@@ -312,7 +311,6 @@ VALUES
     (44, 'quocbao@gmail.com', '012345678015', N'Nam', '1989-03-15', '$2b$10$HASH', 'R06');
 SET IDENTITY_INSERT Account OFF;
 
--- Tạo Customer (15 có account, 5 vãng lai NULL account)
 SET IDENTITY_INSERT Customer ON;
 
 INSERT INTO Customer
@@ -395,26 +393,26 @@ SET IDENTITY_INSERT Booking ON;
 INSERT INTO Booking
     (booking_id, booking_date, booking_time, booking_status, booking_type, pet_id, branch_id)
 VALUES
-    (1, '2024-06-01', '09:00:00', 'COMPLETED', 'exam', 1, 'B01'),
-    (2, '2024-06-01', '10:00:00', 'COMPLETED', 'inoculation', 2, 'B01'),
-    (3, '2024-06-02', '09:30:00', 'COMPLETED', 'exam', 3, 'B02'),
-    (4, '2024-06-02', '14:00:00', 'CANCELLED', 'exam', 4, 'B01'),
-    (5, '2024-06-03', '08:00:00', 'COMPLETED', 'exam', 5, 'B03'),
-    (6, '2024-06-03', '15:00:00', 'COMPLETED', 'inoculation', 1, 'B01'),
-    (7, '2024-06-04', '10:00:00', 'PENDING', 'exam', 6, 'B02'),
-    (8, '2024-06-05', '11:00:00', 'COMPLETED', 'exam', 7, 'B01'),
-    (9, '2024-06-05', '16:00:00', 'COMPLETED', 'inoculation', 2, 'B01'),
-    (10, '2024-06-06', '09:00:00', 'COMPLETED', 'exam', 8, 'B04'),
-    (11, '2024-06-07', '09:00:00', 'COMPLETED', 'exam', 9, 'B01'),
-    (12, '2024-06-07', '10:00:00', 'COMPLETED', 'inoculation', 10, 'B02'),
-    (13, '2024-06-08', '14:00:00', 'COMPLETED', 'exam', 11, 'B03'),
-    (14, '2024-06-08', '15:30:00', 'PENDING', 'exam', 12, 'B01'),
-    (15, '2024-06-09', '08:30:00', 'COMPLETED', 'exam', 13, 'B02'),
-    (16, '2024-06-09', '09:30:00', 'COMPLETED', 'inoculation', 14, 'B01'),
-    (17, '2024-06-10', '10:00:00', 'COMPLETED', 'exam', 15, 'B01'),
-    (18, '2024-06-11', '11:00:00', 'CANCELLED', 'exam', 16, 'B02'),
-    (19, '2024-06-12', '16:00:00', 'COMPLETED', 'exam', 17, 'B03'),
-    (20, '2024-06-13', '09:00:00', 'COMPLETED', 'exam', 20, 'B01');
+    (1, '2024-06-01', '09:00:00', 'confirmed', 'exam', 1, 'B01'),
+    (2, '2024-06-01', '10:00:00', 'confirmed', 'inoculation', 2, 'B01'),
+    (3, '2024-06-02', '09:30:00', 'confirmed', 'exam', 3, 'B02'),
+    (4, '2024-06-02', '14:00:00', 'cancelled', 'exam', 4, 'B01'),
+    (5, '2024-06-03', '08:00:00', 'confirmed', 'exam', 5, 'B03'),
+    (6, '2024-06-03', '15:00:00', 'confirmed', 'inoculation', 1, 'B01'),
+    (7, '2024-06-04', '10:00:00', 'pending', 'exam', 6, 'B02'),
+    (8, '2024-06-05', '11:00:00', 'confirmed', 'exam', 7, 'B01'),
+    (9, '2024-06-05', '16:00:00', 'confirmed', 'inoculation', 2, 'B01'),
+    (10, '2024-06-06', '09:00:00', 'confirmed', 'exam', 8, 'B04'),
+    (11, '2024-06-07', '09:00:00', 'confirmed', 'exam', 9, 'B01'),
+    (12, '2024-06-07', '10:00:00', 'confirmed', 'inoculation', 10, 'B02'),
+    (13, '2024-06-08', '14:00:00', 'confirmed', 'exam', 11, 'B03'),
+    (14, '2024-06-08', '15:30:00', 'pending', 'exam', 12, 'B01'),
+    (15, '2024-06-09', '08:30:00', 'confirmed', 'exam', 13, 'B02'),
+    (16, '2024-06-09', '09:30:00', 'confirmed', 'inoculation', 14, 'B01'),
+    (17, '2024-06-10', '10:00:00', 'confirmed', 'exam', 15, 'B01'),
+    (18, '2024-06-11', '11:00:00', 'cancelled', 'exam', 16, 'B02'),
+    (19, '2024-06-12', '16:00:00', 'confirmed', 'exam', 17, 'B03'),
+    (20, '2024-06-13', '09:00:00', 'confirmed', 'exam', 20, 'B01');
 SET IDENTITY_INSERT Booking OFF;
 
 -- Medical Detail (D, ET)
@@ -567,9 +565,9 @@ INSERT INTO Invoice
     (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id)
 VALUES
     -- Hóa đơn 8: Mua Gói chó con (VP01) - Khách 1 (Lê Văn A)
-    (8, '2024-06-12 09:00:00', 'card', 'paid', 1500000, 'package', 1, 2, 'B01'),
+    (8, '2024-06-12 09:00:00', 'card', 'paid', 1500000, 'inoculation', 1, 2, 'B01'),
     -- Hóa đơn 9: Mua Gói mèo con (VP02) - Khách 2 (Nguyễn Thị B)
-    (9, '2024-06-12 10:00:00', 'cash', 'paid', 1200000, 'package', 2, 2, 'B01');
+    (9, '2024-06-12 10:00:00', 'cash', 'paid', 1200000, 'inoculation', 2, 2, 'B01');
 
 SET IDENTITY_INSERT Invoice OFF;
 

@@ -1,0 +1,27 @@
+extends ../layouts/default.pug
+
+
+block main
+  h1.box-title Chỉnh sửa phụ kiện
+
+  .section-8
+    form(method="POST" action=`/${pathAdmin}/manage/product/accessory/edit/${product.product_id}`)
+      .inner-group
+        label(class="inner-label" for="product_name") Tên phụ kiện
+        input(type="text" id="product_name" name="product_name" value=product.product_name required)
+      .inner-group
+        label(class="inner-label" for="product_price") Giá bán (VNĐ)
+        input(type="number" id="product_price" name="product_price" value=product.product_price min="0" step="1000" required)
+      .inner-group 
+        label(class="inner-label" for="material") Chất liệu
+        input(type="text" id="material" name="material" value=product.material)
+      .inner-group
+        label(class="inner-label" for="color") Màu sắc
+        input(type="text" id="color" name="color" value=product.color)
+      .inner-group
+        label(class="inner-label" for="size") Kích thước
+        input(type="text" id="size" name="size" value=product.size)
+      .inner-button.inner-two-col
+        button(type="submit") Cập nhật
+    .inner-back
+      a(href=`/${pathAdmin}/manage/product/accessory/list`) Quay lại danh sách phụ kiện

@@ -24,20 +24,35 @@ module.exports.registerPost = async (req, res) => {
 
   try {
     const salt = await bcrypt.genSalt(10);
-    req.body.password = await bcrypt.hash(req.body.password, salt);
-    delete req.body.full_name;
-    const countMaxAccountId = await accountModel.getMaxAccountId();
-    req.body.account_id = countMaxAccountId + 1;
-    await accountModel.insertAccount(req.body);
+    const hashedPassword = await bcrypt.hash(req.body.password, salt);
+    const gender = req.body.gender === "male" ? "Nam" : "Nữ";
+
+    req.body.password = hashedPassword;
+    req.body.gender = gender;
+    console.log("Register Data:", req.body); // Log dữ liệu nhận được
+    await accountModel.registerUser(req.body);
 
     res.json({
       code: "success",
-      message: "Đăng ký tài khoản thành công",
+      message: "Đăng ký tài khoản thành công!",
     });
   } catch (error) {
-    res.json({
+    if (error.message.includes("CCCD")) {
+      return res.json({
+        code: "error",
+        message: "Số CCCD/CMND này đã được sử dụng.",
+      });
+    }
+    if (error.message.includes("Số điện thoại")) {
+      return res.json({
+        code: "error",
+        message: "Số điện thoại này đã gắn với tài khoản khác.",
+      });
+    }
+
+    res.status(500).json({
       code: "error",
-      message: "Đăng ký tài khoản thất bại",
+      message: "Lỗi hệ thống khi đăng ký.",
     });
   }
 };

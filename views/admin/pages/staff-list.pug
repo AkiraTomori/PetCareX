@@ -71,7 +71,7 @@ block main
               td(class="inner-center")
                 .inner-buttons
                   a(class="inner-edit" title="Chỉnh sửa" href=`/${pathAdmin}/staff/edit/${staff.staff_id}`) <i class="fa-regular fa-pen-to-square"></i>
-                  button(class="inner-delete" title="Xóa") <i class="fa-regular fa-trash-can"></i>
+                  button(class="inner-delete" button-delete data-api=`/${pathAdmin}/staff/delete/${staff.staff_id}`) <i class="fa-regular fa-trash-can"></i>
   //- End Section 6
 
   //- Section 7

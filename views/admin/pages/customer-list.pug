@@ -60,6 +60,7 @@ block main
                                         title="Xem chi tiết"
                                         )
                                         i.fa-solid.fa-eye
-                                    button(class="inner-delete-customer" data-id=`${item.customer_id}`) 
-                                        <i class="fa-regular fa-trash-can"></i>
+                                
+                                    button(class="inner-delete" button-delete data-api=`/${pathAdmin}/customer/delete/${item.customer_id}`) <i class="fa-regular fa-trash-can"></i>
+
     //- End Section 6

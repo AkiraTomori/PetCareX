@@ -1,3 +1,5 @@
+// const { notify } = require("../../../../routes/admin/branch.route");
+
 // Menu Mobile
 const buttonMenuMobile = document.querySelector(".header .inner-button-menu");
 if (buttonMenuMobile) {
@@ -163,6 +165,13 @@ if (branchCreateFrom) {
         rule: "required",
         errorMessage: "Vui lòng nhập số điện thoại liên lạc!",
       },
+      {
+        validator: (value) => {
+          const phone = value.trim();
+          return /^\d{11}$/.test(phone);
+        },
+        errorMessage: "Số điện thoại phải 11 chữ số!",
+      },
     ])
     .onSuccess((event) => {
       const name = event.target.name.value;
@@ -228,9 +237,9 @@ if (branchEditForm) {
         validator: (value) => {
           const phone = value.trim();
 
-          return /^\d{10}$/.test(phone);
+          return /^\d{11}$/.test(phone);
         },
-        errorMessage: "Số điện thoại phải 10 chữ số!",
+        errorMessage: "Số điện thoại phải 11 chữ số!",
       },
     ])
     .onSuccess((event) => {
@@ -542,23 +551,20 @@ if (staffCreateForm) {
         errorMessage: "Vui lòng nhập vai trò của nhân viên!",
       },
     ])
-    .addField("#branch", [
+
+    .addField("#start_date", [
       {
-        validator: () => {
-          const checked = document.querySelectorAll("#branch:checked");
-          return checked.length >= 1;
-        },
-        errorMessage: "Vui lòng chọn 1 chi nhánh!",
+        rule: "required",
+        errorMessage: "Vui lòng chọn ngày bắt đầu làm việc!",
       },
       {
-        validator: () => {
-          const checked = document.querySelectorAll("#branches:checked");
-          return checked.length <= 1;
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
         },
-        errorMessage: "Nhân viên chỉ được phép làm 1 chi nhánh!",
+        errorMessage: "Ngày bắt đầu làm việc không hợp lệ!",
       },
     ])
-
     .onSuccess((event) => {
       const name = event.target.name.value;
       const id_card = event.target.id_card.value;
@@ -566,27 +572,45 @@ if (staffCreateForm) {
       const gender = event.target.gender.value;
       const salary = event.target.salary.value;
       const role = event.target.role.value;
-      const branches = [];
-      const listElementBranch = staffCreateForm.querySelectorAll(
-        'input[name="branches"]:checked'
-      );
-      listElementBranch.forEach((input) => {
-        branches.push(input.value);
-      });
+      const branch = event.target.branch.value;
+      const start_date = event.target.start_date.value;
+      const phone = event.target.phone.value;
+      const email = event.target.email.value;
 
-      console.log(name);
-      console.log(id_card);
-      console.log(dob);
-      console.log(gender);
-      console.log(salary);
-      console.log(role);
-      console.log(branches);
+      const finalData = {
+        full_name: name,
+        citizen_id_card: id_card,
+        date_of_birth: dob,
+        gender: gender,
+        salary: parseVND(salary),
+        role_id: role,
+        branch_id: branch,
+        start_date: start_date,
+        phone_number: phone,
+        email: email,
+      };
+
+      fetch(`/${pathAdmin}/staff/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          } else {
+            notify.error(data.message);
+          }
+        });
     });
 }
 
 const staffEditForm = document.querySelector("#staff-edit-form");
 if (staffEditForm) {
-  console.log("staff edit form");
   const validation = new JustValidate("#staff-edit-form");
   validation
     .addField("#name", [
@@ -631,7 +655,6 @@ if (staffEditForm) {
         errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
       },
     ])
-
     .addField("#email", [
       {
         rule: "required",
@@ -658,23 +681,20 @@ if (staffEditForm) {
         errorMessage: "Vui lòng nhập vai trò của nhân viên!",
       },
     ])
-    .addField("#branch", [
+
+    .addField("#start_date", [
       {
-        validator: () => {
-          const checked = document.querySelectorAll("#branches:checked");
-          return checked.length >= 1;
-        },
-        errorMessage: "Vui lòng chọn 1 chi nhánh!",
+        rule: "required",
+        errorMessage: "Vui lòng chọn ngày bắt đầu làm việc!",
       },
       {
-        validator: () => {
-          const checked = document.querySelectorAll("#branches:checked");
-          return checked.length <= 1;
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
         },
-        errorMessage: "Nhân viên chỉ được phép làm 1 chi nhánh!",
+        errorMessage: "Ngày bắt đầu làm việc không hợp lệ!",
       },
     ])
-
     .onSuccess((event) => {
       const name = event.target.name.value;
       const id_card = event.target.id_card.value;
@@ -682,21 +702,43 @@ if (staffEditForm) {
       const gender = event.target.gender.value;
       const salary = event.target.salary.value;
       const role = event.target.role.value;
-      const branches = [];
-      const listElementBranch = staffCreateForm.querySelectorAll(
-        'input[name="branches"]:checked'
-      );
-      listElementBranch.forEach((input) => {
-        branches.push(input.value);
-      });
+      const branch = event.target.branch.value;
+      const start_date = event.target.start_date.value;
+      const phone = event.target.phone.value;
+      const email = event.target.email.value;
+      const staff_id = event.target.staff_id.value;
+      const finalData = {
+        full_name: name,
+        citizen_id_card: id_card,
+        date_of_birth: dob,
+        gender: gender,
+        salary: parseVND(salary),
+        role_id: role,
+        branch_id: branch,
+        start_date: start_date,
+        phone_number: phone,
+        email: email,
+      };
+      console.log(finalData);
 
-      console.log(name);
-      console.log(id_card);
-      console.log(dob);
-      console.log(gender);
-      console.log(salary);
-      console.log(role);
-      console.log(branches);
+      fetch(`/${pathAdmin}/staff/edit/${staff_id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          } else if (data.code == "same") {
+            notify.success(data.message);
+          } else {
+            notify.error(data.message);
+          }
+        });
     });
 }
 
@@ -1184,11 +1226,13 @@ if (listButtonDeleteService.length > 0) {
       const id = button.getAttribute("data-id");
 
       // Hỏi xác nhận từ người dùng
-      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa dịch vụ này không?");
+      const isConfirmed = confirm(
+        "Bạn có chắc chắn muốn xóa dịch vụ này không?"
+      );
 
       if (isConfirmed) {
         fetch(`/${pathAdmin}/service/delete/${id}`, {
-          method: "DELETE", 
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
@@ -1224,11 +1268,13 @@ if (listButtonDeleteBranch.length > 0) {
       const id = button.getAttribute("data-id");
 
       // Hỏi xác nhận từ người dùng
-      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa chi nhánh này không?");
+      const isConfirmed = confirm(
+        "Bạn có chắc chắn muốn xóa chi nhánh này không?"
+      );
 
       if (isConfirmed) {
         fetch(`/${pathAdmin}/branch/delete/${id}`, {
-          method: "DELETE", 
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
@@ -1263,11 +1309,13 @@ if (listButtonDeleteCustomer.length > 0) {
       const id = button.getAttribute("data-id");
 
       // Hỏi xác nhận từ người dùng
-      const isConfirmed = confirm("Bạn có chắc chắn muốn xóa khách hàng này không?");
+      const isConfirmed = confirm(
+        "Bạn có chắc chắn muốn xóa khách hàng này không?"
+      );
 
       if (isConfirmed) {
         fetch(`/${pathAdmin}/customer/delete/${id}`, {
-          method: "DELETE", 
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
@@ -1288,6 +1336,41 @@ if (listButtonDeleteCustomer.length > 0) {
             notify.error("Đã xảy ra lỗi trong quá trình xóa.");
           });
       }
+    });
+  });
+}
+
+const listButtonDelete = document.querySelectorAll("[button-delete]");
+if (listButtonDelete) {
+  listButtonDelete.forEach((button) => {
+    button.addEventListener("click", () => {
+      const dataApi = button.getAttribute("data-api");
+      console.log(dataApi);
+      Swal.fire({
+        title: "Bạn có chắc muốn xóa bản ghi này?",
+        text: "Hành động này sẽ không được khôi phục được",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Vẫn xóa",
+        cancelButtonText: "Không xóa",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(dataApi, {
+            method: "DELETE",
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.code == "success") {
+                setNotificationInSession(data.code, data.message);
+                window.location.reload();
+              } else {
+                notify.error(data.message);
+              }
+            });
+        }
+      });
     });
   });
 }

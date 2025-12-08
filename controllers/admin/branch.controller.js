@@ -5,8 +5,8 @@ module.exports.list = async (req, res) => {
   const branchList = await branchModel.findAllBranch();
 
   for (const branch of branchList) {
-    branch.open_time = moment.utc(branch.open_time).format("HH:mm");
-    branch.close_time = moment.utc(branch.close_time).format("HH:mm");
+    branch.open_time = moment.utc(branch.open_time).format("HH:mm:ss");
+    branch.close_time = moment.utc(branch.close_time).format("HH:mm:ss");
   }
 
   res.render("admin/pages/branch-list.pug", {
@@ -32,12 +32,13 @@ module.exports.createPost = async (req, res) => {
       req.body.close_time = moment(req.body.close_time, "HH:mm").format(
         "HH:mm:ss"
       );
-    const counter = await branchModel.countBranches();
-    req.body.branch_id = counter + 1;
     console.log(req.body);
-    await branchModel.insertBranch(req.body);
-
-    res.json({ code: "success", message: "Đã tạo chi nhánh mói thành công" });
+    const result = await branchModel.insertBranch(req.body);
+    if (result) {
+      res.json({ code: "success", message: "Đã tạo chi nhánh mói thành công" });
+    } else {
+      res.json({ code: "error", message: "Có lỗi khi tạo" });
+    }
   } catch (error) {
     res.json({ code: "error", message: "Có lỗi khi tạo" });
   }
@@ -46,12 +47,10 @@ module.exports.createPost = async (req, res) => {
 module.exports.edit = async (req, res) => {
   const { id } = req.params;
   const existedBranch = await branchModel.findBranchWithID(id);
-  existedBranch.open_time = moment
-    .utc(existedBranch.open_time)
-    .format("HH:mm");
+  existedBranch.open_time = moment.utc(existedBranch.open_time).format("HH:mm:ss");
   existedBranch.close_time = moment
     .utc(existedBranch.close_time)
-    .format("HH:mm");
+    .format("HH:mm:ss");
   res.render("admin/pages/branch-edit.pug", {
     pageTitle: "Chỉnh sửa chi nhánh",
     branchInfo: existedBranch,
@@ -62,7 +61,15 @@ module.exports.editPatch = async (req, res) => {
   try {
     const { id } = req.params;
     console.log(req.body);
-    await branchModel.updateBranch(id, req.body);
+    const result = await branchModel.updateBranch(id, req.body);
+
+    if (!result) {
+      return res.json({
+        code: "error",
+        message: "Bản ghi không hợp lệ",
+      });
+    }
+
     res.json({
       code: "success",
       message: "Cập nhật thành công",
@@ -94,11 +101,10 @@ module.exports.handleDelete = async (req, res) => {
       code: "success",
       message: "Xóa dịch vụ thành công!",
     });
-  }
-  catch (error) {
+  } catch (error) {
     res.json({
       code: "error",
-      message: "Bản ghi không hợp lệ"
-    })
+      message: "Bản ghi không hợp lệ",
+    });
   }
-}
+};

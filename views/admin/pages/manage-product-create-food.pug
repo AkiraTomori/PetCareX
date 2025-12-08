@@ -5,22 +5,19 @@ block main
   h1.box-title Tạo mới thức ăn
 
   .section-8
-    form#branch-create-form
+    form(method="POST" action=`/${pathAdmin}/manage/product/food/create`)
       .inner-group
-        label(class="inner-label" for="name") Tên thức ăn
-        input(type="text" id="name" name="name")
+        label(class="inner-label" for="product_name") Tên thức ăn
+        input(type="text" id="product_name" name="product_name" required)
       .inner-group
-        label(class="inner-label" for="price") Giá bán
-        input(type="text" id="price" name="price")
-      .inner-group
-        label(class="inner-label" for="stock") Số lượng tồn kho
-        input(type="tel" id="stock" name="stock")
+        label(class="inner-label" for="product_price") Giá bán (VNĐ)
+        input(type="number" id="product_price" name="product_price" min="0" step="1000" placeholder="Ví dụ: 50000" required)
       .inner-group
         label(class="inner-label" for="min_age") Độ tuổi tối thiểu (tháng)
-        input(type="text" id="min_age" name="min_age")
+        input(type="number" id="min_age" name="min_age" min="0")
       .inner-group
         label(class="inner-label" for="max_age") Độ tuổi tối đa (tháng)
-        input(type="text" id="max_age" name="max_age")
+        input(type="number" id="max_age" name="max_age" min="0")
       .inner-group
         label(class="inner-label" for="species") Loài
         input(type="text" id="species" name="species")
@@ -29,13 +26,13 @@ block main
         input(type="text" id="breed" name="breed")
       .inner-group
         label(class="inner-label" for="weight") Cân nặng (kg)
-        input(type="text" id="weight" name="weight")
+        input(type="number" id="weight" name="weight" min="0" step="0.01")
       .inner-group
         label(class="inner-label" for="entry_date") Ngày nhập
-        input(type="text" id="entry_date" name="entry_date")
+        input(type="date" id="entry_date" name="entry_date")
       .inner-group
         label(class="inner-label" for="expiry_date") Ngày hết hạn
-        input(type="text" id="expiry_date" name="expiry_date")
+        input(type="date" id="expiry_date" name="expiry_date")
       .inner-button.inner-two-col
         button Tạo mới
     .inner-back

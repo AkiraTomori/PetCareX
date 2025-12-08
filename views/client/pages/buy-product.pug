@@ -1,93 +1,446 @@
 extends ../layouts/default
 
 block main
-  .container
-    //- // Tiêu đề trang
-    .row.mb-4
-      .col-12
-        h1.box-title.mb-2 Mua hàng
-        p.lead.mb-0 Chọn sản phẩm và số lượng để thêm vào giỏ hàng.
+  .buy-product-page.py-4
+    .container
+      //- Header Section với gradient background
+      .page-header.mb-4
+        .row.align-items-center
+          .col-12
+            .header-content.text-center.text-md-start
+              h1.page-title.mb-2
+                i.fa-solid.fa-shopping-cart.me-2
+                | Mua hàng
+              p.page-subtitle.mb-0 Chọn sản phẩm yêu thích và thêm vào giỏ hàng của bạn
 
-    //- // Khối card chính: search + bảng sản phẩm
-    .row
-      .col-12
-        .card
-          .card-body
-            form#buyForm
-              //- Thanh tìm kiếm
-              .row.g-3
-                .col-12.col-md-6.col-lg-4
-                  label.form-label.mb-1(for='search') Tìm kiếm sản phẩm
-                  .input-group
-                    span.input-group-text
-                      i.fa-solid.fa-magnifying-glass
-                    input#search.form-control(
-                      type='search'
-                      placeholder='Nhập mã hoặc tên...'
-                    )
+      //- Search & Filter Section
+      .row.mb-4
+        .col-12
+          .search-card
+            .card.shadow-sm.border-0
+              .card-body.p-4
+                .row.g-3.align-items-end
+                  .col-12.col-md-8.col-lg-6
+                    label.form-label.fw-semibold(for='search')
+                      i.fa-solid.fa-magnifying-glass.me-2
+                      | Tìm kiếm sản phẩm
+                    .input-group.input-group-lg
+                      span.input-group-text.bg-white
+                        i.fa-solid.fa-search.text-primary
+                      input#search.form-control.border-start-0(
+                        type='search'
+                        placeholder='Nhập mã hoặc tên sản phẩm...'
+                        autocomplete='off'
+                      )
+                      button.btn.btn-primary(type='button')
+                        i.fa-solid.fa-search.me-2
+                        | Tìm
 
-              //- Bảng danh sách sản phẩm
-              .table-responsive.mt-4
-                table.table.table-hover.align-middle.mb-0.table-fixed.w-100
-                  thead
-                    tr
-                      th Mã
-                      th Tên
-                      th Loại
-                      th.text-end Giá bán
-                      th.text-center Tồn kho
-                      th.text-center Số lượng mua
-                      th.text-center Thao tác
-                  tbody
-                    if !empty
-                      each product in products
-                        tr(data-id=product.id)
-                          td= product.code
-                          td= product.name
-                          td= product.categoryLabel
-                          td.text-end= product.priceDisplay
-                          td.text-center= product.stock
-                          td.text-center
-                            input.form-control.text-center.qty-input(
-                              type='number'
-                              min='1'
-                              value='1'
-                              max=product.stock
-                            )
-                          td.text-center
-                            .btn-group
-                              a.btn.btn-sm.btn-outline-secondary(
-                                href='/service/products/' + product.id
-                                title='Xem chi tiết sản phẩm'
-                              )
-                                i.fa-solid.fa-circle-info.me-1
-                                | Chi tiết
-                              button.btn.btn-sm.btn-primary.add-btn(type='button')
-                                i.fa-solid.fa-cart-plus.me-1
-                                | Thêm
-                    else
+      //- Products Section
+      .row
+        .col-12
+          .products-card
+            .card.shadow-sm.border-0
+              .card-body.p-0
+                //- Desktop Table View
+                .table-responsive.d-none.d-lg-block
+                  table.table.table-hover.align-middle.mb-0
+                    thead.table-light
                       tr
-                        td.text-center(colspan='7') Không có sản phẩm
+                        th.fw-semibold Mã SP
+                        th.fw-semibold Tên sản phẩm
+                        th.fw-semibold Loại
+                        th.text-end.fw-semibold Giá bán
+                        th.text-center.fw-semibold Số lượng
+                        th.text-center.fw-semibold Thao tác
+                    tbody
+                      if !empty
+                        each product in products
+                          tr.product-row(data-id=product.id)
+                            td
+                              span.badge.bg-light.text-dark.fw-normal= product.id
+                            td
+                              .product-name.fw-semibold= product.name
+                            td
+                              - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                              span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
+                            td.text-end
+                              span.price.text-danger.fw-bold = product.price.toLocaleString('vi-VN') + '₫'
+                            td.text-center
+                              .qty-control
+                                input.form-control.form-control-sm.text-center.qty-input(
+                                  type='number'
+                                  min='1'
+                                  value='1'
+                                  style='max-width: 80px; margin: 0 auto;'
+                                )
+                            td.text-center
+                              .btn-group.btn-group-sm
+                                a.btn.btn-outline-info(
+                                  href='/service/products/' + product.id
+                                  title='Xem chi tiết'
+                                )
+                                  i.fa-solid.fa-circle-info
+                                button.btn.btn-primary.add-btn(
+                                  type='button'
+                                  title='Thêm vào giỏ'
+                                )
+                                  i.fa-solid.fa-cart-plus
+                      else
+                        tr
+                          td.text-center.py-5(colspan='6')
+                            .empty-state
+                              i.fa-solid.fa-box-open.fa-3x.text-muted.mb-3
+                              p.text-muted.mb-0 Không tìm thấy sản phẩm nào
 
-              //- PHÂN TRANG
-              if page_numbers && page_numbers.length > 1
-                nav.mt-4
-                  ul.pagination.justify-content-center.list-unstyled
-                    //- Nút Previous
-                    li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
-                      a.page-link(href='?page=' + (currentPage - 1)) &laquo;
+                //- Mobile/Tablet Card View
+                .mobile-product-list.d-lg-none.p-3
+                  if !empty
+                    each product in products
+                      .product-card.mb-3(data-id=product.id)
+                        .card.h-100.shadow-sm
+                          .card-body
+                            .row.g-3
+                              .col-12
+                                .d-flex.justify-content-between.align-items-start
+                                  div
+                                    h5.product-title.mb-1= product.name
+                                    span.badge.bg-light.text-dark.me-2 ##{product.id}
+                                    - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                                    span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
+                                  .text-end
+                                    .price.text-danger.fw-bold.fs-5= product.price.toLocaleString('vi-VN') + '₫'
+                              
+                              .col-12
+                                .row.g-2.align-items-center
+                                  .col-6.col-sm-6
+                                    .info-item
+                                      small.text-muted Số lượng
+                                      input.form-control.form-control-sm.text-center.qty-input.mt-1(
+                                        type='number'
+                                        min='1'
+                                        value='1'
+                                      )
+                                  
+                                  .col-12.col-sm-6
+                                    .d-grid.gap-2
+                                      button.btn.btn-primary.btn-sm.add-btn(type='button')
+                                        i.fa-solid.fa-cart-plus.me-2
+                                        | Thêm
+                                      a.btn.btn-outline-info.btn-sm(
+                                        href='/service/products/' + product.id
+                                      )
+                                        i.fa-solid.fa-circle-info.me-2
+                                        | Chi tiết
+                  else
+                    .empty-state.text-center.py-5
+                      i.fa-solid.fa-box-open.fa-3x.text-muted.mb-3
+                      p.text-muted.mb-0 Không tìm thấy sản phẩm nào
 
-                    //- Các số trang
-                    each p in page_numbers
-                      li.page-item(class=(p.isCurrent ? 'active' : ''))
-                        a.page-link(href='?page=' + p.value)= p.value
+      //- Pagination
+      if page_numbers && page_numbers.length > 1
+        .row.mt-4
+          .col-12
+            nav(aria-label='Phân trang sản phẩm')
+              ul.pagination.justify-content-center.mb-0
+                //- Previous
+                li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+                  a.page-link(
+                    href='?page=' + (currentPage - 1)
+                    aria-label='Trang trước'
+                  )
+                    i.fa-solid.fa-chevron-left
 
-                    //- Nút Next
-                    li.page-item(class=(currentPage === nPages ? 'disabled' : ''))
-                      a.page-link(href='?page=' + (currentPage + 1)) &raquo;
+                //- Page Numbers
+                each p in page_numbers
+                  li.page-item(class=(p.isCurrent ? 'active' : ''))
+                    a.page-link(href='?page=' + p.value)= p.value
 
-            //- Nút mua ngay
-            .d-flex.justify-content-end.mt-4
-              button.btn.btn-success.btn-lg#buyNow(type='button')
-                i.fa-solid.fa-bag-shopping.me-2
-                | Mua ngay
+                //- Next
+                li.page-item(class=(currentPage === nPages ? 'disabled' : ''))
+                  a.page-link(
+                    href='?page=' + (currentPage + 1)
+                    aria-label='Trang tiếp'
+                  )
+                    i.fa-solid.fa-chevron-right
+
+      //- Floating Action Button (Mobile)
+      .floating-cart.d-lg-none
+        button.btn.btn-success.btn-lg.rounded-circle.shadow-lg#buyNow(
+          type='button'
+          title='Mua ngay'
+        )
+          i.fa-solid.fa-shopping-bag.fs-4
+
+      //- Buy Now Button (Desktop)
+      .row.mt-4.d-none.d-lg-block
+        .col-12
+          .d-flex.justify-content-end
+            button.btn.btn-success.btn-lg.px-5.shadow-sm#buyNow(type='button')
+              i.fa-solid.fa-shopping-bag.me-2
+              | Mua ngay
+
+  //- Custom Styles
+  style.
+    /* Page Header */
+    .buy-product-page .page-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, #6a3dce 100%);
+      border-radius: 12px;
+      padding: 2rem;
+      color: white;
+      box-shadow: 0 4px 15px rgba(69, 2, 199, 0.2);
+    }
+    
+    .buy-product-page .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .buy-product-page .page-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+    
+    /* Cards */
+    .buy-product-page .card {
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+    
+    .buy-product-page .search-card .card:hover,
+    .buy-product-page .products-card .card:hover {
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    /* Search Input */
+    .buy-product-page .input-group-lg .form-control {
+      padding: 0.75rem 1rem;
+      border: 2px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .buy-product-page .input-group-lg .form-control:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 0.2rem rgba(69, 2, 199, 0.1);
+    }
+    
+    /* Table Styles */
+    .buy-product-page .table thead {
+      background: linear-gradient(to right, #f8f9fa, #e9ecef);
+    }
+    
+    .buy-product-page .table thead th {
+      padding: 1rem;
+      border: none;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .buy-product-page .table tbody td {
+      padding: 1rem;
+      vertical-align: middle;
+    }
+    
+    .buy-product-page .product-row {
+      transition: all 0.2s ease;
+    }
+    
+    .buy-product-page .product-row:hover {
+      background-color: #f8f9ff;
+      transform: scale(1.01);
+    }
+    
+    /* Mobile Product Cards */
+    .buy-product-page .product-card .card {
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .buy-product-page .product-card .card:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 6px 20px rgba(69, 2, 199, 0.15) !important;
+      transform: translateY(-2px);
+    }
+    
+    .buy-product-page .product-title {
+      color: #2c3e50;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    /* Quantity Input */
+    .buy-product-page .qty-input {
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    
+    .buy-product-page .qty-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 0.2rem rgba(69, 2, 199, 0.1);
+    }
+    
+    /* Buttons */
+    .buy-product-page .btn {
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .buy-product-page .btn-primary {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+    
+    .buy-product-page .btn-primary:hover {
+      background: #3a02a0;
+      border-color: #3a02a0;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(69, 2, 199, 0.3);
+    }
+    
+    .buy-product-page .btn-success {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      border: none;
+    }
+    
+    .buy-product-page .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+    
+    /* Floating Cart Button */
+    .buy-product-page .floating-cart {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+    
+    .buy-product-page .floating-cart .btn {
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    /* Pagination */
+    .buy-product-page .pagination .page-link {
+      color: var(--color-primary);
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      margin: 0 4px;
+      padding: 0.5rem 0.75rem;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      min-width: 40px;
+      text-align: center;
+    }
+    
+    .buy-product-page .pagination .page-link:hover {
+      background-color: var(--color-primary);
+      color: white !important;
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(69, 2, 199, 0.3);
+    }
+    
+    .buy-product-page .pagination .page-item.active .page-link {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white !important;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(69, 2, 199, 0.3);
+    }
+    
+    .buy-product-page .pagination .page-item.disabled .page-link {
+      color: #6c757d;
+      background-color: #f8f9fa;
+      border-color: #dee2e6;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .buy-product-page .pagination .page-item.disabled .page-link:hover {
+      background-color: #f8f9fa;
+      color: #6c757d !important;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    /* Empty State */
+    .buy-product-page .empty-state i {
+      display: block;
+    }
+    
+    /* Badges */
+    .buy-product-page .badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 991.98px) {
+      .buy-product-page .page-title {
+        font-size: 1.75rem;
+      }
+      
+      .buy-product-page .page-header {
+        padding: 1.5rem;
+        text-align: center !important;
+      }
+    }
+    
+    @media (max-width: 767.98px) {
+      .buy-product-page .page-title {
+        font-size: 1.5rem;
+      }
+      
+      .buy-product-page .page-subtitle {
+        font-size: 0.95rem;
+      }
+      
+      .buy-product-page .page-header {
+        padding: 1.25rem;
+      }
+      
+      .buy-product-page .search-card .card-body {
+        padding: 1.5rem !important;
+      }
+      
+      .buy-product-page .product-card .product-title {
+        font-size: 1rem;
+      }
+    }
+    
+    @media (max-width: 575.98px) {
+      .buy-product-page .floating-cart {
+        bottom: 15px;
+        right: 15px;
+      }
+      
+      .buy-product-page .floating-cart .btn {
+        width: 55px;
+        height: 55px;
+      }
+      
+      .buy-product-page .mobile-product-list {
+        padding: 0.75rem !important;
+      }
+      
+      .buy-product-page .product-card .card-body {
+        padding: 1rem !important;
+      }
+    }
+
+  //- Include JavaScript for interactions
+  script(src='/assets/js/admin-buy-product.js')

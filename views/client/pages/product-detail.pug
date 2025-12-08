@@ -1,87 +1,282 @@
 extends ../layouts/default
 
 block main
-  .container.product-detail-page
+  .container.product-detail-page.py-4
     //- BREADCRUMB
-    .row.mb-3
+    .row.mb-4
       .col-12
         nav(aria-label='breadcrumb')
           ol.breadcrumb.mb-0
             li.breadcrumb-item
               a(href='/') Trang chủ
             li.breadcrumb-item
-              a(href='/buy-product') Mua hàng
+              a(href='/service/buyProduct') Mua hàng
             li.breadcrumb-item.active(aria-current='page')= product.name
 
     .row.gy-4
       //- ẢNH / HÌNH ĐẠI DIỆN SẢN PHẨM
       .col-12.col-md-5
-        .card.product-media-card
-          .card-body.d-flex.align-items-center.justify-content-center
+        .card.product-media-card.shadow-sm.border-0
+          .card-body.d-flex.align-items-center.justify-content-center.p-5
             .product-media-placeholder.text-center.text-muted
-              i.fa-solid.fa-box-open.mb-3
-              p.mb-0 Hình ảnh sản phẩm
-              small.d-block.text-muted.mt-1 (Đang dùng placeholder)
+              i.fa-solid.fa-box-open.fa-5x.mb-4.text-primary.opacity-25
+              p.mb-0.fs-5 Hình ảnh sản phẩm
+              small.d-block.text-muted.mt-2 (Chưa có hình ảnh)
 
       //- THÔNG TIN CHI TIẾT
       .col-12.col-md-7
-        .card.product-info-card
-          .card-body
+        .card.product-info-card.shadow-sm.border-0
+          .card-body.p-4
             //- Tên + mã sản phẩm
-            h1.product-title.mb-2= product.name
-            p.text-muted.mb-2.product-code
-              | Mã sản phẩm: 
-              strong= product.code
+            .mb-3
+              h1.product-title.mb-2= product.name
+              .d-flex.align-items-center.gap-2
+                span.badge.bg-light.text-dark.px-3.py-2
+                  i.fa-solid.fa-hashtag.me-1
+                  | Mã: #{product.id}
+                - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                span.badge.bg-info.bg-opacity-10.text-info.px-3.py-2
+                  i.fa-solid.fa-tag.me-1
+                  | #{categoryLabel}
 
-            //- Loại / danh mục
-            p.mb-3
-              span.badge.product-category-badge= product.categoryLabel
+            hr.my-3
 
             //- Giá
-            .d-flex.align-items-baseline.mb-3
-              span.price-main.me-2= product.priceDisplay
-              small.text-muted /sản phẩm
+            .price-section.mb-4
+              .d-flex.align-items-baseline.gap-2
+                h2.price-main.text-danger.mb-0.fw-bold= product.price.toLocaleString('vi-VN') + '₫'
+                small.text-muted /sản phẩm
 
-            //- Tình trạng tồn kho
-            if product.stock > 0
-              p.mb-3
-                | Tồn kho: 
-                span.stock-badge.text-success.ms-1
-                  strong= product.stock + ' sản phẩm'
-            else
-              p.text-danger.mb-3
-                strong Hết hàng
+            //- Thông tin chi tiết theo loại
+            .product-specs.mb-4
+              h3.h6.fw-semibold.mb-3
+                i.fa-solid.fa-info-circle.me-2
+                | Thông tin chi tiết
 
-            //- Mô tả sản phẩm
-            if product.description
-              h2.h6.mt-3.mb-2 Mô tả sản phẩm
-              p.mb-3.product-description= product.description
+              if product.category === 'food'
+                .row.g-2
+                  if product.species
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Loài
+                        .fw-semibold= product.species
+                  if product.breed
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Giống
+                        .fw-semibold= product.breed
+                  if product.weight
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Trọng lượng
+                        .fw-semibold= product.weight
+                  if product.min_age || product.max_age
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Độ tuổi
+                        .fw-semibold 
+                          if product.min_age && product.max_age
+                            | #{product.min_age} - #{product.max_age} tháng
+                          else if product.min_age
+                            | Từ #{product.min_age} tháng
+                          else if product.max_age
+                            | Đến #{product.max_age} tháng
+                  if product.entry_date
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Ngày nhập
+                        .fw-semibold= new Date(product.entry_date).toLocaleDateString('vi-VN')
+                  if product.expiry_date
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted HSD
+                        .fw-semibold= new Date(product.expiry_date).toLocaleDateString('vi-VN')
+
+              else if product.category === 'medicine'
+                .row.g-2
+                  if product.origin
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Xuất xứ
+                        .fw-semibold= product.origin
+                  if product.species
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Loài
+                        .fw-semibold= product.species
+                  if product.breed
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Giống
+                        .fw-semibold= product.breed
+                  if product.min_age || product.max_age
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Độ tuổi
+                        .fw-semibold 
+                          if product.min_age && product.max_age
+                            | #{product.min_age} - #{product.max_age} tháng
+                          else if product.min_age
+                            | Từ #{product.min_age} tháng
+                          else if product.max_age
+                            | Đến #{product.max_age} tháng
+                  if product.entry_date
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Ngày nhập
+                        .fw-semibold= new Date(product.entry_date).toLocaleDateString('vi-VN')
+                  if product.expiry_date
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted HSD
+                        .fw-semibold= new Date(product.expiry_date).toLocaleDateString('vi-VN')
+
+              else if product.category === 'accessory'
+                .row.g-2
+                  if product.material
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Chất liệu
+                        .fw-semibold= product.material
+                  if product.color
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Màu sắc
+                        .fw-semibold= product.color
+                  if product.size
+                    .col-6.col-sm-4
+                      .spec-item
+                        small.text-muted Kích thước
+                        .fw-semibold= product.size
+
+            hr.my-3
 
             //- Chọn số lượng + hành động
-            form#productDetailForm(action='/cart/add' method='POST')
-              input(type='hidden' name='productId' value=product.id)
+            form#productDetailForm.mb-3
               .row.g-3.align-items-end
                 .col-12.col-sm-4
-                  label.form-label(for='quantity') Số lượng
-                  input#quantity.form-control.product-qty-input(
+                  label.form-label.fw-semibold(for='quantity')
+                    i.fa-solid.fa-calculator.me-2
+                    | Số lượng
+                  input#quantity.form-control.form-control-lg.text-center.product-qty-input(
                     type='number'
                     name='quantity'
                     min='1'
                     value='1'
-                    max=product.stock
                   )
 
                 .col-12.col-sm-8
-                  .d-flex.flex-wrap.gap-2
-                    button.btn.btn-primary.btn-lg.product-add-btn(type='submit')
+                  .d-grid.gap-2
+                    button.btn.btn-primary.btn-lg.product-add-btn(type='button')
                       i.fa-solid.fa-cart-plus.me-2
                       | Thêm vào giỏ hàng
-                    a.btn.btn-outline-success.btn-lg.product-cart-btn(href='/cart')
-                      i.fa-solid.fa-bag-shopping.me-2
-                      | Xem giỏ hàng
 
-            //- Nút quay lại trang mua hàng
-            .mt-4
-              a.btn.btn-link.p-0.product-back-link(href='/buy-product')
-                i.fa-solid.fa-chevron-left.me-1
+            //- Nút quay lại
+            .mt-3.pt-3.border-top
+              a.btn.btn-outline-secondary.product-back-link(href='/service/buyProduct')
+                i.fa-solid.fa-chevron-left.me-2
                 | Quay lại danh sách sản phẩm
+
+  //- Custom Styles
+  style.
+    .product-detail-page {
+      min-height: 60vh;
+    }
+    
+    .product-detail-page .card {
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+    
+    .product-media-card {
+      min-height: 400px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+    
+    .product-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    
+    .price-main {
+      font-size: 2rem;
+      letter-spacing: -0.5px;
+    }
+    
+    .spec-item {
+      padding: 0.75rem;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 3px solid var(--color-primary);
+    }
+    
+    .spec-item small {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .product-qty-input {
+      border: 2px solid #e9ecef;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    
+    .product-qty-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 0.2rem rgba(69, 2, 199, 0.1);
+    }
+    
+    .product-add-btn {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .product-add-btn:hover {
+      background: #3a02a0;
+      border-color: #3a02a0;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(69, 2, 199, 0.3);
+    }
+    
+    .breadcrumb {
+      background: transparent;
+      padding: 0;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+      content: "›";
+      font-size: 1.2rem;
+      color: #6c757d;
+    }
+    
+    .breadcrumb-item a {
+      color: var(--color-primary);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    
+    .breadcrumb-item a:hover {
+      color: #3a02a0;
+      text-decoration: underline;
+    }
+    
+    @media (max-width: 767.98px) {
+      .product-title {
+        font-size: 1.5rem;
+      }
+      
+      .price-main {
+        font-size: 1.5rem;
+      }
+      
+      .product-media-card {
+        min-height: 300px;
+      }
+    }
+

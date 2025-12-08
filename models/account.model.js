@@ -3,12 +3,13 @@ const getDb = require("../config/database.config");
 
 module.exports.findEmail = async (email) => {
   const db = await getDb();
-  const result = await db.request().input("email", sql.VarChar, email).query(`
-      SELECT*
-      FROM Account
-      WHERE email = @email
-    `);
-  return result.recordset[0] || null; // có thì trả về dòng, không thì null
+
+  const result = await db
+    .request()
+    .input("email", sql.VarChar, email)
+    .execute("sp_FindAccountByEmail");
+
+  return result.recordset[0] || null;
 };
 
 module.exports.verifyAdminToken = async (email, id) => {
@@ -16,17 +17,8 @@ module.exports.verifyAdminToken = async (email, id) => {
   const result = await db
     .request()
     .input("email", sql.VarChar, email)
-    .input("account_id", sql.Int, id).query(`
-      SELECT 
-        A.*, 
-        R.role_code
-      FROM Account AS A
-      JOIN Role AS R 
-        ON A.role_id = R.role_id
-      WHERE 
-        A.email = @email 
-        AND A.account_id = @account_id
-    `);
+    .input("AccountId", sql.Int, id)
+    .execute("sp_VerifyAdminToken");
 
   return result.recordset[0] || null;
 };
@@ -49,22 +41,24 @@ module.exports.countEmailByBase = async (baseEmail) => {
   return result.recordset[0].cnt; // chỉ trả về số lượng
 };
 
-module.exports.insertAccount = async (accountData) => {
-  const db = await getDb();
-  await db
-    .request()
-    .input("account_id", sql.Int, accountData.account_id)
-    .input("email", sql.VarChar, accountData.email)
-    .input("password", sql.VarChar, accountData.password).query(`
-      INSERT INTO Account (account_id, email, password)
-      VALUES (@account_id, @email, @password); 
-    `);
-};
+module.exports.registerUser = async (userData) => {
+  try {
+    const db = await getDb();
 
-module.exports.getMaxAccountId = async () => {
-  const db = await getDb();
-  const result = await db
-    .request()
-    .query(` Select MAX(account_id) AS maxId FROM Account; `);
-  return result.recordset[0].maxId;
+    await db
+      .request()
+      .input("email", sql.VarChar, userData.email)
+      .input("password", sql.VarChar, userData.password)
+      .input("citizen_id_card", sql.Char, userData.citizen_id_card) // Thêm dòng này
+      .input("phone_number", sql.Char, userData.phone_number)
+      .input("full_name", sql.NVarChar, userData.full_name)
+      .input("gender", sql.NVarChar, userData.gender)
+      .input("date_of_birth", sql.Date, userData.date_of_birth) // Thêm dòng này
+      .execute("sp_RegisterUser");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Lỗi registerUser:", error);
+    throw error;
+  }
 };

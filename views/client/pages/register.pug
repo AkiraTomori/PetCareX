@@ -1,61 +1,113 @@
 extends ../layouts/account.pug
 
-
 block main
   .form-account
     h2.inner-title Đăng ký
     p.inner-desc Tạo một tài khoản để tiếp tục
-    
-    form.inner-form#register-form
-      .inner-group
-        label(
-          class="inner-label"
-          for="fullName"
-        ) Họ tên
-        input(
-          type="text"
-          name="fullName"
-          id="fullName"
-          placeholder="Ví dụ: Lê Văn A"
-          class="inner-control"
-        )
-      .inner-group
-        label(
-          class="inner-label"
-          for="email"
-        ) Email
-        input(
-          type="email"
-          name="email"
-          id="email"
-          placeholder="Ví dụ: levana@gmail.com"
-          class="inner-control"
-        )
-      .inner-group
-        label(
-          class="inner-label"
-          for="password"
-        ) Mật khẩu
-        input(
-          type="password"
-          name="password"
-          id="password"
-          class="inner-control"
-        )
-      .inner-meta
-        .inner-confirm
-          input(
-            type="checkbox"
-            name="agree"
-            id="agree"
-            class="inner-check"
-          )
+
+    form.inner-form#register-form 
+      //- Dòng 1: Họ tên + Email
+      .inner-row
+        .inner-group.inner-half
           label(
             class="inner-label"
-            for="agree"
-          ) Tôi chấp nhận các điều khoản và điều kiện
+            for="fullName"
+          ) Họ tên
+          input(
+            type="text"
+            name="fullName"
+            id="fullName"
+            placeholder="Ví dụ: Lê Văn A"
+            class="inner-control"
+          )
+
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="email"
+          ) Email
+          input(
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Ví dụ: levana@gmail.com"
+            class="inner-control"
+          )
+
+      //- Dòng 2: Mật khẩu + CCCD
+      .inner-row
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="password"
+          ) Mật khẩu
+          input(
+            type="password"
+            name="password"
+            id="password"
+            class="inner-control"
+          )
+
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="cccd"
+          ) CCCD
+          input(
+            type="text"
+            name="cccd"
+            id="cccd"
+            placeholder="Ví dụ: 079123456789"
+            class="inner-control"
+          )
+
+      //- Dòng 3: Số điện thoại + Giới tính
+      .inner-row
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="phone"
+          ) Số điện thoại
+          input(
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="Ví dụ: 0912345678"
+            class="inner-control"
+          )
+
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="gender"
+          ) Giới tính
+          select(
+            name="gender"
+            id="gender"
+            class="inner-control"
+          )
+            option(value="male") Nam
+            option(value="female") Nữ
+
+      .inner-row
+        .inner-group.inner-half
+          label(
+            class="inner-label"
+            for="dob"
+          ) Ngày sinh
+          input(
+            type="date"
+            name="dob"
+            id="dob"
+            class="inner-control"
+          )
+        .inner-group.inner-half
+          //- Nếu muốn trống, có thể để nội dung khác hoặc comment
+
+ 
+
       button(class="inner-button") Đăng Ký
-    
+
     .inner-more
       span Bạn đã có tài khoản?
       a(href="/account/login") Đăng nhập

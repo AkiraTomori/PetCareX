@@ -7,6 +7,9 @@ block main
 
   .section-8
     form#staff-edit-form
+      .inner-group(style="display: none;")
+        label(class="inner-label" for="staff_id") Họ tên
+        input(type="text" id="staff_id" name="staff_id" value=staffInfo.staff_id)
       .inner-group
         label(class="inner-label" for="name") Họ tên
         input(type="text" id="name" name="name" value=staffInfo.full_name)
@@ -20,11 +23,11 @@ block main
         label(class="inner-label" for="gender") Giới tính
         select(id="gender", name="gender")
           option(
-            value="Nam" 
+            value="male" 
             selected=staffInfo.gender === 'Nam'
           ) Nam 
           option(
-            value="Nữ" 
+            value="female" 
             selected=staffInfo.gender === 'Nữ'
           ) Nữ
       .inner-group
@@ -45,6 +48,9 @@ block main
       .inner-group
         label(class="inner-label" for="salary") Lương 
         input(type="text" id="salary" name="salary" inputmode="numeric" autocomplete="off" value=staffInfo.salary)
+      .inner-group
+        label(class="inner-label" for="start_date") Ngày bắt đầu làm việc
+        input(type="date" id="start_date" name="start_date" value=staffInfo.start_date)
       .inner-group
         label(class="inner-label" for="branch") Chi nhánh
         select(id="branch" name="branch")
