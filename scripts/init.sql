@@ -9,17 +9,17 @@ DROP TABLE IF EXISTS StaffFeedback;
 DROP TABLE IF EXISTS Feedback;
 DROP TABLE IF EXISTS InoculationPackageShot;
 DROP TABLE IF EXISTS InoculationPackageDetail;
-DROP TABLE IF EXISTS InculationSingleDetail;
+DROP TABLE IF EXISTS InoculationSingleDetail;
 DROP TABLE IF EXISTS MedicalExaminationInvoiceDetail;
 DROP TABLE IF EXISTS ProductInvoiceDetail;
 DROP TABLE IF EXISTS Invoice;
-DROP TABLE IF EXISTS VaccineIncoculation;
+DROP TABLE IF EXISTS VaccineInoculation;
 DROP TABLE IF EXISTS Inoculation;
 DROP TABLE IF EXISTS MedicalExaminationType;
 DROP TABLE IF EXISTS MedicalExamination;
 DROP TABLE IF EXISTS Booking;
 DROP TABLE IF EXISTS Pet;
-DROP TABLE IF EXISTS TranferHistory;
+DROP TABLE IF EXISTS TransferHistory;
 DROP TABLE IF EXISTS VaccineBranch;
 DROP TABLE IF EXISTS VaccinePackageItem;
 DROP TABLE IF EXISTS BranchService;
@@ -77,7 +77,7 @@ CREATE TABLE Membership
 	membership_id VARCHAR(10) PRIMARY KEY,
 	membership_type NVARCHAR(12),
 	achieve_threshold_year INT DEFAULT 0,
-	retain_threshold_year INT DEFAULT 0,
+	retain_threshold_year INT DEFAULT 0
 );
 
 CREATE TABLE Species
@@ -99,7 +99,7 @@ CREATE TABLE Branch
 (
 	branch_id VARCHAR(10) PRIMARY KEY,
 	branch_name NVARCHAR(50),
-	address NVARCHAR(100) NOT NULL,
+	address NVARCHAR(100) NOT NULL UNIQUE,
 	phone_number VARCHAR(11) NOT NULL,
 	branch_status VARCHAR(8) CHECK(branch_status in ('active', 'inactive')),
 	deleted BIT DEFAULT 0,
@@ -294,16 +294,16 @@ CREATE TABLE VaccineBranch
 ------------------------------------------------------------
 -- 8. TRANSFER HISTORY
 ------------------------------------------------------------
-CREATE TABLE TranferHistory
+CREATE TABLE TransferHistory
 (
 	staff_id INT,
 	branch_id VARCHAR(10),
 	start_date DATE,
 	end_date DATE,
 	PRIMARY KEY (staff_id, branch_id, start_date),
-	CONSTRAINT FK_TranferHistory_Staff FOREIGN KEY (staff_id)
+	CONSTRAINT FK_TransferHistory_Staff FOREIGN KEY (staff_id)
         REFERENCES Staff(staff_id),
-	CONSTRAINT FK_TranferHistory_Branch FOREIGN KEY (branch_id)
+	CONSTRAINT FK_TransferHistory_Branch FOREIGN KEY (branch_id)
         REFERENCES Branch(branch_id)
 );
 
@@ -378,14 +378,14 @@ CREATE TABLE Inoculation
         REFERENCES Staff(staff_id)
 );
 
-CREATE TABLE VaccineIncoculation
+CREATE TABLE VaccineInoculation
 (
 	booking_id INT,
 	vaccine_id INT,
 	PRIMARY KEY (booking_id, vaccine_id),
-	CONSTRAINT FK_VaccineIncoculation_Inoculation FOREIGN KEY (booking_id)
+	CONSTRAINT FK_VaccineInoculation_Inoculation FOREIGN KEY (booking_id)
         REFERENCES Inoculation(booking_id),
-	CONSTRAINT FK_VaccineIncoculation_Vaccine FOREIGN KEY (vaccine_id)
+	CONSTRAINT FK_VaccineInoculation_Vaccine FOREIGN KEY (vaccine_id)
         REFERENCES Vaccine(vaccine_id)
 );
 
@@ -436,15 +436,15 @@ CREATE TABLE MedicalExaminationInvoiceDetail
         REFERENCES ExaminationType(exam_type_id)
 );
 
-CREATE TABLE InculationSingleDetail
+CREATE TABLE InoculationSingleDetail
 (
 	invoice_id INT NOT NULL,
 	no INT NOT NULL,
 	vaccine_id INT NOT NULL,
 	PRIMARY KEY (invoice_id, no),
-	CONSTRAINT FK_InculationSingleDetail_Invoice FOREIGN KEY (invoice_id)
+	CONSTRAINT FK_InoculationSingleDetail_Invoice FOREIGN KEY (invoice_id)
         REFERENCES Invoice(invoice_id),
-	CONSTRAINT FK_InculationSingleDetail_Vaccine FOREIGN KEY (vaccine_id)
+	CONSTRAINT FK_InoculationSingleDetail_Vaccine FOREIGN KEY (vaccine_id)
         REFERENCES Vaccine(vaccine_id)
 );
 

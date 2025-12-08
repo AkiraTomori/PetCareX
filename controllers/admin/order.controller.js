@@ -1,3 +1,4 @@
+import * as invoiceModel from "../../models/invoice.model.js";
 module.exports.inoculationList = (req, res) => {
   res.render("admin/pages/order-inoculation-list.pug", {
     pageTitle: "Quản lý đơn vaccine",
@@ -10,9 +11,10 @@ module.exports.examinationList = (req, res) => {
   });
 };
 
-module.exports.productList = (req, res) => {
+module.exports.productList = async (req, res) => {
   res.render("admin/pages/order-product-list.pug", {
     pageTitle: "Quản lý đơn sản phẩm",
+    invoices: await invoiceModel.findAllProductInvoices(),
   });
 };
 

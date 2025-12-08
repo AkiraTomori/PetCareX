@@ -1,5 +1,6 @@
 const express = require("express");
 require("dotenv").config();
+console.log("SA_PASSWORD from .env =", process.env.SA_PASSWORD); // test
 const variableConfig = require("./config/variable.config");
 const path = require("path");
 const adminRoutes = require("./routes/admin/index.route");
