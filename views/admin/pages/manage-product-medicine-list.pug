@@ -6,9 +6,10 @@ block main
   //- Thanh action phía trên
   .section-5
     .inner-wrap
-      .inner-search
+      form.inner-search(method="GET" action=`/${pathAdmin}/manage/product/medicine/list`)
         <i class="fa-solid fa-magnifying-glass"></i>
-        input(type="text" name="keyword" placeholder="Tìm kiếm theo tên thuốc...")
+        input(type="text" name="keyword" placeholder="Tìm kiếm theo tên thuốc..." value=keyword)
+        button(type="submit" style="display:none")
 
       .inner-button-create
         a(href=`/${pathAdmin}/manage/product/medicine/create`) +Tạo mới thuốc
@@ -19,9 +20,9 @@ block main
       table
         thead
           tr
+            th Mã SP
             th Tên thuốc
             th Giá bán
-            th Số lượng tồn kho
             th Độ tuổi tối thiểu (tháng)
             th Độ tuổi tối đa (tháng)
             th Loài
@@ -34,21 +35,21 @@ block main
           if medicines && medicines.length
             each item in medicines
               tr
-                td #{item.name}
-                td #{item.price}
-                td #{item.stock}
-                td #{item.min_age}
-                td #{item.max_age}
-                td #{item.species}
-                td #{item.breed}
-                td #{item.origin}
-                td #{item.entry_date}
-                td #{item.expiry_date}
+                td ##{item.product_id}
+                td #{item.product_name}
+                td #{item.product_price.toLocaleString('vi-VN')}₫
+                td #{item.min_age || 'N/A'}
+                td #{item.max_age || 'N/A'}
+                td #{item.species || 'N/A'}
+                td #{item.breed || 'N/A'}
+                td #{item.origin || 'N/A'}
+                td #{item.entry_date ? new Date(item.entry_date).toLocaleDateString('vi-VN') : 'N/A'}
+                td #{item.expiry_date ? new Date(item.expiry_date).toLocaleDateString('vi-VN') : 'N/A'}
                 td
                   .inner-buttons
-                    a.inner-edit(href=`/${pathAdmin}/manage/product/medicine/edit/${item.id}`)
+                    a.inner-edit(href=`/${pathAdmin}/manage/product/medicine/edit/${item.product_id}`)
                       <i class="fa-regular fa-pen-to-square"></i> Sửa
-                    button.inner-delete(type="button" data-id=item.id)
+                    button.inner-delete(type="button" data-id=item.product_id)
                       <i class="fa-regular fa-trash-can"></i> Xóa
           else
             tr
@@ -58,3 +59,74 @@ block main
   .section-7
     .inner-back
       a(href=`/${pathAdmin}/manage/product`) ← Quay lại chọn loại sản phẩm
+
+block script
+  script.
+    // Tìm kiếm tự động
+    const searchForm = document.querySelector('.inner-search');
+    const searchInput = searchForm.querySelector('input[name="keyword"]');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        searchForm.submit();
+      }, 500); // Tìm kiếm sau 500ms ngưng gõ
+    });
+    
+    // Xử lý xóa sản phẩm
+    const deleteButtons = document.querySelectorAll('.inner-delete');
+    deleteButtons.forEach(button => {
+      button.addEventListener('click', async function() {
+        const productId = this.getAttribute('data-id');
+        
+        const result = await Swal.fire({
+          title: 'Xác nhận xóa',
+          text: 'Bạn có chắc chắn muốn xóa sản phẩm này không?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'Xóa',
+          cancelButtonText: 'Hủy'
+        });
+        
+        if (result.isConfirmed) {
+          try {
+            const response = await fetch(`/#{pathAdmin}/manage/product/delete/${productId}`, {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json'
+              }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+              await Swal.fire({
+                title: 'Thành công!',
+                text: 'Xóa sản phẩm thành công!',
+                icon: 'success',
+                confirmButtonText: 'OK'
+              });
+              window.location.reload();
+            } else {
+              Swal.fire({
+                title: 'Lỗi!',
+                text: data.message || 'Không thể xóa sản phẩm',
+                icon: 'error',
+                confirmButtonText: 'OK'
+              });
+            }
+          } catch (error) {
+            console.error('Error:', error);
+            Swal.fire({
+              title: 'Lỗi!',
+              text: 'Có lỗi xảy ra khi xóa sản phẩm!',
+              icon: 'error',
+              confirmButtonText: 'OK'
+            });
+          }
+        }
+      });
+    });

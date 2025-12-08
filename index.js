@@ -15,6 +15,7 @@ app.set("view engine", "pug"); //use engine pug
 app.set("views", path.join(__dirname, "views")); //set absolute path to views
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json()); //get json from Frontend
+app.use(express.urlencoded({ extended: true })); //parse HTML form data
 app.use(cookieParser());
 
 app.use(`/${variableConfig.pathAdmin}`, adminRoutes);

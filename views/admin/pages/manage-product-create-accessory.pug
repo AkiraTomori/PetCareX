@@ -5,16 +5,13 @@ block main
   h1.box-title Tạo mới phụ kiện
 
   .section-8
-    form#branch-create-form
+    form(method="POST" action=`/${pathAdmin}/manage/product/accessory/create`)
       .inner-group
-        label(class="inner-label" for="name") Tên phụ kiện
-        input(type="text" id="name" name="name")
+        label(class="inner-label" for="product_name") Tên phụ kiện
+        input(type="text" id="product_name" name="product_name" required)
       .inner-group
-        label(class="inner-label" for="price") Giá bán
-        input(type="text" id="price" name="price")
-      .inner-group
-        label(class="inner-label" for="stock") Số lượng tồn kho
-        input(type="tel" id="stock" name="stock")
+        label(class="inner-label" for="product_price") Giá bán (VNĐ)
+        input(type="number" id="product_price" name="product_price" min="0" step="1000" placeholder="Ví dụ: 30000" required)
       .inner-group 
         label(class="inner-label" for="material") Chất liệu
         input(type="text" id="material" name="material")

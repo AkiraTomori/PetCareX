@@ -8,8 +8,20 @@ nav.sider
       a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-code-branch"></i> Quản lí chi nhánh
     li
       a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-table-cells-large"></i> Quản lý dịch vụ
-    li
-      a(href=`/${pathAdmin}/manage/product`) <i class="fa-solid fa-list-check"></i> Quản lý sản phẩm
+    li.has-submenu
+      a(href="javascript:;" class="menu-parent") 
+        <i class="fa-solid fa-list-check"></i> Quản lý sản phẩm
+        <i class="fa-solid fa-chevron-down arrow-icon"></i>
+      ul.submenu
+        li
+          a(href=`/${pathAdmin}/manage/product/food/list`) 
+            <i class="fa-solid fa-bowl-food"></i> Quản lý thức ăn
+        li
+          a(href=`/${pathAdmin}/manage/product/medicine/list`) 
+            <i class="fa-solid fa-capsules"></i> Quản lý thuốc
+        li 
+          a(href=`/${pathAdmin}/manage/product/accessory/list`) 
+            <i class="fa-solid fa-bone"></i> Quản lý phụ kiện
     li.has-submenu
       a(href="javascript:;" class="menu-parent") 
         <i class="fa-solid fa-shopping-cart"></i> Quản lý đơn hàng

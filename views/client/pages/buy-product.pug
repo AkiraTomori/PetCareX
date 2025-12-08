@@ -51,7 +51,6 @@ block main
                         th.fw-semibold Tên sản phẩm
                         th.fw-semibold Loại
                         th.text-end.fw-semibold Giá bán
-                        th.text-center.fw-semibold Tồn kho
                         th.text-center.fw-semibold Số lượng
                         th.text-center.fw-semibold Thao tác
                     tbody
@@ -59,22 +58,20 @@ block main
                         each product in products
                           tr.product-row(data-id=product.id)
                             td
-                              span.badge.bg-light.text-dark.fw-normal= product.code
+                              span.badge.bg-light.text-dark.fw-normal= product.id
                             td
                               .product-name.fw-semibold= product.name
                             td
-                              span.badge.bg-info.bg-opacity-10.text-info= product.categoryLabel
+                              - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                              span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                             td.text-end
-                              span.price.text-danger.fw-bold= product.priceDisplay
-                            td.text-center
-                              span.badge(class=product.stock > 10 ? 'bg-success' : product.stock > 0 ? 'bg-warning' : 'bg-danger')= product.stock
+                              span.price.text-danger.fw-bold= product.price.toLocaleString('vi-VN') + '₫'
                             td.text-center
                               .qty-control
                                 input.form-control.form-control-sm.text-center.qty-input(
                                   type='number'
                                   min='1'
                                   value='1'
-                                  max=product.stock
                                   style='max-width: 80px; margin: 0 auto;'
                                 )
                             td.text-center
@@ -91,7 +88,7 @@ block main
                                   i.fa-solid.fa-cart-plus
                       else
                         tr
-                          td.text-center.py-5(colspan='7')
+                          td.text-center.py-5(colspan='6')
                             .empty-state
                               i.fa-solid.fa-box-open.fa-3x.text-muted.mb-3
                               p.text-muted.mb-0 Không tìm thấy sản phẩm nào
@@ -108,30 +105,24 @@ block main
                                 .d-flex.justify-content-between.align-items-start
                                   div
                                     h5.product-title.mb-1= product.name
-                                    span.badge.bg-light.text-dark.me-2= product.code
-                                    span.badge.bg-info.bg-opacity-10.text-info= product.categoryLabel
+                                    span.badge.bg-light.text-dark.me-2 ##{product.id}
+                                    - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                                    span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                                   .text-end
-                                    .price.text-danger.fw-bold.fs-5= product.priceDisplay
+                                    .price.text-danger.fw-bold.fs-5= product.price.toLocaleString('vi-VN') + '₫'
                               
                               .col-12
                                 .row.g-2.align-items-center
-                                  .col-6.col-sm-4
-                                    .info-item
-                                      small.text-muted Tồn kho
-                                      div
-                                        span.badge.mt-1(class=product.stock > 10 ? 'bg-success' : product.stock > 0 ? 'bg-warning' : 'bg-danger')= product.stock
-                                  
-                                  .col-6.col-sm-4
+                                  .col-6.col-sm-6
                                     .info-item
                                       small.text-muted Số lượng
                                       input.form-control.form-control-sm.text-center.qty-input.mt-1(
                                         type='number'
                                         min='1'
                                         value='1'
-                                        max=product.stock
                                       )
                                   
-                                  .col-12.col-sm-4
+                                  .col-12.col-sm-6
                                     .d-grid.gap-2
                                       button.btn.btn-primary.btn-sm.add-btn(type='button')
                                         i.fa-solid.fa-cart-plus.me-2
@@ -349,18 +340,40 @@ block main
       margin: 0 4px;
       padding: 0.5rem 0.75rem;
       transition: all 0.2s ease;
+      font-weight: 500;
+      min-width: 40px;
+      text-align: center;
     }
     
     .buy-product-page .pagination .page-link:hover {
       background-color: var(--color-primary);
-      color: white;
+      color: white !important;
       border-color: var(--color-primary);
       transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(69, 2, 199, 0.3);
     }
     
     .buy-product-page .pagination .page-item.active .page-link {
       background-color: var(--color-primary);
       border-color: var(--color-primary);
+      color: white !important;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(69, 2, 199, 0.3);
+    }
+    
+    .buy-product-page .pagination .page-item.disabled .page-link {
+      color: #6c757d;
+      background-color: #f8f9fa;
+      border-color: #dee2e6;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .buy-product-page .pagination .page-item.disabled .page-link:hover {
+      background-color: #f8f9fa;
+      color: #6c757d !important;
+      transform: none;
+      box-shadow: none;
     }
     
     /* Empty State */
