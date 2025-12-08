@@ -331,7 +331,7 @@ CREATE TABLE Booking
 	booking_id INT IDENTITY(1,1) PRIMARY KEY,
 	booking_date DATE NOT NULL,
 	booking_time TIME(0) NOT NULL,
-	booking_status NVARCHAR(20) NOT NULL,
+	booking_status NVARCHAR(20) DEFAULT 'pending' CHECK (booking_status IN ('pending', 'confirmed', 'cancelled')) NOT NULL,
 	booking_type NVARCHAR(20) CHECK (booking_type IN ('exam', 'inoculation')),
 	pet_id INT NOT NULL,
 	branch_id VARCHAR(10) NOT NULL,

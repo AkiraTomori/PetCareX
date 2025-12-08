@@ -393,26 +393,26 @@ SET IDENTITY_INSERT Booking ON;
 INSERT INTO Booking
     (booking_id, booking_date, booking_time, booking_status, booking_type, pet_id, branch_id)
 VALUES
-    (1, '2024-06-01', '09:00:00', 'COMPLETED', 'exam', 1, 'B01'),
-    (2, '2024-06-01', '10:00:00', 'COMPLETED', 'inoculation', 2, 'B01'),
-    (3, '2024-06-02', '09:30:00', 'COMPLETED', 'exam', 3, 'B02'),
-    (4, '2024-06-02', '14:00:00', 'CANCELLED', 'exam', 4, 'B01'),
-    (5, '2024-06-03', '08:00:00', 'COMPLETED', 'exam', 5, 'B03'),
-    (6, '2024-06-03', '15:00:00', 'COMPLETED', 'inoculation', 1, 'B01'),
-    (7, '2024-06-04', '10:00:00', 'PENDING', 'exam', 6, 'B02'),
-    (8, '2024-06-05', '11:00:00', 'COMPLETED', 'exam', 7, 'B01'),
-    (9, '2024-06-05', '16:00:00', 'COMPLETED', 'inoculation', 2, 'B01'),
-    (10, '2024-06-06', '09:00:00', 'COMPLETED', 'exam', 8, 'B04'),
-    (11, '2024-06-07', '09:00:00', 'COMPLETED', 'exam', 9, 'B01'),
-    (12, '2024-06-07', '10:00:00', 'COMPLETED', 'inoculation', 10, 'B02'),
-    (13, '2024-06-08', '14:00:00', 'COMPLETED', 'exam', 11, 'B03'),
-    (14, '2024-06-08', '15:30:00', 'PENDING', 'exam', 12, 'B01'),
-    (15, '2024-06-09', '08:30:00', 'COMPLETED', 'exam', 13, 'B02'),
-    (16, '2024-06-09', '09:30:00', 'COMPLETED', 'inoculation', 14, 'B01'),
-    (17, '2024-06-10', '10:00:00', 'COMPLETED', 'exam', 15, 'B01'),
-    (18, '2024-06-11', '11:00:00', 'CANCELLED', 'exam', 16, 'B02'),
-    (19, '2024-06-12', '16:00:00', 'COMPLETED', 'exam', 17, 'B03'),
-    (20, '2024-06-13', '09:00:00', 'COMPLETED', 'exam', 20, 'B01');
+    (1, '2024-06-01', '09:00:00', 'confirmed', 'exam', 1, 'B01'),
+    (2, '2024-06-01', '10:00:00', 'confirmed', 'inoculation', 2, 'B01'),
+    (3, '2024-06-02', '09:30:00', 'confirmed', 'exam', 3, 'B02'),
+    (4, '2024-06-02', '14:00:00', 'cancelled', 'exam', 4, 'B01'),
+    (5, '2024-06-03', '08:00:00', 'confirmed', 'exam', 5, 'B03'),
+    (6, '2024-06-03', '15:00:00', 'confirmed', 'inoculation', 1, 'B01'),
+    (7, '2024-06-04', '10:00:00', 'pending', 'exam', 6, 'B02'),
+    (8, '2024-06-05', '11:00:00', 'confirmed', 'exam', 7, 'B01'),
+    (9, '2024-06-05', '16:00:00', 'confirmed', 'inoculation', 2, 'B01'),
+    (10, '2024-06-06', '09:00:00', 'confirmed', 'exam', 8, 'B04'),
+    (11, '2024-06-07', '09:00:00', 'confirmed', 'exam', 9, 'B01'),
+    (12, '2024-06-07', '10:00:00', 'confirmed', 'inoculation', 10, 'B02'),
+    (13, '2024-06-08', '14:00:00', 'confirmed', 'exam', 11, 'B03'),
+    (14, '2024-06-08', '15:30:00', 'pending', 'exam', 12, 'B01'),
+    (15, '2024-06-09', '08:30:00', 'confirmed', 'exam', 13, 'B02'),
+    (16, '2024-06-09', '09:30:00', 'confirmed', 'inoculation', 14, 'B01'),
+    (17, '2024-06-10', '10:00:00', 'confirmed', 'exam', 15, 'B01'),
+    (18, '2024-06-11', '11:00:00', 'cancelled', 'exam', 16, 'B02'),
+    (19, '2024-06-12', '16:00:00', 'confirmed', 'exam', 17, 'B03'),
+    (20, '2024-06-13', '09:00:00', 'confirmed', 'exam', 20, 'B01');
 SET IDENTITY_INSERT Booking OFF;
 
 -- Medical Detail (D, ET)
