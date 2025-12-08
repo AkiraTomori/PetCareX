@@ -100,7 +100,7 @@ CREATE TABLE Branch
 	branch_id VARCHAR(10) PRIMARY KEY,
 	branch_name NVARCHAR(50),
 	address NVARCHAR(100) NOT NULL,
-	phone_number VARCHAR(11) NOT NULL,
+	phone_number CHAR(11) NOT NULL,
 	branch_status VARCHAR(8) CHECK(branch_status in ('active', 'inactive')),
 	deleted BIT DEFAULT 0,
 	open_time TIME(0),
@@ -160,7 +160,7 @@ CREATE TABLE Customer
 (
 	customer_id INT IDENTITY(1,1) PRIMARY KEY,
 	full_name NVARCHAR(50) NOT NULL,
-	phone_number VARCHAR(10) NOT NULL,
+	phone_number CHAR(10) NOT NULL,
 	account_id INT,
 	CONSTRAINT FK_Customer_Account FOREIGN KEY (account_id)
         REFERENCES Account(account_id)
@@ -223,7 +223,7 @@ CREATE TABLE Food
 	max_age INT,
 	species NVARCHAR(10),
 	breed NVARCHAR(10),
-	weight NVARCHAR(10),
+	weight FLOAT,
 	entry_date DATE,
 	expiry_date DATE,
 	CONSTRAINT FK_Food_Product FOREIGN KEY (product_id)
@@ -399,7 +399,7 @@ CREATE TABLE Invoice
 	payment_method NVARCHAR(20) CHECK (payment_method in ('cash', 'card')),
 	invoice_status NVARCHAR(20) CHECK (invoice_status IN ('paid', 'pending', 'cancelled')),
 	total_price DECIMAL(15,2) CHECK (total_price >= 0),
-	invoice_type VARCHAR(20) CHECK (invoice_type IN ('exam', 'inoculation', 'product', 'package')),
+	invoice_type VARCHAR(20) CHECK (invoice_type IN ('exam', 'inoculation', 'product')),
 	customer_id INT,
 	staff_id INT,
 	branch_id VARCHAR(10),
