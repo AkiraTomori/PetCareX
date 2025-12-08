@@ -23,13 +23,10 @@ module.exports.createPost = async (req, res) => {
     const { branches } = req.body;
     delete req.body.branches;
 
-    const service_id = (await serviceModel.getCurrentMaxID()) + 1;
-    req.body.service_id = service_id;
-    await serviceModel.insertService(req.body);
-    console.log(req.body);
+    const service_id = await serviceModel.insertService(req.body);
     if (Array.isArray(branches) && branches.length > 0) {
       for (const branchId of branches) {
-        await serviceModel.insertBranchService(service_id, Number(branchId));
+        await serviceModel.insertBranchService(service_id, branchId);
       }
     }
 
@@ -63,7 +60,6 @@ module.exports.edit = async (req, res) => {
 
 module.exports.editPatch = async (req, res) => {
   try {
-
     const { id } = req.params;
     const { branches } = req.body;
     delete req.body.branches;
@@ -93,26 +89,22 @@ module.exports.handleDelete = async (req, res) => {
   try {
     const serviceID = req.params.id;
 
-    if (!serviceID || isNaN(parseInt(serviceID))) {
-      return res.json({
-        code: "error",
-        message: "ID dịch vụ không hợp lệ.",
-      });
+    if (!serviceID) {
+      return res.json({ code: "error", message: "Thiếu ID dịch vụ." });
     }
 
-    const id = parseInt(serviceID);
-    await serviceModel.deleteBranchService(id);
-    await serviceModel.deleteService(id);
+    await serviceModel.deleteBranchService(serviceID);
+    await serviceModel.deleteService(serviceID);
 
     res.json({
       code: "success",
       message: "Xóa dịch vụ thành công!",
     });
-  }
-  catch (error) {
+  } catch (error) {
+    console.error(error);
     res.json({
       code: "error",
-      message: "Bản ghi không hợp lệ"
-    })
+      message: "Lỗi khi xóa bản ghi (Có thể do ràng buộc dữ liệu).",
+    });
   }
-}
+};

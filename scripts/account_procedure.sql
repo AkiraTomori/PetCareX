@@ -1,0 +1,329 @@
+CREATE PROCEDURE sp_FindAccountByEmail
+    @Email VARCHAR(70) 
+AS
+BEGIN
+   
+    SELECT *
+    FROM Account
+    WHERE email = @Email;
+END;
+
+
+CREATE PROCEDURE sp_VerifyAdminToken
+    @Email VARCHAR(70),
+    @AccountId INT
+AS
+BEGIN
+    SELECT 
+        A.*, 
+        R.role_code
+    FROM Account AS A
+    JOIN Role AS R 
+        ON A.role_id = R.role_id
+    WHERE 
+        A.email = @Email 
+        AND A.account_id = @AccountId;
+END;
+
+
+
+CREATE FUNCTION dbo.fn_GetManagerIDByBranch (@BranchId VARCHAR(10))
+RETURNS INT
+AS
+BEGIN
+    DECLARE @ManagerId INT;
+
+    SELECT TOP 1 @ManagerId = S.staff_id
+    FROM Staff S
+    JOIN TranferHistory TH ON S.staff_id = TH.staff_id
+    JOIN Account A ON S.account_id = A.account_id
+    JOIN Role R ON A.role_id = R.role_id
+    WHERE 
+        TH.branch_id = @BranchId 
+        AND TH.end_date IS NULL        
+        AND R.role_code = 'MANAGER'
+    RETURN @ManagerId; 
+END
+GO
+
+
+Create PROCEDURE CreateStaffWithAccount
+    @FullName         NVARCHAR(50),
+    @CitizenIdCard    Char(12),
+    @DateOfBirth      DATE,
+    @Gender           NVARCHAR(3),
+    @Salary           DECIMAL(15,2),
+    @RoleId           VARCHAR(10),
+    @BranchId         VARCHAR(10),        
+    @StartDate        DATE,
+    @PhoneNumber      CHAR(10),
+    @Email            VARCHAR(70),
+    @PasswordHash     VARCHAR(250),
+
+    @Success          BIT OUTPUT 
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SET @Success = 0;
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        DECLARE @FoundManageId INT;
+        SET @FoundManageId = dbo.fn_GetManagerIDByBranch(@BranchId);
+        IF @RoleId = 'R02' SET @FoundManageId = NULL;
+
+        DECLARE @OutAccountId INT;
+        INSERT INTO Account (email, citizen_id_card, gender, date_of_birth, password, created_at, role_id)
+        VALUES (@Email, @CitizenIdCard, @Gender, @DateOfBirth, @PasswordHash, SYSDATETIME(), @RoleId);
+        SET @OutAccountId = SCOPE_IDENTITY();
+
+        DECLARE @OutStaffId INT;
+        INSERT INTO Staff (full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id)
+        VALUES (@FullName, @StartDate, @Salary, 0, @PhoneNumber, @FoundManageId, @OutAccountId);
+        SET @OutStaffId = SCOPE_IDENTITY();
+
+        INSERT INTO TranferHistory(staff_id, branch_id, start_date, end_date)
+        VALUES (@OutStaffId, @BranchId, @StartDate, NULL);
+
+        SET @Success = 1;
+
+        COMMIT TRAN;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+        
+        SET @Success = 0;
+
+        PRINT 'Lỗi: ' + ERROR_MESSAGE(); 
+    END CATCH;
+END;
+GO
+
+
+
+CREATE PROCEDURE sp_DeleteStaff
+    @StaffId INT,
+    @Success BIT OUTPUT,
+    @ErrorMessage NVARCHAR(4000) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Success = 0; 
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        IF NOT EXISTS (SELECT 1 FROM Staff WHERE staff_id = @StaffId)
+        BEGIN
+            SET @ErrorMessage = N'Nhân viên không tồn tại.';
+            ROLLBACK TRAN;
+            RETURN;
+        END
+
+        DECLARE @AccountId INT;
+        SELECT @AccountId = account_id FROM Staff WHERE staff_id = @StaffId;
+
+        DELETE FROM TranferHistory WHERE staff_id = @StaffId;
+
+        UPDATE Staff 
+        SET manage_id = NULL 
+        WHERE manage_id = @StaffId;
+
+        -- 4. Xóa nhân viên trong bảng Staff
+        DELETE FROM Staff WHERE staff_id = @StaffId;
+
+        -- 5. Xóa tài khoản trong bảng Account
+        IF @AccountId IS NOT NULL
+        BEGIN
+            DELETE FROM Account WHERE account_id = @AccountId;
+        END
+
+        -- Thành công
+        SET @Success = 1;
+        COMMIT TRAN;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+        
+        SET @Success = 0;
+        SET @ErrorMessage = ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
+
+
+
+
+
+CREATE PROCEDURE CheckStaffDataChanged
+    @StaffId         INT,
+
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(3),
+    @Salary          DECIMAL(15,2),
+    @RoleId          VARCHAR(10),
+    @BranchId        VARCHAR(10),
+    @StartDate       DATE,          
+    @PhoneNumber     CHAR(10),
+    @Email           VARCHAR(70),
+    @ManageId        INT = NULL,
+
+    @IsSame          BIT OUTPUT      
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+
+    IF EXISTS (
+        SELECT 1
+        FROM Staff S
+        JOIN Account A
+          ON S.account_id = A.account_id
+        LEFT JOIN TranferHistory TH
+          ON TH.staff_id = S.staff_id
+         AND TH.end_date IS NULL    -- chi nhánh hiện tại
+
+        WHERE S.staff_id = @StaffId
+          AND S.full_name					   = @FullName
+          AND A.citizen_id_card                = @CitizenIdCard
+          AND A.date_of_birth                  = @DateOfBirth
+          AND A.gender                         = @Gender
+          AND S.salary                         = @Salary
+          AND A.role_id                        = @RoleId
+          AND TH.branch_id                     = @BranchId
+          AND S.start_date                     = @StartDate
+          AND S.phone_number                   = @PhoneNumber
+          AND A.email                          = @Email
+         AND ISNULL(S.manage_id, 0) = ISNULL(@ManageId, 0)
+
+    )
+    BEGIN
+        SET @IsSame = 1; -- hoàn toàn giống, không có gì thay đổi
+    END
+    ELSE
+    BEGIN
+        SET @IsSame = 0; -- có ít nhất 1 field khác
+    END
+END;
+GO
+
+
+CREATE PROCEDURE sp_GetStaffCurrentBranch
+    @StaffId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP 1 
+        TH.branch_id,
+        B.branch_name,
+        TH.start_date
+    FROM TranferHistory TH
+    JOIN Branch B ON TH.branch_id = B.branch_id
+    WHERE TH.staff_id = @StaffId 
+      AND TH.end_date IS NULL; 
+END;
+GO
+
+
+
+CREATE PROCEDURE sp_UpdateStaffInfo
+    @StaffId         INT,
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(3),
+    @Salary          DECIMAL(15,2),
+    @RoleId          VARCHAR(10),
+    @BranchId        VARCHAR(10), -- Chi nhánh mới (có thể giống hoặc khác cũ)
+    @StartDate       DATE,
+    @PhoneNumber     CHAR(10),
+    @Email           VARCHAR(70),
+
+    @Success         BIT OUTPUT,
+    @ErrorMessage    NVARCHAR(4000) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Success = 0;
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        -- 1. Tìm AccountId của nhân viên này
+        DECLARE @AccountId INT;
+        SELECT @AccountId = account_id FROM Staff WHERE staff_id = @StaffId;
+
+        IF @AccountId IS NULL
+        BEGIN
+            SET @ErrorMessage = N'Không tìm thấy nhân viên.';
+            ROLLBACK TRAN;
+            RETURN;
+        END
+
+        -- 2. Tính toán người quản lý (ManageId) dựa trên Chi nhánh và Chức vụ
+        DECLARE @NewManageId INT;
+        SET @NewManageId = dbo.fn_GetManagerIDByBranch(@BranchId); -- Hàm tìm quản lý (đã viết ở bài trước)
+
+        -- Nếu chức vụ là Quản lý (R02), hoặc tự mình là quản lý -> Set NULL
+        IF @RoleId = 'R02' OR @NewManageId = @StaffId
+        BEGIN
+            SET @NewManageId = NULL;
+        END
+
+        -- 3. Update bảng Account
+        UPDATE Account
+        SET 
+            citizen_id_card = @CitizenIdCard,
+            date_of_birth   = @DateOfBirth,
+            gender          = @Gender,
+            role_id         = @RoleId,
+            email           = @Email
+        WHERE account_id = @AccountId;
+
+        -- 4. Update bảng Staff
+        UPDATE Staff
+        SET 
+            full_name       = @FullName,
+            salary          = @Salary,
+            start_date      = @StartDate,
+            phone_number    = @PhoneNumber,
+            manage_id       = @NewManageId -- Cập nhật người quản lý mới
+        WHERE staff_id = @StaffId;
+
+        DECLARE @CurrentBranch VARCHAR(10);
+        SELECT TOP 1 @CurrentBranch = branch_id 
+        FROM TranferHistory 
+        WHERE staff_id = @StaffId AND end_date IS NULL;
+
+        IF @CurrentBranch IS NOT NULL AND @CurrentBranch <> @BranchId
+        BEGIN
+            UPDATE TranferHistory
+            SET end_date = GETDATE()
+            WHERE staff_id = @StaffId AND end_date IS NULL;
+
+            INSERT INTO TranferHistory (staff_id, branch_id, start_date, end_date)
+            VALUES (@StaffId, @BranchId, GETDATE(), NULL);
+        END
+        ELSE IF @CurrentBranch IS NULL 
+        BEGIN
+            INSERT INTO TranferHistory (staff_id, branch_id, start_date, end_date)
+            VALUES (@StaffId, @BranchId, @StartDate, NULL);
+        END
+
+        -- Thành công
+        SET @Success = 1;
+        COMMIT TRAN;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+        SET @Success = 0;
+        SET @ErrorMessage = ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
+

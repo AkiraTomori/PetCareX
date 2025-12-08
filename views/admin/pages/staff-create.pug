@@ -12,7 +12,7 @@ block main
         input(type="text" id="name" name="name")
       .inner-group
         label(class="inner-label" for="id_card") Căn cước công dân
-        input(type="number" id="id_card" name="id_card")
+        input(type="text" id="id_card" name="id_card")
       .inner-group
         label(class="inner-label" for="dob") Ngày sinh
         input(type="date" id="dob" name="dob")
@@ -23,7 +23,7 @@ block main
           option(value="female") Nữ
       .inner-group
         label(class="inner-label" for="phone") Số điện thoại
-        input(type="number" id="phone" name="phone")
+        input(type="text" id="phone" name="phone")
       .inner-group
         label(class="inner-label" for="email") Email
         input(type="email" id="email" name="email")
@@ -35,6 +35,9 @@ block main
       .inner-group
         label(class="inner-label" for="salary") Lương 
         input(type="text" id="salary" name="salary" inputmode="numeric" autocomplete="off")
+      .inner-group
+        label(class="inner-label" for="start_date") Ngày bắt đầu làm việc
+        input(type="date" id="start_date" name="start_date")
       .inner-group
         label(class="inner-label" for="role") Đang làm cho chi nhánh
          select(id="branch" name="branch")

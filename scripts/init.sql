@@ -102,7 +102,6 @@ CREATE TABLE Branch
 	address NVARCHAR(100) NOT NULL,
 	phone_number CHAR(11) NOT NULL,
 	branch_status VARCHAR(8) CHECK(branch_status in ('active', 'inactive')),
-	deleted BIT DEFAULT 0,
 	open_time TIME(0),
 	close_time TIME(0),
 );
