@@ -1157,7 +1157,6 @@ a {
   padding: 18px 22px;
 }
 
-
 .section-8 form .inner-two-col {
   grid-column: span 2;
 }
@@ -1596,7 +1595,7 @@ a {
   background: #fff;
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   margin-bottom: 30px;
 }
 
@@ -1613,7 +1612,8 @@ a {
   gap: 8px;
 }
 
-.inner-label, .mode-label {
+.inner-label,
+.mode-label {
   font-weight: 600;
   font-size: 14px;
   color: #555;
@@ -1645,11 +1645,12 @@ a {
 .btn-group input[type="radio"]:checked + .btn-option {
   background: var(--color-primary); /* Màu tím của bạn */
   color: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Input và Select */
-.form-input, .form-select {
+.form-input,
+.form-select {
   height: 40px;
   padding: 0 12px;
   border: 1px solid #ddd;
@@ -1684,13 +1685,19 @@ a {
   display: flex;
   align-items: center;
   gap: 20px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   border-left: 5px solid transparent;
 }
 
-.summary-card.blue { border-color: #3b82f6; }
-.summary-card.green { border-color: #10b981; }
-.summary-card.orange { border-color: #f59e0b; }
+.summary-card.blue {
+  border-color: #3b82f6;
+}
+.summary-card.green {
+  border-color: #10b981;
+}
+.summary-card.orange {
+  border-color: #f59e0b;
+}
 
 .summary-card .inner-icon {
   width: 50px;
@@ -1703,9 +1710,18 @@ a {
   font-size: 24px;
 }
 
-.summary-card.blue .inner-icon { color: #3b82f6; background: #eff6ff; }
-.summary-card.green .inner-icon { color: #10b981; background: #ecfdf5; }
-.summary-card.orange .inner-icon { color: #f59e0b; background: #fffbeb; }
+.summary-card.blue .inner-icon {
+  color: #3b82f6;
+  background: #eff6ff;
+}
+.summary-card.green .inner-icon {
+  color: #10b981;
+  background: #ecfdf5;
+}
+.summary-card.orange .inner-icon {
+  color: #f59e0b;
+  background: #fffbeb;
+}
 
 .summary-card .inner-value {
   font-size: 24px;
@@ -1719,11 +1735,12 @@ a {
 }
 
 /* --- Table & Chart --- */
-.chart-section, .table-section {
+.chart-section,
+.table-section {
   background: #fff;
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   margin-bottom: 30px;
 }
 
@@ -1733,7 +1750,8 @@ a {
   margin-top: 15px;
 }
 
-.table-data th, .table-data td {
+.table-data th,
+.table-data td {
   padding: 12px 15px;
   border-bottom: 1px solid #eee;
   text-align: left;
@@ -1745,8 +1763,13 @@ a {
   color: #444;
 }
 
-.mb-30 { margin-bottom: 30px; }
-.text-bold { font-weight: 700; color: var(--color-primary); }
+.mb-30 {
+  margin-bottom: 30px;
+}
+.text-bold {
+  font-weight: 700;
+  color: var(--color-primary);
+}
 
 /* --- 1. Filter Control --- */
 /* (Dùng lại style .card-control cũ, thêm style cho toggle button) */
@@ -1758,7 +1781,9 @@ a {
   border: 1px solid #e5e7eb;
 }
 
-.btn-group-toggle input { display: none; }
+.btn-group-toggle input {
+  display: none;
+}
 
 .btn-group-toggle .btn-option {
   padding: 8px 16px;
@@ -1773,7 +1798,7 @@ a {
 .btn-group-toggle input:checked + .btn-option {
   background-color: var(--color-primary);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 /* --- 2. Summary Cards (KPI) --- */
@@ -1788,16 +1813,22 @@ a {
   background: #fff;
   padding: 24px;
   border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
   display: flex;
   align-items: center;
   gap: 20px;
   border-left: 4px solid transparent;
 }
 
-.summary-card.purple { border-left-color: var(--color-primary); }
-.summary-card.blue   { border-left-color: #00cfe8; }
-.summary-card.orange { border-left-color: #ff9f43; }
+.summary-card.purple {
+  border-left-color: var(--color-primary);
+}
+.summary-card.blue {
+  border-left-color: #00cfe8;
+}
+.summary-card.orange {
+  border-left-color: #ff9f43;
+}
 
 .summary-card .inner-icon {
   width: 56px;
@@ -1809,16 +1840,46 @@ a {
   font-size: 24px;
 }
 /* Màu nền nhạt cho icon */
-.summary-card.purple .inner-icon { background: rgba(69, 2, 199, 0.1); color: var(--color-primary); }
-.summary-card.blue .inner-icon   { background: rgba(0, 207, 232, 0.1); color: #00cfe8; }
-.summary-card.orange .inner-icon { background: rgba(255, 159, 67, 0.1); color: #ff9f43; }
+.summary-card.purple .inner-icon {
+  background: rgba(69, 2, 199, 0.1);
+  color: var(--color-primary);
+}
+.summary-card.blue .inner-icon {
+  background: rgba(0, 207, 232, 0.1);
+  color: #00cfe8;
+}
+.summary-card.orange .inner-icon {
+  background: rgba(255, 159, 67, 0.1);
+  color: #ff9f43;
+}
 
-.summary-card .inner-content { flex: 1; }
-.summary-card .inner-label { font-size: 14px; color: #82868b; margin-bottom: 4px; }
-.summary-card .inner-value { font-size: 24px; font-weight: 700; color: #333; margin-bottom: 4px; }
-.summary-card .inner-trend { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
-.summary-card .inner-trend.up { color: #28c76f; }   /* Xanh lá tăng trưởng */
-.summary-card .inner-trend.down { color: #ea5455; } /* Đỏ sụt giảm */
+.summary-card .inner-content {
+  flex: 1;
+}
+.summary-card .inner-label {
+  font-size: 14px;
+  color: #82868b;
+  margin-bottom: 4px;
+}
+.summary-card .inner-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+.summary-card .inner-trend {
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.summary-card .inner-trend.up {
+  color: #28c76f;
+} /* Xanh lá tăng trưởng */
+.summary-card .inner-trend.down {
+  color: #ea5455;
+} /* Đỏ sụt giảm */
 
 /* --- 3. Chart Grid (Biểu đồ) --- */
 .chart-grid {
@@ -1832,7 +1893,7 @@ a {
   background: #fff;
   padding: 20px;
   border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
 .chart-header {
@@ -1844,16 +1905,28 @@ a {
   border-bottom: 1px solid #f0f0f0;
 }
 
-.chart-title { font-size: 18px; font-weight: 600; color: #333; margin: 0; }
-.chart-title i { margin-right: 8px; color: var(--color-primary); }
-.chart-body { position: relative; height: 300px; width: 100%; }
+.chart-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+.chart-title i {
+  margin-right: 8px;
+  color: var(--color-primary);
+}
+.chart-body {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
 
 /* --- 4. Table Section --- */
 .table-section {
   background: #fff;
   padding: 24px;
   border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
 .table-header {
@@ -1863,7 +1936,12 @@ a {
   margin-bottom: 20px;
 }
 
-.table-title { font-size: 18px; font-weight: 600; margin: 0; color: var(--color-primary); }
+.table-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-primary);
+}
 
 .btn-export {
   background: #28c76f; /* Màu xanh excel */
@@ -1879,10 +1957,26 @@ a {
   gap: 6px;
 }
 
-.table-data { width: 100%; border-collapse: collapse; }
-.table-data th { background: #f8f8f8; text-align: left; padding: 12px 16px; font-weight: 600; color: #5e5873; }
-.table-data td { padding: 12px 16px; border-bottom: 1px solid #ebe9f1; color: #6e6b7b; font-size: 14px; }
-.table-data tr:hover { background-color: #fafafa; }
+.table-data {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table-data th {
+  background: #f8f8f8;
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: #5e5873;
+}
+.table-data td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #ebe9f1;
+  color: #6e6b7b;
+  font-size: 14px;
+}
+.table-data tr:hover {
+  background-color: #fafafa;
+}
 
 /* Dòng tổng kết cuối bảng */
 .table-data tr.row-total td {
@@ -1894,9 +1988,17 @@ a {
 
 /* Responsive */
 @media (max-width: 991.98px) {
-  .row-summary { grid-template-columns: 1fr; gap: 15px; }
-  .chart-grid { grid-template-columns: 1fr; } /* Xuống dòng biểu đồ */
-  .chart-body { height: auto; min-height: 250px; }
+  .row-summary {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  } /* Xuống dòng biểu đồ */
+  .chart-body {
+    height: auto;
+    min-height: 250px;
+  }
 }
 /* end doanh thu */
 /* Trang chi tiết sản phẩm */
@@ -2131,5 +2233,36 @@ a {
 
   .manage-product-page .type-content h2 {
     font-size: 1rem;
+  }
+}
+
+.form-account .inner-row {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 30px;
+}
+
+.form-account .inner-row .inner-group {
+  margin-bottom: 0;
+}
+
+.form-account .inner-row .inner-group.inner-half {
+  flex: 1;
+  min-width: 0; /* Prevents flex items from overflowing */
+}
+
+.form-account .inner-row .inner-group.inner-half .inner-control {
+  width: 100%;
+}
+
+/* Responsive: Stack vertically on smaller screens */
+@media (max-width: 767.98px) {
+  .form-account .inner-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-account .inner-row .inner-group {
+    margin-bottom: 30px;
   }
 }

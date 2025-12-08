@@ -655,7 +655,6 @@ if (staffEditForm) {
         errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
       },
     ])
-
     .addField("#email", [
       {
         rule: "required",

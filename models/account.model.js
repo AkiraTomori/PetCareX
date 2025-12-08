@@ -41,22 +41,24 @@ module.exports.countEmailByBase = async (baseEmail) => {
   return result.recordset[0].cnt; // chỉ trả về số lượng
 };
 
-module.exports.insertAccount = async (accountData) => {
-  const db = await getDb();
-  await db
-    .request()
-    .input("account_id", sql.Int, accountData.account_id)
-    .input("email", sql.VarChar, accountData.email)
-    .input("password", sql.VarChar, accountData.password).query(`
-      INSERT INTO Account (account_id, email, password)
-      VALUES (@account_id, @email, @password); 
-    `);
-};
+module.exports.registerUser = async (userData) => {
+  try {
+    const db = await getDb();
 
-module.exports.getMaxAccountId = async () => {
-  const db = await getDb();
-  const result = await db
-    .request()
-    .query(` Select MAX(account_id) AS maxId FROM Account; `);
-  return result.recordset[0].maxId;
+    await db
+      .request()
+      .input("email", sql.VarChar, userData.email)
+      .input("password", sql.VarChar, userData.password)
+      .input("citizen_id_card", sql.Char, userData.citizen_id_card) // Thêm dòng này
+      .input("phone_number", sql.Char, userData.phone_number)
+      .input("full_name", sql.NVarChar, userData.full_name)
+      .input("gender", sql.NVarChar, userData.gender)
+      .input("date_of_birth", sql.Date, userData.date_of_birth) // Thêm dòng này
+      .execute("sp_RegisterUser");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Lỗi registerUser:", error);
+    throw error;
+  }
 };

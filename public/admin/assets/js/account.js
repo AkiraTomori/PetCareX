@@ -95,6 +95,30 @@ if (registerForm) {
         errorMessage: "Họ tên không được vượt quá 50 ký tự!",
       },
     ])
+    .addField("#cccd", [
+      { rule: "required", errorMessage: "Vui lòng nhập căn cước công dân" },
+      {
+        validator: (value) => /^\d{12}$/.test(value.trim()),
+        errorMessage: "Căn cước công dân phải đúng 12 chữ số",
+      },
+    ])
+    .addField("#dob", [
+      { rule: "required", errorMessage: "Vui lòng chọn ngày sinh!" },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
+        },
+        errorMessage: "Ngày sinh không hợp lệ!",
+      },
+    ])
+    .addField("#phone", [
+      { rule: "required", errorMessage: "Vui lòng nhập số điện thoại" },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
     .addField("#email", [
       {
         rule: "required",
@@ -131,22 +155,27 @@ if (registerForm) {
         errorMessage: "Mật khẩu phải chứa ít nhất một ký tự đặc biệt!",
       },
     ])
-    .addField("#agree", [
-      {
-        rule: "required",
-        errorMessage: "Bạn phải đồng ý với các điều khoản và điều kiện!",
-      },
-    ])
+
     .onSuccess((event) => {
       const fullName = event.target.fullName.value;
       const email = event.target.email.value;
       const password = event.target.password.value;
+      const cccd = event.target.cccd.value;
+      const dob = event.target.dob.value;
+      const phone = event.target.phone.value;
+      const gender = event.target.gender.value;
 
       const finalData = {
         full_name: fullName,
         email: email,
         password: password,
+        citizen_id_card: cccd,
+        date_of_birth: dob,
+        phone_number: phone,
+        gender: gender,
       };
+
+      console.log(finalData);
 
       fetch("/account/register", {
         method: "POST",

@@ -4,7 +4,7 @@ const productModel = require("../../models/product.model");
 
 // ========== CONTROLLERS ==========
 
-module.exports.buyProduct = async (req, res) => {
+module.exports.product = async (req, res) => {
   try {
     const limit = 4;
     const page = parseInt(req.query.page || "1", 10);

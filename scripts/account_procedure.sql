@@ -327,3 +327,67 @@ BEGIN
 END;
 GO
 
+
+CREATE  PROCEDURE sp_RegisterUser
+    @email VARCHAR(70),
+    @password VARCHAR(250),
+    @citizen_id_card CHAR(12), 
+    @phone_number CHAR(10),    
+    @full_name NVARCHAR(50),
+    @gender NVARCHAR(3),       
+    @date_of_birth DATE       
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @new_account_id INT;
+    
+    DECLARE @DEFAULT_ROLE VARCHAR(10) = 'R06';      
+    DECLARE @DEFAULT_MEMBERSHIP VARCHAR(10) = 'MS01'; 
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- Check CCCD/CMND
+        IF EXISTS (SELECT 1 FROM Account WHERE citizen_id_card = @citizen_id_card)
+            RAISERROR(N'Số CCCD/CMND này đã được đăng ký.', 16, 1);
+
+        IF EXISTS (SELECT 1 FROM Customer WHERE phone_number = @phone_number AND account_id IS NOT NULL)
+            RAISERROR(N'Số điện thoại này đã gắn với một tài khoản khác.', 16, 1);
+
+        INSERT INTO Account (email, password, citizen_id_card, gender, date_of_birth, role_id, created_at)
+        VALUES (@email, @password, @citizen_id_card, @gender, @date_of_birth, @DEFAULT_ROLE, SYSUTCDATETIME());
+
+        SET @new_account_id = SCOPE_IDENTITY();
+
+        IF EXISTS (SELECT 1 FROM Customer WHERE phone_number = @phone_number)
+        BEGIN
+            UPDATE Customer
+            SET 
+                account_id = @new_account_id,
+                full_name = @full_name -- Cập nhật tên mới nhất khách nhập
+            WHERE phone_number = @phone_number;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO Customer (full_name, phone_number, account_id)
+            VALUES (@full_name, @phone_number, @new_account_id);
+        END
+
+        INSERT INTO CustomerAccount (account_id, loyalty)
+        VALUES (@new_account_id, 0); -- Mặc định 0 điểm
+
+        INSERT INTO MembershipHistory (membership_id, account_id, [year])
+        VALUES (@DEFAULT_MEMBERSHIP, @new_account_id, GETDATE());
+
+        COMMIT TRANSACTION;
+
+        -- Trả về ID để FE biết
+        SELECT @new_account_id AS new_account_id;
+
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR (@ErrorMessage, 16, 1);
+    END CATCH
+END;
