@@ -1,4 +1,5 @@
-import * as invoiceModel from "../../models/invoice.model.js";
+const invoiceModel = require("../../models/invoice.model");
+
 module.exports.inoculationList = (req, res) => {
   res.render("admin/pages/order-inoculation-list.pug", {
     pageTitle: "Quản lý đơn vaccine",
@@ -18,10 +19,11 @@ module.exports.productList = async (req, res) => {
   });
 };
 
-module.exports.productDetail = (req, res) => {
+module.exports.productDetail = async (req, res) => {
   const orderId = req.params.id;
   res.render("admin/pages/order-product-detail.pug", {
     pageTitle: `Chi tiết đơn hàng #${orderId}`,
     orderId: orderId,
+    products: await invoiceModel.findAllInvoiceProducts(orderId),
   });
 };

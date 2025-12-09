@@ -9,7 +9,7 @@ block main
       .container-fluid
         .d-flex.justify-content-between.align-items-center
           div
-            h1.box-title Chi tiết đơn hàng #DH001
+            h1.box-title Chi tiết đơn hàng ##{orderId}
        
           .action-buttons
             button.btn.btn-outline-primary
@@ -27,6 +27,7 @@ block main
             .info-card
               h5.card-title
                 <i class="fa-solid fa-user"></i> Thông tin khách hàng
+              // TODO: sau này truyền customer từ controller vào
               .info-row
                 span.label Họ tên:
                 span.value Nguyễn Văn A
@@ -46,7 +47,8 @@ block main
                 <i class="fa-solid fa-shopping-cart"></i> Thông tin đơn hàng
               .info-row
                 span.label Mã đơn:
-                span.value.fw-bold #DH001
+                span.value.fw-bold ##{orderId}
+              // TODO: sau này truyền branch, date, staff, status từ controller
               .info-row
                 span.label Chi nhánh:
                 span.value CN TP.HCM - Quận 1
@@ -65,6 +67,12 @@ block main
     .section-8.mt-4
       .container-fluid
         .product-details
+          //- Chuẩn bị 3 mảng theo product_type
+          - const _products = products || [];
+          - const foods = _products.filter(p => p.product_type === 'food');
+          - const medicines = _products.filter(p => p.product_type === 'medicine');
+          - const accessories = _products.filter(p => p.product_type === 'accessory');
+
           h5.section-title
             <i class="fa-solid fa-box"></i> Chi tiết sản phẩm
 
@@ -91,34 +99,29 @@ block main
                     th Hạn sử dụng
                     th.text-end Thành tiền
                 tbody
-                  tr
-                    td.text-center 1
-                    td F001
-                    td Hạt Royal Canin 1kg
-                    td 2 tháng
-                    td 12 tháng
-                    td Chó
-                    td Poodle
-                    td 1kg
-                    td 250,000đ
-                    td.text-center 2
-                    td 01/10/2024
-                    td 01/10/2025
-                    td.text-end.fw-bold 500,000đ
-                  tr
-                    td.text-center 2
-                    td F002
-                    td Pate Whiskas vị cá ngừ
-                    td 3 tháng
-                    td 24 tháng
-                    td Mèo
-                    td Munchkin
-                    td 400g
-                    td 35,000đ
-                    td.text-center 5
-                    td 15/11/2024
-                    td 15/11/2025
-                    td.text-end.fw-bold 175,000đ
+                  if foods.length
+                    each item, idx in foods
+                      tr
+                        td.text-center #{idx + 1}
+                        // TODO: chỉnh lại field cho đúng với bảng Product/Food
+                        td #{item.product_id}
+                        td #{item.product_name}
+                        td #{item.food_min_age} tháng
+                        td #{item.food_max_age} tháng
+                        td #{item.food_species}
+                        td #{item.food_breed}
+                        td #{item.food_weight}
+                        td
+                          | #{Number(item.unit_price || 0).toLocaleString('vi-VN')}đ
+                        td.text-center #{item.quantity}
+                        td #{item.mfg_date}
+                        td #{item.exp_date}
+                        td.text-end.fw-bold
+                          - const foodTotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
+                          | #{foodTotal.toLocaleString('vi-VN')}đ
+                  else
+                    tr
+                      td(colspan="13").text-center.text-muted Không có sản phẩm thức ăn trong đơn hàng này.
 
           //- Thuốc (Medicine)
           .product-category.mb-4
@@ -143,34 +146,28 @@ block main
                     th Hạn sử dụng
                     th.text-end Thành tiền
                 tbody
-                  tr
-                    td.text-center 1
-                    td M001
-                    td Thuốc tẩy giun Drontal
-                    td 1 tháng
-                    td 120 tháng
-                    td Chó, Mèo
-                    td Tất cả
-                    td Đức
-                    td 75,000đ
-                    td.text-center 2
-                    td 05/09/2024
-                    td 05/09/2026
-                    td.text-end.fw-bold 150,000đ
-                  tr
-                    td.text-center 2
-                    td M002
-                    td Vitamin tổng hợp PetVit
-                    td 2 tháng
-                    td 144 tháng
-                    td Chó
-                    td Tất cả
-                    td Mỹ
-                    td 120,000đ
-                    td.text-center 1
-                    td 20/08/2024
-                    td 20/08/2026
-                    td.text-end.fw-bold 120,000đ
+                  if medicines.length
+                    each item, idx in medicines
+                      tr
+                        td.text-center #{idx + 1}
+                        td #{item.product_id}
+                        td #{item.product_name}
+                        td #{item.med_min_age} tháng
+                        td #{item.med_max_age} tháng
+                        td #{item.med_species}
+                        td #{item.med_breed}
+                        td #{item.med_origin}
+                        td
+                          | #{Number(item.unit_price || 0).toLocaleString('vi-VN')}đ
+                        td.text-center #{item.quantity}
+                        td #{item.mfg_date}
+                        td #{item.exp_date}
+                        td.text-end.fw-bold
+                          - const medTotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
+                          | #{medTotal.toLocaleString('vi-VN')}đ
+                  else
+                    tr
+                      td(colspan="13").text-center.text-muted Không có sản phẩm thuốc trong đơn hàng này.
 
           //- Phụ kiện (Accessory)
           .product-category.mb-4
@@ -191,43 +188,32 @@ block main
                     th Số lượng
                     th.text-end Thành tiền
                 tbody
-                  tr
-                    td.text-center 1
-                    td A001
-                    td Dây dắt thú cưng
-                    td Da tổng hợp
-                    td Đen
-                    td M (1.5m)
-                    td 100,000đ
-                    td.text-center 1
-                    td.text-end.fw-bold 100,000đ
-                  tr
-                    td.text-center 2
-                    td A002
-                    td Áo khoác cho chó
-                    td Vải cotton
-                    td Đỏ
-                    td L
-                    td 180,000đ
-                    td.text-center 1
-                    td.text-end.fw-bold 180,000đ
-                  tr
-                    td.text-center 3
-                    td A003
-                    td Bát ăn inox đôi
-                    td Inox 304
-                    td Bạc
-                    td 15cm
-                    td 85,000đ
-                    td.text-center 2
-                    td.text-end.fw-bold 170,000đ
+                  if accessories.length
+                    each item, idx in accessories
+                      tr
+                        td.text-center #{idx + 1}
+                        td #{item.product_id}
+                        td #{item.product_name}
+                        td #{item.acc_material}
+                        td #{item.acc_color}
+                        td #{item.acc_size}
+                        td
+                          | #{Number(item.unit_price || 0).toLocaleString('vi-VN')}đ
+                        td.text-center #{item.quantity}
+                        td.text-end.fw-bold
+                          - const accTotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
+                          | #{accTotal.toLocaleString('vi-VN')}đ
+                  else
+                    tr
+                      td(colspan="9").text-center.text-muted Không có phụ kiện trong đơn hàng này.
 
-    //- Tổng tiền
+    //- Tổng tiền (TODO: có thể tính tổng từ products)
     .section-8.mt-4.mb-5
       .container-fluid
         .row.justify-content-center
           .col-md-4
             .total-card
+              // TODO: sau này truyền subtotal, discount, vat, grandTotal từ controller
               .total-row
                 span Tạm tính:
                 span 1,395,000đ

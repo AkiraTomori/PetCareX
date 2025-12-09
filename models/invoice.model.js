@@ -17,3 +17,20 @@ module.exports.findAllProductInvoices = async () => {
   return result.recordset;
 };
 
+module.exports.findAllInvoiceProducts = async (invoiceId) => {
+  const db = await getDb();
+  const result = await db.request().query(`
+        SELECT *
+        FROM ProductInvoiceDetail AS PID
+        JOIN Product AS P
+            ON PID.product_id = P.product_id
+        JOIN Food AS F
+            ON P.product_id = F.product_id
+        JOIN Medicine AS M
+            ON P.product_id = M.product_id
+        JOIN Accessory AS A
+            ON P.product_id = A.product_id
+        WHERE PID.invoice_id = ${invoiceId}
+    `);
+  return result.recordset;
+};

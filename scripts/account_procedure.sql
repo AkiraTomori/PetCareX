@@ -8,6 +8,7 @@ BEGIN
     WHERE email = @Email;
 END;
 
+GO
 
 CREATE PROCEDURE sp_VerifyAdminToken
     @Email VARCHAR(70),
@@ -25,7 +26,7 @@ BEGIN
         AND A.account_id = @AccountId;
 END;
 
-
+GO
 
 CREATE FUNCTION dbo.fn_GetManagerIDByBranch (@BranchId VARCHAR(10))
 RETURNS INT
