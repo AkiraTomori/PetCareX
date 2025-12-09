@@ -3,11 +3,10 @@ import string
 import datetime
 
 # ===================== CONFIG: NUMBER OF ROWS PER TABLE =====================
-# Với các bảng dimension có seed cố định (Role, Branch, Service, Membership, Species,
-# Disease, ExaminationType), các biến *_EXTRA là số dòng SINH THÊM ngoài seed mặc định.
+# Dimension giữ vừa phải, Fact chính (Booking / Invoice / Tiêm) ~ 70k để minh hoạ hiệu năng
 
-NUM_ROLE_EXTRA = 0              # 6 role mặc định là đủ
-NUM_ACCOUNT = 7800              # >= NUM_STAFF + NUM_CUSTOMER
+NUM_ROLE_EXTRA = 0
+NUM_ACCOUNT = 4500              # >= NUM_STAFF + NUM_CUSTOMER (150 + 4000 = 4150)
 
 NUM_MEMBERSHIP_EXTRA = 0
 NUM_SPECIES_EXTRA = 0
@@ -17,55 +16,57 @@ NUM_DISEASE_EXTRA = 0
 NUM_EXAMTYPE_EXTRA = 0
 
 # Vaccine / gói / sản phẩm
-NUM_VACCINE = 500               # 500 loại vaccine
-NUM_VACCINE_PACKAGE = 200       # 200 gói vaccine
-NUM_PRODUCT = 500               # 500 sản phẩm
+NUM_VACCINE = 100               # 100 loại vaccine
+NUM_VACCINE_PACKAGE = 30        # 30 gói vaccine
+NUM_PRODUCT = 100               # ~100 sản phẩm (food/medicine/accessory)
 
 # Khách hàng & hội viên
-NUM_CUSTOMER = 7000             # BẢNG LỚN 1
+NUM_CUSTOMER = 4000             # ~400 khách/chi nhánh (10 chi nhánh)
 NUM_CUSTOMER_ACCOUNT_EXTRA = 0
-NUM_MEMBERSHIP_HISTORY = 10000
+NUM_MEMBERSHIP_HISTORY = 8000   # ~2 bản ghi/khách (các năm khác nhau)
 
 # Nhân sự
-NUM_STAFF = 800                 # 800 nhân viên cho 10 chi nhánh
-NUM_VETERINARIAN = 400          # 400 bác sĩ thú y (sẽ min với NUM_STAFF nếu cần)
+NUM_STAFF = 150                 # ~15 nhân viên/chi nhánh
+NUM_VETERINARIAN = 90           # ~60% là bác sĩ (script sẽ min với số staff)
 
 # Chi tiết sản phẩm
-NUM_FOOD = 1500
-NUM_MEDICINE = 2000
-NUM_ACCESSORY = 1500
+NUM_FOOD = 200
+NUM_MEDICINE = 300
+NUM_ACCESSORY = 100
 
 # Dịch vụ tại chi nhánh
-NUM_BRANCH_SERVICE = 30         # 10 chi nhánh * 3 dịch vụ = max 30
+NUM_BRANCH_SERVICE = 30         # gần như mỗi chi nhánh có đủ 3 dịch vụ
 
 # Liên kết vaccine - gói / chi nhánh
-NUM_VACCINE_PACKAGE_ITEM = 3000
-NUM_VACCINE_BRANCH = 3000
+NUM_VACCINE_PACKAGE_ITEM = 12   # tổng số mũi trong gói
+NUM_VACCINE_BRANCH = 500        # nhiều vaccine được phân bổ cho nhiều chi nhánh
 
 # Điều động nhân sự
-NUM_TRANSFER_HISTORY = 20000
+NUM_TRANSFER_HISTORY = 150      # lịch sử điều động ở mức vừa phải
 
 # Thú cưng & đặt lịch
-NUM_PET = 10000
-NUM_BOOKING = 40000             # BẢNG LỚN 2
+NUM_PET = 7000                  # ~1.75 thú/khách
+NUM_BOOKING = 70000             # BẢNG LỚN 1 (đặt lịch rất nhiều: khám, tiêm, mua hàng online)
 
 # Khám & tiêm
-NUM_MEDICAL_EXAMINATION = 20000
-NUM_MEDICAL_EXAMINATION_TYPE = 30000
-NUM_INOCULATION = 20000
-NUM_VACCINE_INOCULATION = 70000       # BẢNG LỚN 3 (log tiêm lẻ)
+NUM_MEDICAL_EXAMINATION = 30000         # ~1/3 booking là khám
+NUM_MEDICAL_EXAMINATION_TYPE = 50000    # mỗi lần khám 1–2 loại dịch vụ
+NUM_INOCULATION = 25000                 # nhiều booking tiêm phòng
+NUM_VACCINE_INOCULATION = 15000         # log tiêm lẻ ~ 15k
 
 # Hoá đơn & chi tiết hoá đơn
-NUM_INVOICE = 70000                   # BẢNG LỚN 4
-NUM_PRODUCT_INVOICE_DETAIL = 30000
-NUM_MEDICAL_EXAM_INVOICE_DETAIL = 20000
-NUM_INOCULATION_SINGLE_DETAIL = 20000
-NUM_INOCULATION_PACKAGE_DETAIL = 5000
-NUM_INOCULATION_PACKAGE_SHOT = 1000   # BẢNG LỚN 5 (tiêm theo gói)
+NUM_INVOICE = 70000                     # BẢNG LỚN 3 (nhiều đơn online + gói tiêm)
+NUM_PRODUCT_INVOICE_DETAIL = 40000      # đủ to để test
+NUM_MEDICAL_EXAM_INVOICE_DETAIL = 30000
+NUM_INOCULATION_SINGLE_DETAIL = 25000
+NUM_INOCULATION_PACKAGE_DETAIL = 30000
+NUM_INOCULATION_PACKAGE_SHOT = 20000    # BẢNG LỚN 4 (tiêm theo gói ~ 20k)
 
 # Đánh giá dịch vụ
-NUM_FEEDBACK = 7000                   # BẢNG LỚN 6
-NUM_STAFF_FEEDBACK = 7000             # BẢNG LỚN 7
+NUM_FEEDBACK = 100                      # ~rất ít feedback
+NUM_STAFF_FEEDBACK = 100
+
+
 
 # ===================== HELPERS =====================
 
@@ -119,6 +120,25 @@ sql_lines = []
 def add(line: str = ""):
     sql_lines.append(line)
 
+def write_multi_insert(table: str, columns, values_rows, identity=False, batch_size=500):
+    """
+    values_rows: list string dạng '(..., ..., ...)'
+    """
+    if not values_rows:
+        return
+    cols = ", ".join(columns)
+    if identity:
+        add(f"SET IDENTITY_INSERT {table} ON;")
+    for i in range(0, len(values_rows), batch_size):
+        chunk = values_rows[i:i+batch_size]
+        add(f"INSERT INTO {table} ({cols}) VALUES")
+        add("    " + ",\n    ".join(chunk) + ";")
+        add("")
+    if identity:
+        add(f"SET IDENTITY_INSERT {table} OFF;")
+    add("")
+
+
 # ===================== FIXED SEED DIMENSION DATA =====================
 
 # Known IDs for fixed dimension tables
@@ -147,6 +167,7 @@ VALUES
     ('R04', N'Nhân viên tiếp tân', 'RECEPTIONIST', N'Tiếp đón, đặt lịch hẹn và thu ngân dịch vụ'),
     ('R05', N'Nhân viên bán hàng', 'SALES', N'Bán hàng hóa, phụ kiện và thức ăn'),
     ('R06', N'Khách hàng', 'CUSTOMER', N'Khách hàng sử dụng dịch vụ');""")
+add("")
 
 # ---- Branch (fixed) ----
 add("""INSERT INTO Branch
@@ -161,7 +182,8 @@ VALUES
     ('B07', N'PetCare Branch - Đồng Nai', N'78 Phạm Văn Thuận, TP Biên Hòa, Đồng Nai', '0251123456', 'active', '08:00', '21:00'),
     ('B08', N'PetCare - Khánh Hòa', N'234 Trần Phú, TP Nha Trang, Khánh Hòa', '0258123456', 'active', '08:00', '21:00'),
     ('B09', N'PetCare - Nghệ An', N'67 Lê Lợi, TP Vinh, Nghệ An', '0238123456', 'active', '08:00', '21:00'),
-    ('B10', N'PetCare Branch - Thừa Thiên Huế', N'90 Hùng Vương, TP Huế, Thừa Thiên Huế', '0234123456', 'active', '08:00', '21:00');""")
+    ('B10', N'PetCare Branch - Thừa Thiên Huế', N'90 Hùng Vương, TP Huế, Thừa Thiên Huế', '0234123456', 'active', '21:00', '21:00');""".replace("'21:00', '21:00'", "'08:00', '21:00'"))
+add("")
 
 # ---- Service (fixed) ----
 add("""INSERT INTO Service
@@ -170,6 +192,7 @@ VALUES
     ('SV01', N'Khám bệnh', N'Dịch vụ khám sức khỏe thú cưng'),
     ('SV02', N'Tiêm phòng', N'Dịch vụ tiêm vaccine'),
     ('SV03', N'Bán hàng', N'Dịch vụ mua bán phụ kiện');""")
+add("")
 
 # ---- Membership (fixed) ----
 add("""INSERT INTO Membership
@@ -178,6 +201,7 @@ VALUES
     ('MS01', N'Basic', 0, 0),
     ('MS02', N'Friendly', 5000000, 3000000),
     ('MS03', N'VIP', 12000000, 8000000);""")
+add("")
 
 # ---- Species (fixed) ----
 add("""INSERT INTO Species
@@ -188,6 +212,7 @@ VALUES
     ('SP03', N'Thỏ', N'Thỏ cảnh'),
     ('SP04', N'Chim', N'Vẹt, Yến phụng'),
     ('SP05', N'Chuột', N'Hamster');""")
+add("")
 
 # ---- Disease (fixed) ----
 add("""INSERT INTO Disease
@@ -203,6 +228,7 @@ VALUES
     ('D08', N'Tiêu chảy', N'Rối loạn tiêu hóa'),
     ('D09', N'Dại', N'Rabies'),
     ('D10', N'Sỏi niệu', N'Tắc nghẽn đường tiểu');""")
+add("")
 
 # ---- ExaminationType (fixed) ----
 add("""INSERT INTO ExaminationType
@@ -218,21 +244,31 @@ VALUES
     ('ET08', N'Lấy cao răng', 'CAORANG', 500000),
     ('ET09', N'Triệt sản Đực', 'TRIETSAN_D', 800000),
     ('ET10', N'Triệt sản Cái', 'TRIETSAN_C', 1200000);""")
-
-add('')
+add("")
 
 # ===================== EXTRA DIMENSION ROWS (optional) =====================
 
 # Extra Role rows
 next_role_index = 7
+extra_role_values = []
 for _ in range(NUM_ROLE_EXTRA):
     rid = f"R{next_role_index:02d}"
     role_ids.append(rid)
     next_role_index += 1
-    add(f"INSERT INTO Role (role_id, role_name, role_code, role_description) VALUES ('{rid}', {sql_str('Vai trò phụ')}, 'ROLE_{rid}', {sql_str('Role sinh thêm')});")
+    extra_role_values.append(
+        f"('{rid}', {sql_str('Vai trò phụ')}, 'ROLE_{rid}', {sql_str('Role sinh thêm')})"
+    )
+if extra_role_values:
+    write_multi_insert(
+        "Role",
+        ["role_id", "role_name", "role_code", "role_description"],
+        extra_role_values,
+        identity=False
+    )
 
 # Extra Branch rows
 next_branch_index = 11
+extra_branch_values = []
 for _ in range(NUM_BRANCH_EXTRA):
     bid = f"B{next_branch_index:02d}"
     branch_ids.append(bid)
@@ -240,47 +276,93 @@ for _ in range(NUM_BRANCH_EXTRA):
     name = f"PetCare Branch {bid}"
     addr = f"{random.randint(1,999)} Đường Tự Sinh, Quận {random.randint(1,12)}, TP HCM"
     phone = rand_phone(11)
-    add(f"INSERT INTO Branch (branch_id, branch_name, address, phone_number, branch_status, open_time, close_time) VALUES ('{bid}', {sql_str(name)}, {sql_str(addr)}, '{phone}', 'active', '08:00', '21:00');")
+    extra_branch_values.append(
+        f"('{bid}', {sql_str(name)}, {sql_str(addr)}, '{phone}', 'active', '08:00', '21:00')"
+    )
+if extra_branch_values:
+    write_multi_insert(
+        "Branch",
+        ["branch_id", "branch_name", "address", "phone_number", "branch_status", "open_time", "close_time"],
+        extra_branch_values,
+        identity=False
+    )
 
 # Extra Service rows
 next_sv_index = 4
+extra_service_values = []
 for _ in range(NUM_SERVICE_EXTRA):
     sid = f"SV{next_sv_index:02d}"
     service_ids.append(sid)
     next_sv_index += 1
     name = f"Dịch vụ {sid}"
     des = f"Dịch vụ phụ {sid}"
-    add(f"INSERT INTO Service (service_id, service_name, service_description) VALUES ('{sid}', {sql_str(name)}, {sql_str(des)});")
+    extra_service_values.append(
+        f"('{sid}', {sql_str(name)}, {sql_str(des)})"
+    )
+if extra_service_values:
+    write_multi_insert(
+        "Service",
+        ["service_id", "service_name", "service_description"],
+        extra_service_values
+    )
 
 # Extra Membership rows
 next_ms_index = 4
+extra_membership_values = []
 for _ in range(NUM_MEMBERSHIP_EXTRA):
     mid = f"MS{next_ms_index:02d}"
     membership_ids.append(mid)
     next_ms_index += 1
     mtype = f"Level {next_ms_index}"
-    add(f"INSERT INTO Membership (membership_id, membership_type, achieve_threshold_year, retain_threshold_year) VALUES ('{mid}', {sql_str(mtype)}, {random.randint(0,15000000)}, {random.randint(0,10000000)});")
+    extra_membership_values.append(
+        f"('{mid}', {sql_str(mtype)}, {random.randint(0,15000000)}, {random.randint(0,10000000)})"
+    )
+if extra_membership_values:
+    write_multi_insert(
+        "Membership",
+        ["membership_id", "membership_type", "achieve_threshold_year", "retain_threshold_year"],
+        extra_membership_values
+    )
 
 # Extra Species rows
 next_sp_index = 6
+extra_species_values = []
 for _ in range(NUM_SPECIES_EXTRA):
     sid = f"SP{next_sp_index:02d}"
     species_ids.append(sid)
     next_sp_index += 1
     name = f"Loài {sid}"
-    add(f"INSERT INTO Species (species_id, species_name, species_description) VALUES ('{sid}', {sql_str(name)}, {sql_str('Loài bổ sung')});")
+    extra_species_values.append(
+        f"('{sid}', {sql_str(name)}, {sql_str('Loài bổ sung')})"
+    )
+if extra_species_values:
+    write_multi_insert(
+        "Species",
+        ["species_id", "species_name", "species_description"],
+        extra_species_values
+    )
 
 # Extra Disease rows
 next_d_index = 11
+extra_disease_values = []
 for _ in range(NUM_DISEASE_EXTRA):
     did = f"D{next_d_index:02d}"
     disease_ids.append(did)
     next_d_index += 1
     name = f"Bệnh {did}"
-    add(f"INSERT INTO Disease (disease_id, disease_name, disease_description) VALUES ('{did}', {sql_str(name)}, {sql_str('Bệnh bổ sung')});")
+    extra_disease_values.append(
+        f"('{did}', {sql_str(name)}, {sql_str('Bệnh bổ sung')})"
+    )
+if extra_disease_values:
+    write_multi_insert(
+        "Disease",
+        ["disease_id", "disease_name", "disease_description"],
+        extra_disease_values
+    )
 
 # Extra ExaminationType rows
 next_et_index = 11
+extra_examtype_values = []
 for _ in range(NUM_EXAMTYPE_EXTRA):
     eid = f"ET{next_et_index:02d}"
     examtype_ids.append(eid)
@@ -288,7 +370,15 @@ for _ in range(NUM_EXAMTYPE_EXTRA):
     name = f"Dịch vụ khám {eid}"
     code = f"CODE{next_et_index}"
     price = random.randint(50000, 1500000)
-    add(f"INSERT INTO ExaminationType (exam_type_id, exam_type_name, exam_type_code, exam_price) VALUES ('{eid}', {sql_str(name)}, '{code}', {price});")
+    extra_examtype_values.append(
+        f"('{eid}', {sql_str(name)}, '{code}', {price})"
+    )
+if extra_examtype_values:
+    write_multi_insert(
+        "ExaminationType",
+        ["exam_type_id", "exam_type_name", "exam_type_code", "exam_price"],
+        extra_examtype_values
+    )
 
 add('')
 
@@ -303,7 +393,6 @@ staff_account_role = {}  # map account_id -> role_id cho Staff
 customer_account_ids = []
 
 customer_role = 'R06'
-
 account_id_counter = 1
 
 # 1) Staff accounts cho bác sĩ (role R03)
@@ -391,15 +480,22 @@ while account_id_counter <= NUM_ACCOUNT:
     })
     account_id_counter += 1
 
+# Account → multi values
 add('-- Account')
-add('SET IDENTITY_INSERT Account ON;')
+acc_values = []
 for acc in accounts:
-    add(
-        "INSERT INTO Account (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id) VALUES (" +
-        f"{acc['account_id']}, {sql_str(acc['email'])}, '{acc['citizen_id_card']}', {sql_str(acc['gender'])}, {format_date(acc['dob'])}, {sql_str(acc['password'])}, '{acc['role_id']}');"
+    acc_values.append(
+        "(" +
+        f"{acc['account_id']}, {sql_str(acc['email'])}, '{acc['citizen_id_card']}', " +
+        f"{sql_str(acc['gender'])}, {format_date(acc['dob'])}, {sql_str(acc['password'])}, '{acc['role_id']}'" +
+        ")"
     )
-add('SET IDENTITY_INSERT Account OFF;')
-add('')
+write_multi_insert(
+    "Account",
+    ["account_id", "email", "citizen_id_card", "gender", "date_of_birth", "password", "role_id"],
+    acc_values,
+    identity=True
+)
 
 # ===================== CUSTOMER & CUSTOMERACCOUNT & MEMBERSHIP HISTORY =====================
 
@@ -419,25 +515,33 @@ for acc_id in customer_account_ids[:NUM_CUSTOMER]:
     customer_id_list.append(customer_id_counter)
     customer_id_counter += 1
 
+# Customer → multi
 add('-- Customer')
-add('SET IDENTITY_INSERT Customer ON;')
+cust_values = []
 for c in customers:
-    add(
-        "INSERT INTO Customer (customer_id, full_name, phone_number, account_id) VALUES (" +
-        f"{c['customer_id']}, {sql_str(c['full_name'])}, '{c['phone_number']}', {c['account_id']});"
+    cust_values.append(
+        f"({c['customer_id']}, {sql_str(c['full_name'])}, '{c['phone_number']}', {c['account_id']})"
     )
-add('SET IDENTITY_INSERT Customer OFF;')
-add('')
+write_multi_insert(
+    "Customer",
+    ["customer_id", "full_name", "phone_number", "account_id"],
+    cust_values,
+    identity=True
+)
 
-# CustomerAccount (match Customer.account_id)
+# CustomerAccount
 customer_accounts = [{'account_id': c['account_id'], 'loyalty': random.randint(0, 1000)} for c in customers]
-
 add('-- CustomerAccount')
+ca_values = []
 for ca in customer_accounts:
-    add(
-        f"INSERT INTO CustomerAccount (account_id, loyalty) VALUES ({ca['account_id']}, {ca['loyalty']});"
+    ca_values.append(
+        f"({ca['account_id']}, {ca['loyalty']})"
     )
-add('')
+write_multi_insert(
+    "CustomerAccount",
+    ["account_id", "loyalty"],
+    ca_values
+)
 
 # MembershipHistory
 mh_rows = set()
@@ -462,12 +566,16 @@ while len(membership_history_rows) < target_mh:
     })
 
 add('-- MembershipHistory')
+mh_values = []
 for r in membership_history_rows:
-    add(
-        "INSERT INTO MembershipHistory (membership_id, account_id, year) VALUES (" +
-        f"'{r['membership_id']}', {r['account_id']}, {format_date(r['year'])});"
+    mh_values.append(
+        f"('{r['membership_id']}', {r['account_id']}, {format_date(r['year'])})"
     )
-add('')
+write_multi_insert(
+    "MembershipHistory",
+    ["membership_id", "account_id", "year"],
+    mh_values
+)
 
 # ===================== STAFF & VETERINARIAN =====================
 
@@ -501,16 +609,22 @@ for s in staff_list:
         s['manage_id'] = str(manager_id)
 
 add('-- Staff')
-add('SET IDENTITY_INSERT Staff ON;')
+staff_values = []
 for s in staff_list:
-    add(
-        "INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id) VALUES (" +
-        f"{s['staff_id']}, {sql_str(s['full_name'])}, {format_date(s['start_date'])}, {s['salary']}, {s['years_of_experience']}, '{s['phone_number']}', {s['manage_id']}, {s['account_id']});"
+    staff_values.append(
+        "(" +
+        f"{s['staff_id']}, {sql_str(s['full_name'])}, {format_date(s['start_date'])}, " +
+        f"{s['salary']}, {s['years_of_experience']}, '{s['phone_number']}', {s['manage_id']}, {s['account_id']}" +
+        ")"
     )
-add('SET IDENTITY_INSERT Staff OFF;')
-add('')
+write_multi_insert(
+    "Staff",
+    ["staff_id", "full_name", "start_date", "salary", "years_of_experience", "phone_number", "manage_id", "account_id"],
+    staff_values,
+    identity=True
+)
 
-# Veterinarian: chỉ chọn Staff có role VET (R03)
+# Veterinarian
 vet_candidate_staff_ids = [
     s['staff_id']
     for s in staff_list
@@ -529,19 +643,23 @@ for sid in vet_staff_ids:
     vets.append({'vet_id': sid, 'degree': degree, 'specialty': specialty})
 
 add('-- Veterinarian')
+vet_values = []
 for v in vets:
-    add(
-        "INSERT INTO Veterinarian (vet_id, degree, specialty) VALUES (" +
-        f"{v['vet_id']}, {sql_str(v['degree'])}, {sql_str(v['specialty'])});"
+    vet_values.append(
+        f"({v['vet_id']}, {sql_str(v['degree'])}, {sql_str(v['specialty'])})"
     )
-add('')
+write_multi_insert(
+    "Veterinarian",
+    ["vet_id", "degree", "specialty"],
+    vet_values
+)
 
 # ===================== VACCINE, VACCINEPACKAGE, PRODUCT & SUBTABLES =====================
 
 # Vaccine
 vaccine_ids = list(range(1, NUM_VACCINE + 1))
 add('-- Vaccine')
-add('SET IDENTITY_INSERT Vaccine ON;')
+vaccine_values = []
 for vid in vaccine_ids:
     name = f"Vaccine {vid}"
     origin = random.choice(["VN", "EU", "US", "JP", "KR"])
@@ -549,42 +667,55 @@ for vid in vaccine_ids:
     expiry_date = entry_date + datetime.timedelta(days=random.randint(180, 730))
     unit_price = random.randint(100000, 800000)
     dosage = random.choice(["1ml", "2ml", "0.5ml"])
-    add(
-        "INSERT INTO Vaccine (vaccine_id, vaccine_name, origin, entry_date, expiry_date, unit_price, vaccine_dosage) VALUES (" +
-        f"{vid}, {sql_str(name)}, {sql_str(origin)}, {format_date(entry_date)}, {format_date(expiry_date)}, {unit_price}, {sql_str(dosage)});"
+    vaccine_values.append(
+        "(" +
+        f"{vid}, {sql_str(name)}, {sql_str(origin)}, {format_date(entry_date)}, " +
+        f"{format_date(expiry_date)}, {unit_price}, {sql_str(dosage)}" +
+        ")"
     )
-add('SET IDENTITY_INSERT Vaccine OFF;')
-add('')
+write_multi_insert(
+    "Vaccine",
+    ["vaccine_id", "vaccine_name", "origin", "entry_date", "expiry_date", "unit_price", "vaccine_dosage"],
+    vaccine_values,
+    identity=True
+)
 
 # VaccinePackage
 vaccine_package_ids = [f"PK{i:03d}" for i in range(1, NUM_VACCINE_PACKAGE + 1)]
 add('-- VaccinePackage')
+vp_values = []
 for vpid in vaccine_package_ids:
     name = f"Gói vắc xin {vpid}"
     discount = round(random.uniform(0.05, 0.3), 2)
-    add(
-        "INSERT INTO VaccinePackage (vaccine_package_id, vaccine_package_name, vaccine_package_discount) VALUES (" +
-        f"'{vpid}', {sql_str(name)}, {discount});"
+    vp_values.append(
+        f"('{vpid}', {sql_str(name)}, {discount})"
     )
-add('')
+write_multi_insert(
+    "VaccinePackage",
+    ["vaccine_package_id", "vaccine_package_name", "vaccine_package_discount"],
+    vp_values
+)
 
 # Product
 product_ids = list(range(1, NUM_PRODUCT + 1))
 product_types = ['food', 'medicine', 'accessory']
 product_type_map = {}
 add('-- Product')
-add('SET IDENTITY_INSERT Product ON;')
+prod_values = []
 for pid in product_ids:
     ptype = random.choice(product_types)
     product_type_map[pid] = ptype
     name = f"Sản phẩm {pid}"
     price = random.randint(50000, 2000000)
-    add(
-        "INSERT INTO Product (product_id, product_name, product_price, product_type) VALUES (" +
-        f"{pid}, {sql_str(name)}, {price}, {sql_str(ptype)});"
+    prod_values.append(
+        f"({pid}, {sql_str(name)}, {price}, {sql_str(ptype)})"
     )
-add('SET IDENTITY_INSERT Product OFF;')
-add('')
+write_multi_insert(
+    "Product",
+    ["product_id", "product_name", "product_price", "product_type"],
+    prod_values,
+    identity=True
+)
 
 # Food / Medicine / Accessory subtables
 food_rows = []
@@ -600,7 +731,6 @@ for pid in product_ids:
             'max_age': random.randint(4, 15),
             'species': random.choice(['Chó', 'Mèo']),
             'breed': random.choice(['Alaska', 'Poodle', 'Ta', 'Anh lông ngắn']),
-            # Food.weight là FLOAT trong DB → dùng số
             'weight': round(random.uniform(1.0, 30.0), 1),
             'entry_date': rand_date(2023, 2025),
             'expiry_date': rand_date(2025, 2027)
@@ -628,28 +758,46 @@ for pid in product_ids:
         accessory_rows.append(row)
 
 add('-- Food')
+food_values = []
 for r in food_rows:
-    add(
-        "INSERT INTO Food (product_id, min_age, max_age, species, breed, weight, entry_date, expiry_date) VALUES (" +
-        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, {r['weight']}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])});"
+    food_values.append(
+        "(" +
+        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, " +
+        f"{r['weight']}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}" +
+        ")"
     )
-add('')
+write_multi_insert(
+    "Food",
+    ["product_id", "min_age", "max_age", "species", "breed", "weight", "entry_date", "expiry_date"],
+    food_values
+)
 
 add('-- Medicine')
+med_values = []
 for r in medicine_rows:
-    add(
-        "INSERT INTO Medicine (product_id, min_age, max_age, species, breed, origin, entry_date, expiry_date) VALUES (" +
-        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, {sql_str(r['origin'])}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])});"
+    med_values.append(
+        "(" +
+        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, " +
+        f"{sql_str(r['origin'])}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}" +
+        ")"
     )
-add('')
+write_multi_insert(
+    "Medicine",
+    ["product_id", "min_age", "max_age", "species", "breed", "origin", "entry_date", "expiry_date"],
+    med_values
+)
 
 add('-- Accessory')
+acc_values = []
 for r in accessory_rows:
-    add(
-        "INSERT INTO Accessory (product_id, material, color, size) VALUES (" +
-        f"{r['product_id']}, {sql_str(r['material'])}, {sql_str(r['color'])}, {sql_str(r['size'])});"
+    acc_values.append(
+        f"({r['product_id']}, {sql_str(r['material'])}, {sql_str(r['color'])}, {sql_str(r['size'])})"
     )
-add('')
+write_multi_insert(
+    "Accessory",
+    ["product_id", "material", "color", "size"],
+    acc_values
+)
 
 # ===================== BRANCHSERVICE, VACCINEPACKAGEITEM, VACCINEBRANCH, TRANSFERHISTORY =====================
 
@@ -669,11 +817,16 @@ while len(branchservice_rows) < target_bs:
     branchservice_rows.append({'branch_id': b, 'service_id': s_id})
 
 add('-- BranchService')
+bs_values = []
 for r in branchservice_rows:
-    add(
-        f"INSERT INTO BranchService (branch_id, service_id) VALUES ('{r['branch_id']}', '{r['service_id']}');"
+    bs_values.append(
+        f"('{r['branch_id']}', '{r['service_id']}')"
     )
-add('')
+write_multi_insert(
+    "BranchService",
+    ["branch_id", "service_id"],
+    bs_values
+)
 
 # VaccinePackageItem
 vpi_rows = set()
@@ -691,11 +844,16 @@ while len(vaccinepackageitem_rows) < target_vpi:
     vaccinepackageitem_rows.append({'vaccine_id': vid, 'vaccine_package_id': vpid})
 
 add('-- VaccinePackageItem')
+vpi_values = []
 for r in vaccinepackageitem_rows:
-    add(
-        f"INSERT INTO VaccinePackageItem (vaccine_id, vaccine_package_id) VALUES ({r['vaccine_id']}, '{r['vaccine_package_id']}');"
+    vpi_values.append(
+        f"({r['vaccine_id']}, '{r['vaccine_package_id']}')"
     )
-add('')
+write_multi_insert(
+    "VaccinePackageItem",
+    ["vaccine_id", "vaccine_package_id"],
+    vpi_values
+)
 
 # VaccineBranch
 vb_rows = set()
@@ -714,29 +872,43 @@ while len(vaccinebranch_rows) < target_vb:
     vaccinebranch_rows.append({'vaccine_id': vid, 'branch_id': bid, 'stock': stock})
 
 add('-- VaccineBranch')
+vb_values = []
 for r in vaccinebranch_rows:
-    add(
-        f"INSERT INTO VaccineBranch (vaccine_id, branch_id, stock) VALUES ({r['vaccine_id']}, '{r['branch_id']}', {r['stock']});"
+    vb_values.append(
+        f"({r['vaccine_id']}, '{r['branch_id']}', {r['stock']})"
     )
-add('')
+write_multi_insert(
+    "VaccineBranch",
+    ["vaccine_id", "branch_id", "stock"],
+    vb_values
+)
 
 # TransferHistory
 transfer_rows = []
 staff_ids = [s['staff_id'] for s in staff_list]
-for _ in range(NUM_TRANSFER_HISTORY):
+th_keys = set()
+while len(transfer_rows) < NUM_TRANSFER_HISTORY:
     sid = random.choice(staff_ids)
     bid = random.choice(branch_ids)
     start = rand_date(2019, 2024)
+    key = (sid, bid, start)
+    if key in th_keys:
+        continue
+    th_keys.add(key)
     end = start + datetime.timedelta(days=random.randint(30, 365))
     transfer_rows.append({'staff_id': sid, 'branch_id': bid, 'start_date': start, 'end_date': end})
 
 add('-- TransferHistory')
+th_values = []
 for r in transfer_rows:
-    add(
-        "INSERT INTO TransferHistory (staff_id, branch_id, start_date, end_date) VALUES (" +
-        f"{r['staff_id']}, '{r['branch_id']}', {format_date(r['start_date'])}, {format_date(r['end_date'])});"
+    th_values.append(
+        f"({r['staff_id']}, '{r['branch_id']}', {format_date(r['start_date'])}, {format_date(r['end_date'])})"
     )
-add('')
+write_multi_insert(
+    "TransferHistory",
+    ["staff_id", "branch_id", "start_date", "end_date"],
+    th_values
+)
 
 # --- SPLIT POINT 1: hết phần base (dim + account + staff + product + transfer) ---
 split1 = len(sql_lines)
@@ -746,7 +918,7 @@ split1 = len(sql_lines)
 # Pet
 pet_ids = list(range(1, NUM_PET + 1))
 add('-- Pet')
-add('SET IDENTITY_INSERT Pet ON;')
+pet_values = []
 for pid in pet_ids:
     name = f"Pet {pid}"
     species_id = random.choice(species_ids)
@@ -755,12 +927,18 @@ for pid in pet_ids:
     gender = random.choice(['Đực','Cái'])
     health = random.choice(['Khỏe', 'Yếu', 'Trung bình'])
     cust_id = random.choice(customer_id_list)
-    add(
-        "INSERT INTO Pet (pet_id, pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id) VALUES (" +
-        f"{pid}, {sql_str(name)}, '{species_id}', {sql_str(breed)}, {format_date(dob)}, {sql_str(gender)}, {sql_str(health)}, {cust_id});"
+    pet_values.append(
+        "(" +
+        f"{pid}, {sql_str(name)}, '{species_id}', {sql_str(breed)}, {format_date(dob)}, " +
+        f"{sql_str(gender)}, {sql_str(health)}, {cust_id}" +
+        ")"
     )
-add('SET IDENTITY_INSERT Pet OFF;')
-add('')
+write_multi_insert(
+    "Pet",
+    ["pet_id", "pet_name", "species_id", "breed", "date_of_birth", "gender", "health_condition", "customer_id"],
+    pet_values,
+    identity=True
+)
 
 # Booking
 booking_ids = list(range(1, NUM_BOOKING + 1))
@@ -769,11 +947,11 @@ exam_booking_ids = []
 inoc_booking_ids = []
 
 add('-- Booking')
-add('SET IDENTITY_INSERT Booking ON;')
+booking_values = []
 for bid in booking_ids:
     bdate = rand_date(2023, 2025)
     btime = rand_time()
-    status = random.choice(['pending','confirmed','completed','cancelled'])
+    status = random.choice(['pending','confirmed','cancelled'])
     btype = random.choice(['exam','inoculation'])
     pet_id = random.choice(pet_ids)
     branch_id = random.choice(branch_ids)
@@ -782,12 +960,17 @@ for bid in booking_ids:
         exam_booking_ids.append(bid)
     else:
         inoc_booking_ids.append(bid)
-    add(
-        "INSERT INTO Booking (booking_id, booking_date, booking_time, booking_status, booking_type, pet_id, branch_id) VALUES (" +
-        f"{bid}, {format_date(bdate)}, {btime}, {sql_str(status)}, {sql_str(btype)}, {pet_id}, '{branch_id}');"
+    booking_values.append(
+        "(" +
+        f"{bid}, {format_date(bdate)}, {btime}, {sql_str(status)}, {sql_str(btype)}, {pet_id}, '{branch_id}'" +
+        ")"
     )
-add('SET IDENTITY_INSERT Booking OFF;')
-add('')
+write_multi_insert(
+    "Booking",
+    ["booking_id", "booking_date", "booking_time", "booking_status", "booking_type", "pet_id", "branch_id"],
+    booking_values,
+    identity=True
+)
 
 # MedicalExamination
 med_exam_rows = []
@@ -809,12 +992,19 @@ for bk_id in chosen_exam_bookings:
     })
 
 add('-- MedicalExamination')
+me_values = []
 for r in med_exam_rows:
-    add(
-        "INSERT INTO MedicalExamination (booking_id, symptom_description, next_appointment, level, disease_id, staff_id) VALUES (" +
-        f"{r['booking_id']}, {sql_str(r['symptom_description'])}, {format_date(r['next_appointment'])}, {sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']});"
+    me_values.append(
+        "(" +
+        f"{r['booking_id']}, {sql_str(r['symptom_description'])}, {format_date(r['next_appointment'])}, " +
+        f"{sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']}" +
+        ")"
     )
-add('')
+write_multi_insert(
+    "MedicalExamination",
+    ["booking_id", "symptom_description", "next_appointment", "level", "disease_id", "staff_id"],
+    me_values
+)
 
 # MedicalExaminationType
 met_rows = []
@@ -830,11 +1020,16 @@ while len(met_rows) < target_met and med_exam_rows:
     met_rows.append({'booking_id': me['booking_id'], 'exam_type_id': exam_type_id})
 
 add('-- MedicalExaminationType')
+met_values = []
 for r in met_rows:
-    add(
-        f"INSERT INTO MedicalExaminationType (booking_id, exam_type_id) VALUES ({r['booking_id']}, '{r['exam_type_id']}');"
+    met_values.append(
+        f"({r['booking_id']}, '{r['exam_type_id']}')"
     )
-add('')
+write_multi_insert(
+    "MedicalExaminationType",
+    ["booking_id", "exam_type_id"],
+    met_values
+)
 
 # Inoculation
 inoc_rows = []
@@ -845,11 +1040,16 @@ for bk_id in chosen_inoc_bookings:
     inoc_rows.append({'booking_id': bk_id, 'staff_id': staff_id})
 
 add('-- Inoculation')
+inoc_values = []
 for r in inoc_rows:
-    add(
-        f"INSERT INTO Inoculation (booking_id, staff_id) VALUES ({r['booking_id']}, {r['staff_id']});"
+    inoc_values.append(
+        f"({r['booking_id']}, {r['staff_id']})"
     )
-add('')
+write_multi_insert(
+    "Inoculation",
+    ["booking_id", "staff_id"],
+    inoc_values
+)
 
 # VaccineInoculation
 vi_rows = []
@@ -865,11 +1065,16 @@ while len(vi_rows) < target_vi and inoc_rows:
     vi_rows.append({'booking_id': ino['booking_id'], 'vaccine_id': vid})
 
 add('-- VaccineInoculation')
+vi_values = []
 for r in vi_rows:
-    add(
-        f"INSERT INTO VaccineInoculation (booking_id, vaccine_id) VALUES ({r['booking_id']}, {r['vaccine_id']});"
+    vi_values.append(
+        f"({r['booking_id']}, {r['vaccine_id']})"
     )
-add('')
+write_multi_insert(
+    "VaccineInoculation",
+    ["booking_id", "vaccine_id"],
+    vi_values
+)
 
 # --- SPLIT POINT 2: hết phần pet + booking + medical + inoculation ---
 split2 = len(sql_lines)
@@ -880,14 +1085,13 @@ invoice_ids = list(range(1, NUM_INVOICE + 1))
 invoice_records = []
 
 add('-- Invoice')
-add('SET IDENTITY_INSERT Invoice ON;')
+inv_values = []
 for iid in invoice_ids:
     created_at = rand_datetime(2023, 2025)
     payment_method = random.choice(['cash','card'])
     invoice_status = random.choice(['paid','pending','cancelled'])
     total_price = random.randint(50000, 5000000)
-    # LƯU Ý: nếu dùng 'package' cần sửa CHECK trong DDL
-    invoice_type = random.choices(['exam','inoculation','product','package'], weights=[3,3,3,1])[0]
+    invoice_type = random.choices(['exam','inoculation','product'], weights=[3,3,3])[0]
     customer_id = random.choice(customer_id_list)
     staff_id = random.choice(staff_ids)
     branch_id = random.choice(branch_ids)
@@ -895,17 +1099,26 @@ for iid in invoice_ids:
         'invoice_id': iid,
         'type': invoice_type
     })
-    add(
-        "INSERT INTO Invoice (invoice_id, created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id) VALUES (" +
-        f"{iid}, {format_datetime(created_at)}, {sql_str(payment_method)}, {sql_str(invoice_status)}, {total_price}, {sql_str(invoice_type)}, {customer_id}, {staff_id}, '{branch_id}');"
+    inv_values.append(
+        "(" +
+        f"{iid}, {format_datetime(created_at)}, {sql_str(payment_method)}, {sql_str(invoice_status)}, " +
+        f"{total_price}, {sql_str(invoice_type)}, {customer_id}, {staff_id}, '{branch_id}'" +
+        ")"
     )
-add('SET IDENTITY_INSERT Invoice OFF;')
-add('')
+write_multi_insert(
+    "Invoice",
+    ["invoice_id", "created_at", "payment_method", "invoice_status", "total_price",
+     "invoice_type", "customer_id", "staff_id", "branch_id"],
+    inv_values,
+    identity=True
+)
 
 exam_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'exam']
 inoc_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'inoculation']
 product_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'product']
-package_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'package']
+
+# hóa đơn gói tiêm dùng hóa đơn tiêm
+package_invoice_ids = inoc_invoice_ids.copy()
 
 # ProductInvoiceDetail
 pid_rows = []
@@ -924,12 +1137,16 @@ for iid in product_invoice_ids:
         pid_rows.append({'invoice_id': iid, 'no': no, 'product_id': prod, 'quantity': qty})
 
 add('-- ProductInvoiceDetail')
+pid_values = []
 for r in pid_rows:
-    add(
-        "INSERT INTO ProductInvoiceDetail (invoice_id, no, product_id, quantity) VALUES (" +
-        f"{r['invoice_id']}, {r['no']}, {r['product_id']}, {r['quantity']});"
+    pid_values.append(
+        f"({r['invoice_id']}, {r['no']}, {r['product_id']}, {r['quantity']})"
     )
-add('')
+write_multi_insert(
+    "ProductInvoiceDetail",
+    ["invoice_id", "no", "product_id", "quantity"],
+    pid_values
+)
 
 # MedicalExaminationInvoiceDetail
 meid_rows = []
@@ -946,12 +1163,16 @@ for iid in exam_invoice_ids:
         meid_rows.append({'invoice_id': iid, 'no': no, 'exam_type_id': exam_type_id})
 
 add('-- MedicalExaminationInvoiceDetail')
+meid_values = []
 for r in meid_rows:
-    add(
-        "INSERT INTO MedicalExaminationInvoiceDetail (invoice_id, no, exam_type_id) VALUES (" +
-        f"{r['invoice_id']}, {r['no']}, '{r['exam_type_id']}');"
+    meid_values.append(
+        f"({r['invoice_id']}, {r['no']}, '{r['exam_type_id']}')"
     )
-add('')
+write_multi_insert(
+    "MedicalExaminationInvoiceDetail",
+    ["invoice_id", "no", "exam_type_id"],
+    meid_values
+)
 
 # InoculationSingleDetail
 isd_rows = []
@@ -968,12 +1189,16 @@ for iid in inoc_invoice_ids:
         isd_rows.append({'invoice_id': iid, 'no': no, 'vaccine_id': vid})
 
 add('-- InoculationSingleDetail')
+isd_values = []
 for r in isd_rows:
-    add(
-        "INSERT INTO InoculationSingleDetail (invoice_id, no, vaccine_id) VALUES (" +
-        f"{r['invoice_id']}, {r['no']}, {r['vaccine_id']});"
+    isd_values.append(
+        f"({r['invoice_id']}, {r['no']}, {r['vaccine_id']})"
     )
-add('')
+write_multi_insert(
+    "InoculationSingleDetail",
+    ["invoice_id", "no", "vaccine_id"],
+    isd_values
+)
 
 # InoculationPackageDetail
 ipd_rows = []
@@ -990,12 +1215,16 @@ for iid in package_invoice_ids:
         ipd_rows.append({'invoice_id': iid, 'no': no, 'vaccine_package_id': vpid})
 
 add('-- InoculationPackageDetail')
+ipd_values = []
 for r in ipd_rows:
-    add(
-        "INSERT INTO InoculationPackageDetail (invoice_id, no, vaccine_package_id) VALUES (" +
-        f"{r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}');"
+    ipd_values.append(
+        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}')"
     )
-add('')
+write_multi_insert(
+    "InoculationPackageDetail",
+    ["invoice_id", "no", "vaccine_package_id"],
+    ipd_values
+)
 
 # InoculationPackageShot
 ips_rows = []
@@ -1018,12 +1247,16 @@ while len(ips_rows) < target_ips and ipd_rows:
     })
 
 add('-- InoculationPackageShot')
+ips_values = []
 for r in ips_rows:
-    add(
-        "INSERT INTO InoculationPackageShot (invoice_id, no, vaccine_package_id, vaccine_id, pet_id) VALUES (" +
-        f"{r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']});"
+    ips_values.append(
+        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']})"
     )
-add('')
+write_multi_insert(
+    "InoculationPackageShot",
+    ["invoice_id", "no", "vaccine_package_id", "vaccine_id", "pet_id"],
+    ips_values
+)
 
 # ===================== FEEDBACK & STAFFFEEDBACK =====================
 
@@ -1031,7 +1264,7 @@ feedback_ids = list(range(1, NUM_FEEDBACK + 1))
 feedback_rows = []
 
 add('-- Feedback')
-add('SET IDENTITY_INSERT Feedback ON;')
+fb_values = []
 for fid in feedback_ids:
     service_quality = random.randint(1, 5)
     overall_satisfaction = random.randint(1, 5)
@@ -1041,12 +1274,18 @@ for fid in feedback_ids:
     created_at = rand_datetime(2023, 2025)
     invoice_id = random.choice(invoice_ids)
     feedback_rows.append({'feedback_id': fid, 'invoice_id': invoice_id})
-    add(
-        "INSERT INTO Feedback (feedback_id, service_quality, overall_satisfaction, comment, created_at, invoice_id) VALUES (" +
-        f"{fid}, {service_quality}, {overall_satisfaction}, {sql_str(comment)}, {format_datetime(created_at)}, {invoice_id});"
+    fb_values.append(
+        "(" +
+        f"{fid}, {service_quality}, {overall_satisfaction}, {sql_str(comment)}, " +
+        f"{format_datetime(created_at)}, {invoice_id}" +
+        ")"
     )
-add('SET IDENTITY_INSERT Feedback OFF;')
-add('')
+write_multi_insert(
+    "Feedback",
+    ["feedback_id", "service_quality", "overall_satisfaction", "comment", "created_at", "invoice_id"],
+    fb_values,
+    identity=True
+)
 
 # StaffFeedback
 sf_rows = []
@@ -1063,12 +1302,16 @@ while len(sf_rows) < target_sf and feedback_rows:
     sf_rows.append({'feedback_id': fb['feedback_id'], 'staff_id': sid, 'score': score})
 
 add('-- StaffFeedback')
+sf_values = []
 for r in sf_rows:
-    add(
-        "INSERT INTO StaffFeedback (feedback_id, staff_id, staff_attitude_score) VALUES (" +
-        f"{r['feedback_id']}, {r['staff_id']}, {r['score']});"
+    sf_values.append(
+        f"({r['feedback_id']}, {r['staff_id']}, {r['score']})"
     )
-add('')
+write_multi_insert(
+    "StaffFeedback",
+    ["feedback_id", "staff_id", "staff_attitude_score"],
+    sf_values
+)
 
 # ===================== OUTPUT =====================
 
