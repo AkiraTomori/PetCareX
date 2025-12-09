@@ -1,5 +1,5 @@
 go
-CREATE PROCEDURE sp_FindAccountByEmail
+CREATE OR ALTER PROCEDURE sp_FindAccountByEmail
     @Email VARCHAR(70) 
 AS
 BEGIN
@@ -11,7 +11,7 @@ END;
 
 
 GO
-CREATE PROCEDURE sp_VerifyAdminToken
+CREATE OR ALTER PROCEDURE sp_VerifyAdminToken
     @Email VARCHAR(70),
     @AccountId INT
 AS
@@ -29,7 +29,7 @@ END;
 
 
 GO
-CREATE FUNCTION dbo.fn_GetManagerIDByBranch (@BranchId VARCHAR(10))
+CREATE OR ALTER FUNCTION dbo.fn_GetManagerIDByBranch (@BranchId VARCHAR(10))
 RETURNS INT
 AS
 BEGIN
@@ -48,7 +48,7 @@ BEGIN
 END
 
 GO
-Create PROCEDURE CreateStaffWithAccount
+CREATE OR ALTER PROCEDURE CreateStaffWithAccount
     @FullName         NVARCHAR(50),
     @CitizenIdCard    Char(12),
     @DateOfBirth      DATE,
@@ -103,7 +103,7 @@ END;
 
 
 GO
-CREATE PROCEDURE sp_DeleteStaff
+CREATE OR ALTER PROCEDURE sp_DeleteStaff
     @StaffId INT,
     @Success BIT OUTPUT,
     @ErrorMessage NVARCHAR(4000) OUTPUT
@@ -153,7 +153,7 @@ BEGIN
 END;
 
 GO
-CREATE PROCEDURE CheckStaffDataChanged
+CREATE OR ALTER PROCEDURE CheckStaffDataChanged
     @StaffId         INT,
 
     @FullName        NVARCHAR(50),
@@ -207,8 +207,8 @@ BEGIN
 END;
 GO
 
-
-CREATE PROCEDURE sp_GetStaffCurrentBranch
+GO
+CREATE OR ALTER PROCEDURE sp_GetStaffCurrentBranch
     @StaffId INT
 AS
 BEGIN
@@ -226,8 +226,8 @@ END;
 GO
 
 
-
-CREATE PROCEDURE sp_UpdateStaffInfo
+GO
+CREATE OR ALTER PROCEDURE sp_UpdateStaffInfo
     @StaffId         INT,
     @FullName        NVARCHAR(50),
     @CitizenIdCard   CHAR(12),
@@ -323,8 +323,8 @@ BEGIN
 END;
 GO
 
-
-CREATE  PROCEDURE sp_RegisterUser
+GO
+CREATE OR ALTER PROCEDURE sp_RegisterUser
     @email VARCHAR(70),
     @password VARCHAR(250),
     @citizen_id_card CHAR(12), 
@@ -389,8 +389,8 @@ BEGIN
 END;
 
 
-
-CREATE PROCEDURE CheckStaffDataChanged_Self
+GO
+CREATE OR ALTER PROCEDURE CheckStaffDataChanged_Self
     @StaffId         INT,
     @FullName        NVARCHAR(50),
     @CitizenIdCard   CHAR(12),
@@ -425,7 +425,7 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE sp_UpdateStaffInfo_Self
+CREATE OR ALTER PROCEDURE sp_UpdateStaffInfo_Self
     @StaffId         INT,
     @FullName        NVARCHAR(50),
     @CitizenIdCard   CHAR(12),
@@ -480,7 +480,7 @@ END;
 GO
 
 
-CREATE PROCEDURE sp_GetStaffPagination
+CREATE OR ALTER PROCEDURE sp_GetStaffPagination
     @Page INT,
     @Limit INT
 AS
@@ -503,7 +503,8 @@ BEGIN
     JOIN Account AS A ON S.account_id = A.account_id;
 END
 
-CREATE PROCEDURE CheckStaffDataChanged_Self
+GO
+CREATE OR ALTER PROCEDURE CheckStaffDataChanged_Self
     @StaffId         INT,
     @FullName        NVARCHAR(50),
     @CitizenIdCard   CHAR(12),

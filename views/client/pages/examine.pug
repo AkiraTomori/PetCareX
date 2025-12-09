@@ -49,7 +49,6 @@ block main
               select.inner-input(name="appointmentTime" id="timeSelect" required)
                 option(value="" disabled selected) -- Chọn khung giờ --
 
-
           //- Hàng 3: Chủ nuôi & SĐT
           .inner-row
             .inner-item
@@ -62,10 +61,13 @@ block main
 
           //- Hàng 4: Thú cưng & Loài
           .inner-row
-            .inner-item
-              label.inner-label Tên thú cưng <span style="color: red">*</span>
-              input.inner-input(type="text" name="petName" required)
             
+            .inner-item
+              label.inner-label Loại khám <span style="color: red">*</span>
+              select.inner-input(name="examType" required)
+                option(value="" disabled selected) -- Chọn loại khám --
+                each examType in allExamsTypes
+                  option(value=examType.exam_type_id) #{examType.exam_type_name}
             .inner-item
               label.inner-label Loài <span style="color: red">*</span>
               select.inner-input(name="petSpecies" required)
@@ -73,8 +75,13 @@ block main
                   option(value=species.species_id) #{species.species_name}
  
 
-          //- Hàng 5: Triệu chứng (Full width)
+          //- Hàng 5: Triệu chứng & Tên thú cưng
           .inner-row
+            .inner-item.full-width
+              label.inner-label Tên thú cưng <span style="color: red">*</span>
+              input.inner-input(type="text" name="petName" required)
+            
+          .inner-row 
             .inner-item.full-width
               label.inner-label Triệu chứng / Ghi chú thêm
               textarea.inner-input(name="symptoms" rows="3" placeholder="Mô tả tình trạng sức khỏe hiện tại...")

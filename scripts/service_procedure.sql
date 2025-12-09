@@ -1,12 +1,12 @@
 go
-CREATE PROCEDURE sp_GetAllServices
+CREATE OR ALTER PROCEDURE sp_GetAllServices
 AS
 BEGIN
     SELECT * FROM Service;
 END;
 
 go
-Create PROCEDURE sp_InsertService
+CREATE OR ALTER PROCEDURE sp_InsertService
     @service_name NVARCHAR(50),
     @service_status VARCHAR(8),
     @service_description NVARCHAR(255)
@@ -56,7 +56,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_DeleteBranchService
+CREATE OR ALTER PROCEDURE sp_DeleteBranchService
     @service_id VARCHAR(10)
 AS
 BEGIN
@@ -85,7 +85,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_UpdateService
+CREATE OR ALTER PROCEDURE sp_UpdateService
     @service_id VARCHAR(50),
     @service_name NVARCHAR(50),
     @service_status VARCHAR(8),

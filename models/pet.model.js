@@ -9,3 +9,11 @@ module.exports.getAllSpecies = async () => {
   `);
   return result.recordset;
 };
+
+module.exports.getAllExamTypes = async () => {
+  const db = await getDb();
+  const result = await db.request().query(`
+      SELECT * FROM ExaminationType
+    `);
+  return result.recordset;
+};

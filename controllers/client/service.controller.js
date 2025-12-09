@@ -41,10 +41,12 @@ module.exports.product = async (req, res) => {
 module.exports.examine = async (req, res) => {
   const allBranches = await branchModel.findAllBranch();
   const allSpecies = await petModel.getAllSpecies();
+  const allExamsTypes = await petModel.getAllExamTypes();
   res.render("client/pages/examine", {
     pageTitle: "Đặt khám",
     allBranches: allBranches,
     allSpecies: allSpecies,
+    allExamsTypes: allExamsTypes,
   });
 };
 

@@ -1,5 +1,5 @@
 go
-CREATE PROCEDURE sp_FindCustomerByID
+CREATE OR ALTER PROCEDURE sp_FindCustomerByID
     @customer_id INT
 AS
 BEGIN
@@ -23,7 +23,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_GetPetsByCustomerID
+CREATE OR ALTER PROCEDURE sp_GetPetsByCustomerID
     @customer_id INT
 AS
 BEGIN
@@ -49,7 +49,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_GetDetailCustomerAccount
+CREATE OR ALTER PROCEDURE sp_GetDetailCustomerAccount
     @customer_id INT
 AS
 BEGIN
@@ -86,7 +86,7 @@ BEGIN
 END;
 
 go
-Create PROCEDURE sp_DeleteCustomerFull
+CREATE OR ALTER PROCEDURE sp_DeleteCustomerFull
     @customer_id INT
 AS
 BEGIN
@@ -128,7 +128,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_GetCustomersPagination
+CREATE OR ALTER PROCEDURE sp_GetCustomersPagination
     @Page INT,
     @Limit INT
 AS

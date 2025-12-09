@@ -287,7 +287,7 @@ VALUES
     (304, N'Đất sét', N'Nâu', '8L'),
     (305, N'Dung dịch', N'Xanh', '500ml');
 
-INSERT INTO ProductBranch (product_id, branch_id, stock_quantity)
+INSERT INTO ProductBranch (product_id, branch_id, stock)
 SELECT product_id, 'B01', 100
 FROM Product;
 GO

@@ -1,4 +1,5 @@
-CREATE FUNCTION dbo.fn_GetNextAutoID (@LastID VARCHAR(50))
+GO
+CREATE OR ALTER FUNCTION dbo.fn_GetNextAutoID (@LastID VARCHAR(50))
 RETURNS VARCHAR(50)
 AS
 BEGIN
@@ -39,7 +40,8 @@ BEGIN
 END
 GO
 
-Create PROCEDURE sp_InsertBranch
+GO
+CREATE OR ALTER PROCEDURE sp_InsertBranch
     @branch_name NVARCHAR(255),
     @address NVARCHAR(255),
     @phone_number VARCHAR(20),
@@ -82,11 +84,8 @@ BEGIN
     END CATCH
 END;
 
-
-
-
-
-CREATE PROCEDURE sp_UpdateBranch
+GO
+CREATE OR ALTER PROCEDURE sp_UpdateBranch
     @branch_id VARCHAR(20),
     @branch_name NVARCHAR(255),
     @address NVARCHAR(255),
@@ -124,8 +123,8 @@ BEGIN
 END;
 
 
-
-CREATE PROCEDURE sp_FindAllBranch
+GO
+CREATE OR ALTER PROCEDURE sp_FindAllBranch
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -133,8 +132,8 @@ BEGIN
     SELECT * FROM Branch 
 END;
 
-
-CREATE FUNCTION fn_FindBranchByID (@branch_id VARCHAR(20))
+GO
+CREATE OR ALTER FUNCTION fn_FindBranchByID (@branch_id VARCHAR(20))
 RETURNS TABLE
 AS
 RETURN
