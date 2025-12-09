@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS Booking;
 DROP TABLE IF EXISTS Pet;
 DROP TABLE IF EXISTS TransferHistory;
 DROP TABLE IF EXISTS VaccineBranch;
+DROP TABLE IF EXISTS ProductBranch;
 DROP TABLE IF EXISTS VaccinePackageItem;
 DROP TABLE IF EXISTS BranchService;
 DROP TABLE IF EXISTS Accessory;
@@ -221,7 +222,7 @@ CREATE TABLE Food
 	min_age INT,
 	max_age INT,
 	species NVARCHAR(10),
-	breed NVARCHAR(10),
+	breed NVARCHAR(30),
 	weight FLOAT,
 	entry_date DATE,
 	expiry_date DATE,
@@ -235,7 +236,7 @@ CREATE TABLE Medicine
 	min_age INT,
 	max_age INT,
 	species NVARCHAR(10),
-	breed NVARCHAR(10),
+	breed NVARCHAR(30),
 	origin NVARCHAR(20),
 	entry_date DATE,
 	expiry_date DATE,
@@ -289,6 +290,19 @@ CREATE TABLE VaccineBranch
 	CONSTRAINT FK_VaccineBranch_Branch FOREIGN KEY (branch_id)
         REFERENCES Branch(branch_id)
 );
+
+CREATE TABLE ProductBranch
+(
+    product_id INT,
+    branch_id  VARCHAR(10),
+    stock      INT DEFAULT 0,
+    PRIMARY KEY (product_id, branch_id),
+    CONSTRAINT FK_ProductBranch_Product FOREIGN KEY (product_id)
+        REFERENCES Product(product_id),
+    CONSTRAINT FK_ProductBranch_Branch FOREIGN KEY (branch_id)
+        REFERENCES Branch(branch_id)
+);
+
 
 ------------------------------------------------------------
 -- 8. TRANSFER HISTORY
