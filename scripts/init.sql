@@ -236,7 +236,7 @@ CREATE TABLE Medicine
 	min_age INT,
 	max_age INT,
 	species NVARCHAR(10),
-	breed NVARCHAR(10),
+	breed NVARCHAR(30),
 	origin NVARCHAR(20),
 	entry_date DATE,
 	expiry_date DATE,
