@@ -65,7 +65,7 @@ block main
                               - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
                               span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                             td.text-end
-                              span.price.text-danger.fw-bold = product.price.toLocaleString('vi-VN') + '₫'
+                              span.price.text-danger.fw-bold= product.price.toLocaleString('vi-VN') + '₫'
                             td.text-center
                               .qty-control
                                 input.form-control.form-control-sm.text-center.qty-input(

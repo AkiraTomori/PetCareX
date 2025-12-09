@@ -4,17 +4,26 @@ const productModel = require("../../models/product.model");
 
 // ========== CONTROLLERS ==========
 
-module.exports.product = async (req, res) => {
+module.exports.buyProduct = async (req, res) => {
   try {
     const limit = 4;
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
     
     // Lấy tổng số sản phẩm và danh sách sản phẩm song song
-    const [total, products] = await Promise.all([
+    const [total, productsData] = await Promise.all([
       productModel.getTotalProducts(),
       productModel.getAllProducts(offset, limit)
     ]);
+    
+    // Map field names for client view
+    const products = productsData.map(p => ({
+      id: p.product_id,
+      name: p.product_name,
+      price: p.product_price,
+      category: p.product_type,
+      ...p
+    }));
     
     const nPages = Math.ceil(total / limit);
 
@@ -75,14 +84,23 @@ module.exports.productDetail = async (req, res) => {
       });
     }
 
-    const product = await productModel.getProductById(productId);
+    const productData = await productModel.getProductById(productId);
 
-    if (!product) {
+    if (!productData) {
       return res.status(404).render("client/pages/404", {
         pageTitle: "Không tìm thấy sản phẩm",
         message: "Sản phẩm bạn yêu cầu không tồn tại.",
       });
     }
+
+    // Map field names for client view
+    const product = {
+      id: productData.product_id,
+      name: productData.product_name,
+      price: productData.product_price,
+      category: productData.product_type,
+      ...productData
+    };
 
     res.render("client/pages/product-detail", {
       pageTitle: "Chi tiết sản phẩm",

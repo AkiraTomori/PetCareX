@@ -8,7 +8,7 @@ route.get("/infovaccine", serviceController.infovaccine);
 
 route.get("/inoculate", serviceController.inoculate);
 
-route.get("/product", serviceController.product)
+route.get("/buyProduct", serviceController.buyProduct)
 
 route.get("/cart", serviceController.cart);
 

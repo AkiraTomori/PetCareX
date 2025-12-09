@@ -33,7 +33,7 @@ block main
               tr
                 td ##{item.product_id}
                 td #{item.product_name}
-                td #{item.product_price.toLocaleString('vi-VN')}₫
+                td #{item.product_price ? item.product_price.toLocaleString('vi-VN') : '0'}₫
                 td #{item.material || 'N/A'}
                 td #{item.color || 'N/A'}
                 td #{item.size || 'N/A'}
