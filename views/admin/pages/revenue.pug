@@ -2,198 +2,242 @@ extends ../layouts/default.pug
 
 block main
   script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
   h1.box-title Báo Cáo Doanh Thu
 
-  //- 1. Bộ lọc & Điều khiển (Control Panel)
+  //- 1. BỘ LỌC DỮ LIỆU
   .card-control.mb-30
     .inner-header
-      h3.inner-title <i class="fa-solid fa-filter"></i> Tùy chọn báo cáo
+      h3.inner-title <i class="fa-solid fa-filter"></i> Bộ Lọc & Tùy Chọn
     
     .inner-body
-      form(onsubmit="return false;") 
-        .filter-wrapper
-          //- A. Chọn Phạm vi (Công ty vs Chi nhánh)
-          .filter-group
-            label.inner-label Phạm vi báo cáo:
-            .btn-group-toggle
-              input(type="radio" name="scope" value="company" id="scopeCompany" checked onchange="toggleScope()")
-              label.btn-option(for="scopeCompany") Toàn Công Ty
-              
-              input(type="radio" name="scope" value="branch" id="scopeBranch" onchange="toggleScope()")
-              label.btn-option(for="scopeBranch") Chi Nhánh Cụ Thể
+      .filter-wrapper
+        //- Chọn Chi nhánh
+        .filter-group
+          label.inner-label Chi Nhánh:
+          select.form-select#branchSelect(onchange="processData()")
+            option(value="all") -- Toàn Hệ Thống --
+            each branch in branches
+              option(value=branch.branch_id) #{branch.branch_name}
 
-          //- B. Chọn Chi nhánh (Ẩn mặc định, hiện khi chọn scopeBranch)
-          .filter-group#branch-select-group(style="display: none;")
-            label.inner-label Chọn chi nhánh:
-            select.form-select
-              option(value="CN01") PetCareX Quận 1
-              option(value="CN02") PetCareX Quận 5
-              option(value="CN03") PetCareX Hà Nội
+        //- Chọn Thời gian (Logic xử lý ở JS bên dưới)
+        .filter-group
+          label.inner-label Thời Gian:
+          select.form-select#timeSelect(onchange="processData()")
+            option(value="all" selected) Tất cả thời gian
+            option(value="this_month") Tháng Này
+            option(value="last_month") Tháng Trước
+            option(value="this_quarter") Quý Này
+            option(value="this_year") Năm Nay
 
-          //- C. Chọn Loại thời gian (Ngày/Tháng/Quý/Năm)
-          .filter-group
-            label.inner-label Xem theo:
-            select.form-select#timeType(onchange="toggleTimeInput()")
-              option(value="day") Theo Ngày
-              option(value="month" selected) Theo Tháng
-              option(value="quarter") Theo Quý
-              option(value="year") Theo Năm
+        .filter-group
+          label.inner-label &nbsp;
+          button.btn-filter(onclick="processData()") <i class="fa-solid fa-rotate"></i> Cập Nhật
 
-          //- D. Input thời gian (Thay đổi tùy theo C)
-          .filter-group#input-month
-            label.inner-label Chọn tháng:
-            input.form-input(type="month" value="2025-11")
-
-          .filter-group
-            label.inner-label &nbsp;
-            button.btn-filter <i class="fa-solid fa-rotate"></i> Cập nhật
-
-  //- 2. CÁC THẺ TÓM TẮT (KPI CARDS)
+  //- 2. CÁC THẺ KPI (SUMMARY CARDS)
   .row-summary
-    //- Card 1: Tổng doanh thu
+    //- Card 1
     .summary-card.purple
       .inner-icon <i class="fa-solid fa-sack-dollar"></i>
       .inner-content
         .inner-label Tổng Doanh Thu
-        .inner-value 1,250,000,000 đ
-        .inner-trend.up <i class="fa-solid fa-arrow-trend-up"></i> +12.5% so với kỳ trước
-    
-    //- Card 2: Số lượng đơn hàng
+        .inner-value#totalRevenue 0 đ
+        .inner-trend.up <i class="fa-solid fa-chart-line"></i> Thực tế
+
+    //- Card 2
     .summary-card.blue
       .inner-icon <i class="fa-solid fa-file-invoice-dollar"></i>
       .inner-content
         .inner-label Tổng Đơn Hàng
-        .inner-value 4,520
-        .inner-trend.down <i class="fa-solid fa-arrow-trend-down"></i> -2.1% so với kỳ trước
+        .inner-value#totalOrders 0
+        .inner-trend.up <i class="fa-solid fa-check"></i> Đã thanh toán
 
-    //- Card 3: Trung bình đơn
+    //- Card 3
     .summary-card.orange
-      .inner-icon <i class="fa-solid fa-wallet"></i>
+      .inner-icon <i class="fa-solid fa-crown"></i>
       .inner-content
-        .inner-label Giá Trị Trung Bình/Đơn
-        .inner-value 276,500 đ
-        .inner-trend.up <i class="fa-solid fa-arrow-trend-up"></i> +5.0% ổn định
+        .inner-label Dịch Vụ Top 1
+        .inner-value#topService ---
+        .inner-trend.up <i class="fa-solid fa-star"></i> Được ưa chuộng
 
-  //- 3. KHU VỰC BIỂU ĐỒ (CHARTS)
+  //- 3. BIỂU ĐỒ (CHARTS)
   .chart-grid
-    //- Biểu đồ 1: Xu hướng doanh thu (Line Chart)
+    //- Biểu đồ Xu hướng
     .chart-box.main-chart
       .chart-header
-        h3.chart-title <i class="fa-solid fa-chart-line"></i> Biểu đồ doanh thu theo thời gian
+        h3.chart-title <i class="fa-solid fa-chart-line"></i> Xu hướng doanh thu
       .chart-body
         canvas#revenueTrendChart
 
-    //- Biểu đồ 2: Tỷ trọng dịch vụ (Doughnut Chart)
+    //- Biểu đồ Nguồn thu
     .chart-box.side-chart
       .chart-header
-        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Nguồn doanh thu
+        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Cơ cấu nguồn thu
       .chart-body
         canvas#revenueSourceChart
 
-  //- 4. BẢNG DỮ LIỆU CHI TIẾT
+  //- 4. BẢNG CHI TIẾT
   .table-section
     .table-header
-      h3.table-title Chi tiết doanh thu theo chi nhánh (Tháng 11/2025)
-      button.btn-export <i class="fa-solid fa-file-excel"></i> Xuất Excel
+      h3.table-title Chi tiết giao dịch
     
     table.table-data
       thead
         tr
-          th STT
-          th Tên Chi Nhánh
-          th Số Đơn Hàng
-          th Doanh Thu Khám
-          th Doanh Thu Tiêm
-          th Doanh Thu Shop
-          th Tổng Cộng
-      tbody
-        //- Dữ liệu tĩnh (Hardcode)
-        tr
-          td 1
-          td PetCareX Quận 1
-          td 1,200
-          td 150,000,000 đ
-          td 200,000,000 đ
-          td 50,000,000 đ
-          td.text-bold 400,000,000 đ
-        tr
-          td 2
-          td PetCareX Quận 5
-          td 980
-          td 120,000,000 đ
-          td 180,000,000 đ
-          td 40,000,000 đ
-          td.text-bold 340,000,000 đ
-        tr
-          td 3
-          td PetCareX Hà Nội
-          td 1,500
-          td 200,000,000 đ
-          td 250,000,000 đ
-          td 60,000,000 đ
-          td.text-bold 510,000,000 đ
-        //- Dòng tổng kết
-        tr.row-total
-          td(colspan="2") TỔNG TOÀN HỆ THỐNG
-          td 3,680
-          td 470,000,000 đ
-          td 630,000,000 đ
-          td 150,000,000 đ
-          td 1,250,000,000 đ
+          th Mã HĐ
+          th Chi Nhánh
+          th Ngày Lập
+          th Loại Dịch Vụ
+          th Tổng Tiền
+      tbody#tableBody
+        //- Dữ liệu sẽ được JS render vào đây
 
-  //- SCRIPT CẤU HÌNH BIỂU ĐỒ & LOGIC UI
+  //- --- LOGIC XỬ LÝ CLIENT-SIDE ---
   script.
-    // 1. Logic UI: Ẩn hiện dropdown Chi nhánh
-    function toggleScope() {
-      const isBranch = document.getElementById('scopeBranch').checked;
-      const branchSelect = document.getElementById('branch-select-group');
-      branchSelect.style.display = isBranch ? 'flex' : 'none';
+    // 1. Nhận dữ liệu thô từ Server
+    const rawData = !{rawInvoices};
+    let trendChart = null;
+    let sourceChart = null;
+
+    // 2. Hàm xử lý chính (Chạy khi thay đổi bộ lọc)
+    function processData() {
+      const branchId = document.getElementById('branchSelect').value;
+      const timeType = document.getElementById('timeSelect').value;
+      
+      // --- BƯỚC A: LỌC DỮ LIỆU ---
+      const filteredData = rawData.filter(item => {
+        // Lọc Chi nhánh
+        if (branchId !== 'all' && item.branch_id !== branchId) return false;
+
+        // Lọc Thời gian
+        const itemDate = new Date(item.created_at);
+        const now = new Date();
+        
+        if (timeType === 'this_month') {
+          return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
+        }
+        if (timeType === 'last_month') {
+          const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          return itemDate.getMonth() === lastMonth.getMonth() && itemDate.getFullYear() === lastMonth.getFullYear();
+        }
+        if (timeType === 'this_year') {
+          return itemDate.getFullYear() === now.getFullYear();
+        }
+        if (timeType === 'this_quarter') {
+          const currentQuarter = Math.floor(now.getMonth() / 3);
+          const itemQuarter = Math.floor(itemDate.getMonth() / 3);
+          return itemQuarter === currentQuarter && itemDate.getFullYear() === now.getFullYear();
+        }
+        return true; // timeType = 'all'
+      });
+
+      // --- BƯỚC B: TÍNH TOÁN KPI ---
+      // Tổng doanh thu
+      const totalRev = filteredData.reduce((sum, item) => sum + item.total_price, 0);
+      document.getElementById('totalRevenue').innerText = totalRev.toLocaleString('vi-VN') + ' đ';
+      
+      // Tổng đơn
+      document.getElementById('totalOrders').innerText = filteredData.length.toLocaleString('vi-VN');
+
+      // Top Dịch vụ
+      const serviceCount = {};
+      filteredData.forEach(item => {
+        serviceCount[item.invoice_type] = (serviceCount[item.invoice_type] || 0) + item.total_price;
+      });
+      let topSvc = Object.keys(serviceCount).reduce((a, b) => serviceCount[a] > serviceCount[b] ? a : b, "Chưa có");
+      const mapName = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
+      document.getElementById('topService').innerText = mapName[topSvc] || topSvc;
+
+      // --- BƯỚC C: CẬP NHẬT VIEW ---
+      renderTable(filteredData);
+      renderCharts(filteredData);
     }
 
-    // 2. Khởi tạo Biểu đồ với Chart.js (Dữ liệu tĩnh)
-    document.addEventListener("DOMContentLoaded", function() {
+    // Hàm phụ: Render Bảng (Chỉ hiện 10 dòng mới nhất)
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
       
-      // --- Biểu đồ Xu hướng (Line Chart) ---
+      if(data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Không có dữ liệu</td></tr>';
+        return;
+      }
+
+      data.slice(0, 10).forEach(item => {
+        const dateStr = new Date(item.created_at).toLocaleDateString('vi-VN');
+        const mapType = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
+        
+        const row = `
+          <tr>
+            <td>#${item.invoice_id}</td>
+            <td>${item.branch_name}</td>
+            <td>${dateStr}</td>
+            <td>${mapType[item.invoice_type] || item.invoice_type}</td>
+            <td class="text-bold" style="color: var(--color-primary)">${item.total_price.toLocaleString()} đ</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // Hàm phụ: Vẽ Biểu đồ
+    function renderCharts(data) {
       const ctxTrend = document.getElementById('revenueTrendChart').getContext('2d');
-      new Chart(ctxTrend, {
+      const ctxSource = document.getElementById('revenueSourceChart').getContext('2d');
+
+      // 1. Data cho Line Chart (Gom nhóm theo ngày)
+      const revenueByDate = {};
+      data.forEach(item => {
+        const dateObj = new Date(item.created_at);
+        const dateLabel = `${dateObj.getDate()}/${dateObj.getMonth()+1}`;
+        revenueByDate[dateLabel] = (revenueByDate[dateLabel] || 0) + item.total_price;
+      });
+      
+      // Đảo ngược mảng để sắp xếp thời gian tăng dần
+      const trendLabels = Object.keys(revenueByDate).reverse();
+      const trendValues = Object.values(revenueByDate).reverse();
+
+      // 2. Data cho Doughnut Chart
+      const revenueByType = { 'Khám bệnh': 0, 'Tiêm phòng': 0, 'Bán hàng': 0 };
+      const mapType = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
+      data.forEach(item => {
+        const name = mapType[item.invoice_type] || 'Khác';
+        if (revenueByType[name] !== undefined) revenueByType[name] += item.total_price;
+      });
+
+      // --- VẼ ---
+      if (trendChart) trendChart.destroy();
+      if (sourceChart) sourceChart.destroy();
+
+      trendChart = new Chart(ctxTrend, {
         type: 'line',
         data: {
-          labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'],
+          labels: trendLabels,
           datasets: [{
             label: 'Doanh thu (VNĐ)',
-            data: [250000000, 320000000, 280000000, 400000000], // Số liệu giả
-            borderColor: '#4502c7', // Màu tím primary của bạn
+            data: trendValues,
+            borderColor: '#4502c7',
             backgroundColor: 'rgba(69, 2, 199, 0.1)',
             tension: 0.3,
             fill: true
           }]
         },
-        options: {
-          responsive: true,
-          plugins: { legend: { position: 'bottom' } }
-        }
+        options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // --- Biểu đồ Nguồn thu (Doughnut Chart) ---
-      const ctxSource = document.getElementById('revenueSourceChart').getContext('2d');
-      new Chart(ctxSource, {
+      sourceChart = new Chart(ctxSource, {
         type: 'doughnut',
         data: {
-          labels: ['Khám bệnh', 'Tiêm phòng', 'Pet Shop', 'Spa/Khác'],
+          labels: Object.keys(revenueByType),
           datasets: [{
-            data: [35, 45, 15, 5], // Tỷ lệ % giả định
-            backgroundColor: [
-              '#4502c7', // Tím (Primary)
-              '#00b69b', // Xanh lá
-              '#ffb020', // Cam
-              '#ea5455'  // Đỏ
-            ],
+            data: Object.values(revenueByType),
+            backgroundColor: ['#4502c7', '#00b69b', '#ffb020'],
             hoverOffset: 4
           }]
         },
-        options: {
-          responsive: true,
-          plugins: { legend: { position: 'bottom' } }
-        }
+        options: { responsive: true, maintainAspectRatio: false }
       });
-    });
+    }
+
+    // Chạy ngay khi load trang
+    document.addEventListener("DOMContentLoaded", processData);
