@@ -248,7 +248,8 @@ VALUES
 add("")
 
 # ---- Account (identity on) ----
-add("""INSERT INTO Account
+add("""SET IDENTITY_INSERT Account ON;
+INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
 VALUES
     (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2000-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),

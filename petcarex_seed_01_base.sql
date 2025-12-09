@@ -79,6 +79,7 @@ VALUES
     ('ET09', N'Triệt sản Đực', 'TRIETSAN_D', 800000),
     ('ET10', N'Triệt sản Cái', 'TRIETSAN_C', 1200000);
 
+SET IDENTITY_INSERT Account ON;
 INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
 VALUES
