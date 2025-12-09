@@ -40,6 +40,7 @@ NUM_BRANCH_SERVICE = 30         # gần như mỗi chi nhánh có đủ 3 dịch
 # Liên kết vaccine - gói / chi nhánh
 NUM_VACCINE_PACKAGE_ITEM = 12   # tổng số mũi trong gói
 NUM_VACCINE_BRANCH = 500        # nhiều vaccine được phân bổ cho nhiều chi nhánh
+NUM_PRODUCT_BRANCH = 800        # tồn kho sản phẩm cho mỗi chi nhánh
 
 # Điều động nhân sự
 NUM_TRANSFER_HISTORY = 150      # lịch sử điều động ở mức vừa phải
@@ -246,6 +247,16 @@ VALUES
     ('ET10', N'Triệt sản Cái', 'TRIETSAN_C', 1200000);""")
 add("")
 
+# ---- Account (identity on) ----
+add("""INSERT INTO Account
+    (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
+VALUES
+    (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2000-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2000-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01');""")
+add("")
+
 # ===================== EXTRA DIMENSION ROWS (optional) =====================
 
 # Extra Role rows
@@ -393,7 +404,7 @@ staff_account_role = {}  # map account_id -> role_id cho Staff
 customer_account_ids = []
 
 customer_role = 'R06'
-account_id_counter = 1
+account_id_counter = 5  # vì 1-4 đã dùng ở trên
 
 # 1) Staff accounts cho bác sĩ (role R03)
 num_vet_staff = min(NUM_VETERINARIAN, NUM_STAFF)
@@ -881,6 +892,34 @@ write_multi_insert(
     "VaccineBranch",
     ["vaccine_id", "branch_id", "stock"],
     vb_values
+)
+
+# ProductBranch  <-- THÊM MỚI
+pb_rows = set()
+productbranch_rows = []
+max_possible_pb = len(product_ids) * len(branch_ids)
+target_pb = min(NUM_PRODUCT_BRANCH, max_possible_pb)
+
+while len(productbranch_rows) < target_pb:
+    pid = random.choice(product_ids)
+    bid = random.choice(branch_ids)
+    key = (pid, bid)
+    if key in pb_rows:
+        continue
+    pb_rows.add(key)
+    stock = random.randint(0, 500)  # tồn kho sản phẩm, bạn muốn range bao nhiêu tùy chỉnh
+    productbranch_rows.append({'product_id': pid, 'branch_id': bid, 'stock': stock})
+
+add('-- ProductBranch')
+pb_values = []
+for r in productbranch_rows:
+    pb_values.append(
+        f"({r['product_id']}, '{r['branch_id']}', {r['stock']})"
+    )
+write_multi_insert(
+    "ProductBranch",
+    ["product_id", "branch_id", "stock"],
+    pb_values
 )
 
 # TransferHistory
