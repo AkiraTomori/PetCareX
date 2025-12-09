@@ -1,4 +1,4 @@
-
+go
 CREATE PROCEDURE sp_FindCustomerByID
     @customer_id INT
 AS
@@ -22,6 +22,7 @@ BEGIN
     END CATCH
 END;
 
+go
 CREATE PROCEDURE sp_GetPetsByCustomerID
     @customer_id INT
 AS
@@ -47,7 +48,7 @@ BEGIN
     END CATCH
 END;
 
-
+go
 CREATE PROCEDURE sp_GetDetailCustomerAccount
     @customer_id INT
 AS
@@ -84,6 +85,7 @@ BEGIN
     END CATCH
 END;
 
+go
 Create PROCEDURE sp_DeleteCustomerFull
     @customer_id INT
 AS
@@ -124,3 +126,22 @@ BEGIN
         RAISERROR (@ErrorMessage, 16, 1);
     END CATCH
 END;
+
+go
+CREATE PROCEDURE sp_GetCustomersPagination
+    @Page INT,
+    @Limit INT
+AS
+BEGIN
+    DECLARE @Offset INT;
+    SET @Offset = (@Page - 1) * @Limit;
+
+    SELECT * FROM (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS RowNum
+        FROM Customer
+    ) AS SubQuery
+    WHERE RowNum > @Offset 
+    AND RowNum <= (@Offset + @Limit);
+
+    SELECT COUNT(*) as Total FROM Customer;
+END

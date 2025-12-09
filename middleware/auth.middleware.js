@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const Account = require("../models/account.model");
-
+const staffModel = require("../models/staff.model");
+const roleModel = require("../models/role.model");
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
 
@@ -21,10 +22,18 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       return;
     }
 
-    if (existAccount.role_code !== "ADMIN") {
+    if (existAccount.role_code === "CUSTOMER") {
       res.redirect(`/`);
       return;
     }
+
+    req.staffInfo = await staffModel.findInfoStaffById(decoded.id);
+    const roleInfo = await roleModel.findRoleById(existAccount.role_id);
+
+    const tmp = req.staffInfo;
+    tmp.role_code = roleInfo.role_code;
+
+    res.locals.staffInfo = tmp;
 
     next();
   } catch (error) {
@@ -45,10 +54,10 @@ module.exports.infoUser = async (req, res, next) => {
       if (!existAccount) {
         res.clearCookie(token);
         req.user = null;
-        return next(); // Sửa: return next() thay vì redirect
+        return next();
       }
 
-      req.user = existAccount;
+      res.locals.infoUser = existAccount;
       return next(); // Thêm return
     } catch (error) {
       req.user = null;

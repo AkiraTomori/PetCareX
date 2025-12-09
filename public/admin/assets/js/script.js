@@ -706,7 +706,6 @@ if (staffEditForm) {
       const start_date = event.target.start_date.value;
       const phone = event.target.phone.value;
       const email = event.target.email.value;
-      const staff_id = event.target.staff_id.value;
       const finalData = {
         full_name: name,
         citizen_id_card: id_card,
@@ -722,6 +721,100 @@ if (staffEditForm) {
       console.log(finalData);
 
       fetch(`/${pathAdmin}/staff/edit/${staff_id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          } else if (data.code == "same") {
+            notify.success(data.message);
+          } else {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+
+const profileEditForm = document.querySelector("#profile-edit-form");
+if (profileEditForm) {
+  const validation = new JustValidate("#profile-edit-form");
+  validation
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên nhân viên" },
+    ])
+    .addField("#id_card", [
+      { rule: "required", errorMessage: "Vui lòng nhập căn cước công dân" },
+      {
+        validator: (value) => /^\d{12}$/.test(value.trim()),
+        errorMessage: "Căn cước công dân phải đúng 12 chữ số",
+      },
+    ])
+    .addField("#dob", [
+      { rule: "required", errorMessage: "Vui lòng chọn ngày sinh!" },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
+        },
+        errorMessage: "Ngày sinh không hợp lệ!",
+      },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          const dob = new Date(value);
+          const today = new Date();
+
+          let age = today.getFullYear() - dob.getFullYear();
+          const m = today.getMonth() - dob.getMonth();
+          if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+          }
+          return age >= 22;
+        },
+        errorMessage: "Người này phải đủ 22 tuổi trở lên!",
+      },
+    ])
+    .addField("#phone", [
+      { rule: "required", errorMessage: "Vui lòng nhập số điện thoại" },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
+    .addField("#email", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập email của bạn!",
+      },
+      {
+        rule: "email",
+        errorMessage: "Email không đúng định dạng!",
+      },
+    ])
+    .onSuccess((event) => {
+      const name = event.target.name.value;
+      const id_card = event.target.id_card.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+      const phone = event.target.phone.value;
+      const email = event.target.email.value;
+      const finalData = {
+        full_name: name,
+        citizen_id_card: id_card,
+        date_of_birth: dob,
+        gender: gender,
+        phone_number: phone,
+        email: email,
+      };
+      console.log(finalData);
+
+      fetch(`/${pathAdmin}/profile/edit`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -1066,67 +1159,6 @@ if (settingRoleCreateForm) {
     });
 }
 // End Setting Role Create Form
-
-// Profile Edit Form
-const profileEditForm = document.querySelector("#profile-edit-form");
-if (profileEditForm) {
-  const validation = new JustValidate("#profile-edit-form");
-
-  validation
-    .addField("#fullName", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập họ tên!",
-      },
-      {
-        rule: "minLength",
-        value: 5,
-        errorMessage: "Họ tên phải có ít nhất 5 ký tự!",
-      },
-      {
-        rule: "maxLength",
-        value: 50,
-        errorMessage: "Họ tên không được vượt quá 50 ký tự!",
-      },
-    ])
-    .addField("#email", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập email!",
-      },
-      {
-        rule: "email",
-        errorMessage: "Email không đúng định dạng!",
-      },
-    ])
-    .addField("#phone", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập số điện thoại!",
-      },
-      {
-        rule: "customRegexp",
-        value: /(84|0[3|5|7|8|9])+([0-9]{8})\b/g,
-        errorMessage: "Số điện thoại không đúng định dạng!",
-      },
-    ])
-    .onSuccess((event) => {
-      const fullName = event.target.fullName.value;
-      const email = event.target.email.value;
-      const phone = event.target.phone.value;
-      const avatars = filePond.avatar.getFiles();
-      let avatar = null;
-      if (avatars.length > 0) {
-        avatar = avatars[0].file;
-      }
-
-      console.log(fullName);
-      console.log(email);
-      console.log(phone);
-      console.log(avatar);
-    });
-}
-// End Profile Edit Form
 
 // Profile Change Password Form
 const profileChangePasswordForm = document.querySelector(

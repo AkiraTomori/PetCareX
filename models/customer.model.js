@@ -1,13 +1,21 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-module.exports.findAllCustomers = async () => {
+module.exports.findCustomersPagination = async (page, limit) => {
   const db = await getDb();
-  const result = await db.request().query(`
-        SELECT*
-        FROM Customer C
-    `);
-  return result.recordset;
+
+  // Gọi Stored Procedure
+  const result = await db
+    .request()
+    .input("Page", page) 
+    .input("Limit", limit)
+    .execute("sp_GetCustomersPagination"); 
+
+
+  return {
+    customers: result.recordsets[0], // Lấy danh sách khách hàng
+    total: result.recordsets[1][0].Total, // Lấy số tổng (dòng đầu tiên của bảng thứ 2)
+  };
 };
 
 module.exports.findCustomerWithID = async (id) => {

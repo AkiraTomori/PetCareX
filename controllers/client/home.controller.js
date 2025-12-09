@@ -3,7 +3,6 @@ const { infoUser } = require("../../middleware/auth.middleware");
 module.exports.home = async (req, res) => {
   res.render("client/pages/home", {
     pageTitle: "Trang chủ",
-    infoUser: req.user,
   });
 };
 

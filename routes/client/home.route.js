@@ -1,8 +1,7 @@
 const route = require("express").Router();
 const homeController = require("../../controllers/client/home.controller");
-const authMiddleware = require("../../middleware/auth.middleware"); 
 
-route.get("/", authMiddleware.infoUser, homeController.home);
+route.get("/", homeController.home);
 
 route.get("/", homeController.home);
 route.get('/blog1', homeController.renderBlog1);

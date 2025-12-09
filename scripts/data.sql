@@ -551,7 +551,7 @@ VALUES
     (17, 'B07', '2018-05-05', NULL);
 -- Đồng Nai
 
-INSERT INTO TranferHistory
+INSERT INTO TransferHistory
     (staff_id, branch_id, start_date, end_date)
 VALUES
     (1, 'B02', '2019-01-01', '2019-12-31'),

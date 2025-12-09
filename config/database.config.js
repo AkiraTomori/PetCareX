@@ -13,13 +13,6 @@ const config = {
 
 async function getDb() {
   try {
-    console.log("DB CONFIG = ", {
-      user: config.user,
-      server: config.server,
-      port: config.port,
-      database: config.database,
-    });
-
     const pool = await sql.connect(config);
     return pool;
   } catch (error) {

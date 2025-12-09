@@ -2,17 +2,27 @@ const customerModel = require("../../models/customer.model");
 const moment = require("moment");
 
 module.exports.renderCustomer = async (req, res) => {
-  const customers = await customerModel.findAllCustomers();
+  let page = parseInt(req.query.page) || 1;
+  if (page < 1) page = 1;
+
+  const limit = 10; // Số lượng mỗi trang
+
+  const data = await customerModel.findCustomersPagination(page, limit);
+
+  const totalPages = Math.ceil(data.total / limit);
+
   res.render("admin/pages/customer-list.pug", {
     pageTitle: "Danh sách tài khoản khách hàng",
-    customers: customers,
+    customers: data.customers, 
+    currentPage: page, 
+    totalPages: totalPages, 
   });
 };
 
 module.exports.handleDelete = async (req, res) => {
   try {
     const customerID = req.params.id;
-    
+
     if (!customerID || isNaN(parseInt(customerID))) {
       return res.status(400).json({
         code: "error",

@@ -123,7 +123,6 @@ BEGIN
     END CATCH
 END;
 
-select* from Branch
 
 
 CREATE PROCEDURE sp_FindAllBranch

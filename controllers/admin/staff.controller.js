@@ -3,10 +3,17 @@ const accountModel = require("../../models/account.model");
 const roleModel = require("../../models/role.model");
 const staffModel = require("../../models/staff.model");
 const moment = require("moment");
-const { all } = require("../../routes/admin/branch.route");
 
 module.exports.list = async (req, res) => {
-  const allStaff = await staffModel.findAllStaff();
+  // 1. Xử lý phân trang
+  let page = parseInt(req.query.page) || 1;
+  if (page < 1) page = 1;
+  const limit = 10; // Số nhân viên mỗi trang
+
+  const data = await staffModel.findStaffPagination(page, limit);
+  const allStaff = data.staffList;
+  const totalPages = Math.ceil(data.total / limit);
+
   const allBranch = await branchModel.findAllBranch();
   for (const staff of allStaff) {
     staff.role_name = (await roleModel.findRoleById(staff.role_id)).role_name;
@@ -16,6 +23,8 @@ module.exports.list = async (req, res) => {
     pageTitle: "Quản lí nhân viên",
     allBranch: allBranch,
     allStaff: allStaff,
+    currentPage: page,
+    totalPages: totalPages,
   });
 };
 
@@ -107,7 +116,6 @@ module.exports.editPatch = async (req, res) => {
   const staffId = req.params.id;
   req.body.staff_id = staffId;
 
-  console.log(req.body);
   try {
     const isSame = await staffModel.hasStaffInfoChanged(req.body);
     if (isSame) {

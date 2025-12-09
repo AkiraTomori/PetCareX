@@ -1,10 +1,11 @@
+go
 CREATE PROCEDURE sp_GetAllServices
 AS
 BEGIN
     SELECT * FROM Service;
 END;
 
-
+go
 Create PROCEDURE sp_InsertService
     @service_name NVARCHAR(50),
     @service_status VARCHAR(8),
@@ -54,7 +55,7 @@ BEGIN
     END CATCH
 END;
 
-
+go
 CREATE PROCEDURE sp_DeleteBranchService
     @service_id VARCHAR(10)
 AS
@@ -66,7 +67,7 @@ BEGIN
     WHERE service_id = @service_id;
 END;
 
-
+go
 CREATE PROCEDURE sp_DeleteService
     @service_id VARCHAR(10)
 AS
@@ -83,7 +84,7 @@ BEGIN
     END CATCH
 END;
 
-
+go
 CREATE PROCEDURE sp_UpdateService
     @service_id VARCHAR(50),
     @service_name NVARCHAR(50),

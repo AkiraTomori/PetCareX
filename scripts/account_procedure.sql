@@ -1,3 +1,4 @@
+go
 CREATE PROCEDURE sp_FindAccountByEmail
     @Email VARCHAR(70) 
 AS
@@ -8,8 +9,8 @@ BEGIN
     WHERE email = @Email;
 END;
 
-GO
 
+GO
 CREATE PROCEDURE sp_VerifyAdminToken
     @Email VARCHAR(70),
     @AccountId INT
@@ -26,8 +27,8 @@ BEGIN
         AND A.account_id = @AccountId;
 END;
 
-GO
 
+GO
 CREATE FUNCTION dbo.fn_GetManagerIDByBranch (@BranchId VARCHAR(10))
 RETURNS INT
 AS
@@ -45,9 +46,8 @@ BEGIN
         AND R.role_code = 'MANAGER'
     RETURN @ManagerId; 
 END
+
 GO
-
-
 Create PROCEDURE CreateStaffWithAccount
     @FullName         NVARCHAR(50),
     @CitizenIdCard    Char(12),
@@ -100,10 +100,9 @@ BEGIN
         PRINT 'Lỗi: ' + ERROR_MESSAGE(); 
     END CATCH;
 END;
+
+
 GO
-
-
-
 CREATE PROCEDURE sp_DeleteStaff
     @StaffId INT,
     @Success BIT OUTPUT,
@@ -152,12 +151,8 @@ BEGIN
         SET @ErrorMessage = ERROR_MESSAGE();
     END CATCH;
 END;
+
 GO
-
-
-
-
-
 CREATE PROCEDURE CheckStaffDataChanged
     @StaffId         INT,
 
@@ -392,3 +387,153 @@ BEGIN
         RAISERROR (@ErrorMessage, 16, 1);
     END CATCH
 END;
+
+
+
+CREATE PROCEDURE CheckStaffDataChanged_Self
+    @StaffId         INT,
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(3),
+    @PhoneNumber     CHAR(10),
+    @Email           VARCHAR(70),
+    @IsSame          BIT OUTPUT      
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM Staff S
+        JOIN Account A ON S.account_id = A.account_id
+        WHERE S.staff_id = @StaffId
+          AND S.full_name             = @FullName
+          AND A.citizen_id_card       = @CitizenIdCard
+          AND A.date_of_birth         = @DateOfBirth
+          AND A.gender                = @Gender
+          AND S.phone_number          = @PhoneNumber
+          AND A.email                 = @Email
+    )
+    BEGIN
+        SET @IsSame = 1; -- Dữ liệu y hệt, không cần update
+    END
+    ELSE
+    BEGIN
+        SET @IsSame = 0; -- Có thay đổi thông tin cá nhân
+    END
+END;
+GO
+
+CREATE PROCEDURE sp_UpdateStaffInfo_Self
+    @StaffId         INT,
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(3),
+    @PhoneNumber     CHAR(10),
+    @Email           VARCHAR(70),
+
+    @Success         BIT OUTPUT,
+    @ErrorMessage    NVARCHAR(4000) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Success = 0;
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        DECLARE @AccountId INT;
+        SELECT @AccountId = account_id FROM Staff WHERE staff_id = @StaffId;
+
+        IF @AccountId IS NULL
+        BEGIN
+            SET @ErrorMessage = N'Không tìm thấy nhân viên.';
+            ROLLBACK TRAN;
+            RETURN;
+        END
+
+        UPDATE Account
+        SET 
+            citizen_id_card = @CitizenIdCard,
+            date_of_birth   = @DateOfBirth,
+            gender          = @Gender,
+            email           = @Email
+        WHERE account_id = @AccountId;
+
+        UPDATE Staff
+        SET 
+            full_name       = @FullName,
+            phone_number    = @PhoneNumber
+        WHERE staff_id = @StaffId;
+
+        SET @Success = 1;
+        COMMIT TRAN;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+        SET @Success = 0;
+        SET @ErrorMessage = ERROR_MESSAGE();
+    END CATCH;
+END;
+GO
+
+
+CREATE PROCEDURE sp_GetStaffPagination
+    @Page INT,
+    @Limit INT
+AS
+BEGIN
+    DECLARE @Offset INT;
+    SET @Offset = (@Page - 1) * @Limit;
+
+    -- 1. Lấy danh sách nhân viên (kết hợp Account) theo trang
+    SELECT * FROM (
+        SELECT S.*, A.email, A.role_id,
+               ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS RowNum
+        FROM Staff AS S
+        JOIN Account AS A ON S.account_id = A.account_id
+    ) AS SubQuery
+    WHERE RowNum > @Offset 
+    AND RowNum <= (@Offset + @Limit);
+
+    SELECT COUNT(*) AS Total
+    FROM Staff AS S
+    JOIN Account AS A ON S.account_id = A.account_id;
+END
+
+CREATE PROCEDURE CheckStaffDataChanged_Self
+    @StaffId         INT,
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(3),
+    @PhoneNumber     CHAR(10),
+    @Email           VARCHAR(70),
+    @IsSame          BIT OUTPUT      
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM Staff S
+        JOIN Account A ON S.account_id = A.account_id
+        WHERE S.staff_id = @StaffId
+          AND S.full_name             = @FullName
+          AND A.citizen_id_card       = @CitizenIdCard
+          AND A.date_of_birth         = @DateOfBirth
+          AND A.gender                = @Gender
+          AND S.phone_number          = @PhoneNumber
+          AND A.email                 = @Email
+    )
+    BEGIN
+        SET @IsSame = 1; -- Dữ liệu y hệt, không cần update
+    END
+    ELSE
+    BEGIN
+        SET @IsSame = 0; -- Có thay đổi thông tin cá nhân
+    END
+END;
+GO

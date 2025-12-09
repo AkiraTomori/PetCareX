@@ -28,35 +28,27 @@ block main
           .inner-row
             .inner-item
               label.inner-label(for="branch") Chi Nhánh <span style="color: red">*</span>
-              select.inner-input(name="branch" required)
+              select.inner-input#branch_id(name="branch" required)
                 option(value="" disabled selected) -- Chọn chi nhánh --
-                option(value="CN01") PetCareX Quận 1 - TP.HCM
-                option(value="CN02") PetCareX Quận 5 - TP.HCM
-                option(value="CN03") PetCareX Hà Nội
+                each branch in allBranches 
+                  option(value=branch.branch_id) #{branch.branch_name}
             
             .inner-item
               label.inner-label(for="appointmentDate") Ngày hẹn <span style="color: red">*</span>
-              //- ID này dùng cho Flatpickr (Chỉ chọn ngày)
               input.inner-input#appointmentDate(type="date" name="appointmentDate" required)
 
           //- Hàng 2: Giờ hẹn (Cố định) & Bác sĩ
           .inner-row
             .inner-item
-              label.inner-label(for="appointmentTime") Giờ khám mong muốn <span style="color: red">*</span>
-              //- Select cố định các khung giờ
-              select.inner-input(name="appointmentTime" required)
-                option(value="" disabled selected) -- Chọn khung giờ --
-                option(value="08:00") Sáng - 08:00
-                option(value="10:00") Sáng - 10:00
-                option(value="14:00") Chiều - 14:00 (2h PM)
-                option(value="15:00") Chiều - 15:00 (3h PM)
+              label.inner-label Bác sĩ phụ trách (Tùy chọn)
+              select.inner-input(name="doctorId" id="doctorSelect")
+                option(value="") -- Chọn bác sĩ --
 
             .inner-item
-              label.inner-label Bác sĩ phụ trách (Tùy chọn)
-              select.inner-input(name="doctorId")
-                option(value="") -- Mặc định (Ngẫu nhiên) --
-                option(value="BS01") BS. Nguyễn Văn A
-                option(value="BS02") BS. Trần Thị B
+              label.inner-label(for="appointmentTime") Giờ khám mong muốn <span style="color: red">*</span>
+              select.inner-input(name="appointmentTime" id="timeSelect" required)
+                option(value="" disabled selected) -- Chọn khung giờ --
+
 
           //- Hàng 3: Chủ nuôi & SĐT
           .inner-row
@@ -77,10 +69,9 @@ block main
             .inner-item
               label.inner-label Loài <span style="color: red">*</span>
               select.inner-input(name="petSpecies" required)
-                option(value="Cho") Chó
-                option(value="Meo") Mèo
-                option(value="Chim") Chim
-                option(value="Tho") Thỏ
+                each species in allSpecies
+                  option(value=species.species_id) #{species.species_name}
+ 
 
           //- Hàng 5: Triệu chứng (Full width)
           .inner-row
@@ -91,3 +82,79 @@ block main
           //- Nút Submit
           .inner-button-wrap
             button(type="submit") Xác Nhận Đặt Lịch
+
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      const branchSelect = document.getElementById('branch_id');
+      const doctorSelect = document.getElementById('doctorSelect');
+      const dateInput = document.getElementById('appointmentDate');
+      const timeSelect = document.getElementById('timeSelect');
+
+      // Khi chọn chi nhánh, load bác sĩ của chi nhánh
+      branchSelect.addEventListener('change', async function() {
+        const branchId = this.value;
+        if (!branchId) return;
+                
+        try {
+          const response = await fetch(`/service/api/doctors-by-branch?branchId=${branchId}`);
+          const doctors = await response.json();
+          
+          doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ --</option>';
+          doctors.forEach(doctor => {
+            const option = document.createElement('option');
+            option.value = doctor.staff_id;
+            option.textContent = doctor.full_name;
+            doctorSelect.appendChild(option);
+          });
+          
+          // Reset date và time
+          dateInput.value = '';
+          timeSelect.innerHTML = '<option value="" disabled selected>-- Chọn khung giờ --</option>';
+        } catch (error) {
+          console.error('Error fetching doctors:', error);
+        }
+      });
+
+      // Khi chọn ngày, load bác sĩ trống lịch
+      dateInput.addEventListener('change', async function() {
+        const date = this.value;
+        const branchId = branchSelect.value;
+        if (!date || !branchId) return;
+        
+        try {
+          const response = await fetch(`/service/api/available-doctors?branchId=${branchId}&date=${date}&type="exam`);
+          const doctors = await response.json();
+          doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ --</option>';
+          doctors.forEach(doctor => {
+            const option = document.createElement('option');
+            option.value = doctor.staff_id;
+            option.textContent = doctor.full_name;
+            doctorSelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error('Error fetching available doctors:', error);
+        }
+      });
+
+      // Khi chọn bác sĩ và ngày, load giờ trống
+      doctorSelect.addEventListener('change', async function() {
+        const doctorId = this.value;
+        const date = dateInput.value;
+        if (!doctorId || !date) return;
+        
+        try {
+          const response = await fetch(`/service/api/available-times?doctorId=${doctorId}&date=${date}`);
+          const times = await response.json();
+          
+          timeSelect.innerHTML = '<option value="" disabled selected>-- Chọn khung giờ --</option>';
+          times.forEach(time => {
+            const option = document.createElement('option');
+            option.value = time;
+            option.textContent = time.substr(0, 5); // HH:MM
+            timeSelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error('Error fetching times:', error);
+        }
+      });
+    });
