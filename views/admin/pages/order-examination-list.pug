@@ -8,23 +8,27 @@ block main
   .section-4
     .inner-wrap
       .inner-item.inner-label
-        <i class="fa-solid fa-filter"></i> Bộ lọc
+        i.fa-solid.fa-filter
+        |  Bộ lọc
       .inner-item
         select
           option(value="") Trạng thái
-          option(value="") Hoạt động
-          option(value="") Tạm dừng
+          option(value="") Đã thanh toán
+          option(value="") Chưa thanh toán
+          option(value="") Đã hủy
       .inner-item
         select
-          option(value="") Người tạo
-          option(value="") Lê Văn A
-          option(value="") Lê Văn B
+          option(value="") Chi nhánh
+          option(value="") CN TP.HCM - Quận 1
+          option(value="") CN Hà Nội - Cầu Giấy
+          option(value="") CN Đà Nẵng - Hải Châu
       .inner-item.inner-date
         input(type="date")
-        span -
+        span - 
         input(type="date")
       .inner-item.inner-reset
-        <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
+        i.fa-solid.fa-rotate-left
+        |  Xóa bộ lọc
   //- End Section 4
 
   //- Section 5
@@ -34,16 +38,14 @@ block main
         .inner-item
           select
             option(value="") -- Hành động --
-            option(value="") Hoạt động
-            option(value="") Dừng hoạt động
+            option(value="") Xuất Excel
+            option(value="") In hóa đơn
             option(value="") Xóa
         .inner-item
           button Áp dụng
       .inner-search
-        <i class="fa-solid fa-magnifying-glass"></i>
-        input(type="text" placeholder="Tìm kiếm")
-      .inner-button-create
-        a(href=`/${pathAdmin}/branch/create`) +Tạo mới
+        i.fa-solid.fa-magnifying-glass
+        input(type="text" placeholder="Tìm kiếm theo tên khách hàng, mã đơn")
   //- End Section 5
 
   //- Section 6
@@ -52,61 +54,98 @@ block main
       table
         thead
           tr
+            th.inner-center
+              input(type="checkbox" class="inner-check")
+            th Mã đơn hàng
+            th Tên khách hàng
+            th Ngày giờ đặt khám
             th Chi nhánh
-            th Khách Hàng
-            th Số điện thoại
-            th Thú Cưng
-            th Loài
-            th Ngày đặt
-            th Giờ đặt
-            th Bác sĩ phụ trách
-            th Giá tiền
+            th Tổng tiền
+            th.inner-center Trạng thái
+            th.inner-center Hành động
         tbody
-          tr
-            td CN TP.HCM - Quận 1
-            td Nguyễn Văn A
-            td 0901 234 567
-            td Miu Miu
-            td Mèo
-            td 25/12/2024
-            td 10:00
-            td BS. Trần Minh Khoa
-            td 500,000 VND
-
-          tr
-            td CN Hà Nội - Cầu Giấy
-            td Trần Thị B
-            td 0987 654 321
-            td Bò Sữa
-            td Chó
-            td 02/01/2025
-            td 14:30
-            td BS. Nguyễn Thu Hà
-            td 350,000 VND
-
-          tr
-            td CN Đà Nẵng - Hải Châu
-            td Lê Minh C
-            td 0912 888 999
-            td Lucky
-            td Mèo
-            td 15/01/2025
-            td 09:15
-            td BS. Võ Hoàng Nam
-            td 1,200,000 VND
-
-
-
-
-           
+          if invoices && invoices.length
+            each invoice in invoices
+              tr
+                td.inner-center
+                  input(type="checkbox" class="inner-check" value=invoice.invoice_id)
+                td #{invoice.invoice_id}
+                td #{invoice.full_name}
+                td
+                  - const dt = invoice.created_at instanceof Date ? invoice.created_at : new Date(invoice.created_at)
+                  div= dt.toLocaleDateString('vi-VN')
+                  small.text-muted= dt.toLocaleTimeString('vi-VN')
+                td #{invoice.branch_name}
+                td
+                  strong #{invoice.total_price} VND
+                td.inner-center
+                  //- tạm thời để cố định "Đã thanh toán"
+                  span.inner-badge.inner-badge-success #{invoice.invoice_status}
+                td.inner-center
+                  .inner-buttons
+                    a.btn.btn-sm.btn-outline-primary(
+                      href='/' + pathAdmin + '/order/product/detail/' + invoice.invoice_id,
+                      title='Xem chi tiết'
+                    )
+                      i.fa-solid.fa-eye
+                    button.btn.btn-sm.btn-outline-info(
+                      type='button',
+                      title='In hóa đơn'
+                    )
+                      i.fa-solid.fa-print
+          else
+            tr
+              td(colspan="8").text-center Không có đơn hàng nào.
   //- End Section 6
 
   //- Section 7
   .section-7
-    span(class="inner-label") Hiển thị 1 - 9 của 78
-    select(class="inner-pagination")
+    span.inner-label
+      if invoices && invoices.length
+        | Hiển thị 1 - #{invoices.length} của #{invoices.length}
+      else
+        | Không có đơn hàng nào
+    select.inner-pagination
       option Trang 1
-      option Trang 2
-      option Trang 3
   //- End Section 7
+  
   script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js")
+  
+  style.
+    .text-muted {
+      color: #6c757d;
+      font-size: 13px;
+    }
+    .inner-badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-block;
+    }
+    .inner-badge-success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .inner-badge-warning {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    .inner-badge-danger {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    .inner-buttons {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+    .modal-header.bg-primary {
+      background-color: #007bff !important;
+    }
+    table th {
+      white-space: nowrap;
+    }
+    .table-light {
+      background-color: #f8f9fa;
+    }
