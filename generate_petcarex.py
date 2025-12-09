@@ -5,45 +5,67 @@ import datetime
 # ===================== CONFIG: NUMBER OF ROWS PER TABLE =====================
 # Với các bảng dimension có seed cố định (Role, Branch, Service, Membership, Species,
 # Disease, ExaminationType), các biến *_EXTRA là số dòng SINH THÊM ngoài seed mặc định.
-# Bạn chỉ cần chỉnh các số này.
 
-NUM_ROLE_EXTRA = 0              # Role (đã có 6 dòng mặc định)
-NUM_ACCOUNT = 180000             # Account
-NUM_MEMBERSHIP_EXTRA = 0       # Membership thêm
-NUM_SPECIES_EXTRA = 0          # Species thêm
-NUM_SERVICE_EXTRA = 0          # Service thêm
-NUM_BRANCH_EXTRA = 0           # Branch thêm
-NUM_DISEASE_EXTRA = 0          # Disease thêm
-NUM_EXAMTYPE_EXTRA = 0         # ExaminationType thêm
-NUM_VACCINE = 70000
-NUM_VACCINE_PACKAGE = 70000
-NUM_PRODUCT = 210000
-NUM_CUSTOMER = 70000
-NUM_CUSTOMER_ACCOUNT_EXTRA = 0  # (không dùng, CustomerAccount sinh từ Customer)
-NUM_MEMBERSHIP_HISTORY = 70000
-NUM_STAFF = 100000
-NUM_VETERINARIAN = 70000
-NUM_FOOD = 70000
-NUM_MEDICINE = 70000
-NUM_ACCESSORY = 70000
-NUM_BRANCH_SERVICE = 80
-NUM_VACCINE_PACKAGE_ITEM = 70000
-NUM_VACCINE_BRANCH = 250
-NUM_TRANSFER_HISTORY = 70000
-NUM_PET = 70000
-NUM_BOOKING = 70000
-NUM_MEDICAL_EXAMINATION = 70000
-NUM_MEDICAL_EXAMINATION_TYPE = 70000
-NUM_INOCULATION = 70000
-NUM_VACCINE_INOCULATION = 70000
-NUM_INVOICE = 70000
-NUM_PRODUCT_INVOICE_DETAIL = 70000
-NUM_MEDICAL_EXAM_INVOICE_DETAIL = 70000
-NUM_INOCULATION_SINGLE_DETAIL = 70000
-NUM_INOCULATION_PACKAGE_DETAIL = 70000
-NUM_INOCULATION_PACKAGE_SHOT = 70000
-NUM_FEEDBACK = 70000
-NUM_STAFF_FEEDBACK = 70000
+NUM_ROLE_EXTRA = 0              # 6 role mặc định là đủ
+NUM_ACCOUNT = 7800              # >= NUM_STAFF + NUM_CUSTOMER
+
+NUM_MEMBERSHIP_EXTRA = 0
+NUM_SPECIES_EXTRA = 0
+NUM_SERVICE_EXTRA = 0
+NUM_BRANCH_EXTRA = 0
+NUM_DISEASE_EXTRA = 0
+NUM_EXAMTYPE_EXTRA = 0
+
+# Vaccine / gói / sản phẩm
+NUM_VACCINE = 500               # 500 loại vaccine
+NUM_VACCINE_PACKAGE = 200       # 200 gói vaccine
+NUM_PRODUCT = 500               # 500 sản phẩm
+
+# Khách hàng & hội viên
+NUM_CUSTOMER = 7000             # BẢNG LỚN 1
+NUM_CUSTOMER_ACCOUNT_EXTRA = 0
+NUM_MEMBERSHIP_HISTORY = 10000
+
+# Nhân sự
+NUM_STAFF = 800                 # 800 nhân viên cho 10 chi nhánh
+NUM_VETERINARIAN = 400          # 400 bác sĩ thú y (sẽ min với NUM_STAFF nếu cần)
+
+# Chi tiết sản phẩm
+NUM_FOOD = 1500
+NUM_MEDICINE = 2000
+NUM_ACCESSORY = 1500
+
+# Dịch vụ tại chi nhánh
+NUM_BRANCH_SERVICE = 30         # 10 chi nhánh * 3 dịch vụ = max 30
+
+# Liên kết vaccine - gói / chi nhánh
+NUM_VACCINE_PACKAGE_ITEM = 3000
+NUM_VACCINE_BRANCH = 3000
+
+# Điều động nhân sự
+NUM_TRANSFER_HISTORY = 20000
+
+# Thú cưng & đặt lịch
+NUM_PET = 10000
+NUM_BOOKING = 40000             # BẢNG LỚN 2
+
+# Khám & tiêm
+NUM_MEDICAL_EXAMINATION = 20000
+NUM_MEDICAL_EXAMINATION_TYPE = 30000
+NUM_INOCULATION = 20000
+NUM_VACCINE_INOCULATION = 70000       # BẢNG LỚN 3 (log tiêm lẻ)
+
+# Hoá đơn & chi tiết hoá đơn
+NUM_INVOICE = 70000                   # BẢNG LỚN 4
+NUM_PRODUCT_INVOICE_DETAIL = 30000
+NUM_MEDICAL_EXAM_INVOICE_DETAIL = 20000
+NUM_INOCULATION_SINGLE_DETAIL = 20000
+NUM_INOCULATION_PACKAGE_DETAIL = 5000
+NUM_INOCULATION_PACKAGE_SHOT = 1000   # BẢNG LỚN 5 (tiêm theo gói)
+
+# Đánh giá dịch vụ
+NUM_FEEDBACK = 7000                   # BẢNG LỚN 6
+NUM_STAFF_FEEDBACK = 7000             # BẢNG LỚN 7
 
 # ===================== HELPERS =====================
 
@@ -275,11 +297,6 @@ add('')
 if NUM_ACCOUNT < NUM_STAFF + NUM_CUSTOMER:
     raise ValueError("NUM_ACCOUNT must be >= NUM_STAFF + NUM_CUSTOMER")
 
-# ===================== ACCOUNT, CUSTOMER, STAFF =====================
-
-if NUM_ACCOUNT < NUM_STAFF + NUM_CUSTOMER:
-    raise ValueError("NUM_ACCOUNT must be >= NUM_STAFF + NUM_CUSTOMER")
-
 accounts = []
 staff_account_ids = []
 staff_account_role = {}  # map account_id -> role_id cho Staff
@@ -383,7 +400,6 @@ for acc in accounts:
     )
 add('SET IDENTITY_INSERT Account OFF;')
 add('')
-
 
 # ===================== CUSTOMER & CUSTOMERACCOUNT & MEMBERSHIP HISTORY =====================
 
@@ -512,7 +528,6 @@ for sid in vet_staff_ids:
     specialty = random.choice(["Nội khoa", "Ngoại khoa", "Da liễu", "Nội tiết", "Tim mạch", "Hô hấp"])
     vets.append({'vet_id': sid, 'degree': degree, 'specialty': specialty})
 
-
 add('-- Veterinarian')
 for v in vets:
     add(
@@ -585,7 +600,8 @@ for pid in product_ids:
             'max_age': random.randint(4, 15),
             'species': random.choice(['Chó', 'Mèo']),
             'breed': random.choice(['Alaska', 'Poodle', 'Ta', 'Anh lông ngắn']),
-            'weight': random.choice(['1-5kg','5-10kg','>10kg']),
+            # Food.weight là FLOAT trong DB → dùng số
+            'weight': round(random.uniform(1.0, 30.0), 1),
             'entry_date': rand_date(2023, 2025),
             'expiry_date': rand_date(2025, 2027)
         }
@@ -615,7 +631,7 @@ add('-- Food')
 for r in food_rows:
     add(
         "INSERT INTO Food (product_id, min_age, max_age, species, breed, weight, entry_date, expiry_date) VALUES (" +
-        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, {sql_str(r['weight'])}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])});"
+        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, {r['weight']}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])});"
     )
 add('')
 
@@ -721,6 +737,9 @@ for r in transfer_rows:
         f"{r['staff_id']}, '{r['branch_id']}', {format_date(r['start_date'])}, {format_date(r['end_date'])});"
     )
 add('')
+
+# --- SPLIT POINT 1: hết phần base (dim + account + staff + product + transfer) ---
+split1 = len(sql_lines)
 
 # ===================== PET, BOOKING, MEDICAL / INOCULATION =====================
 
@@ -852,6 +871,9 @@ for r in vi_rows:
     )
 add('')
 
+# --- SPLIT POINT 2: hết phần pet + booking + medical + inoculation ---
+split2 = len(sql_lines)
+
 # ===================== INVOICE & DETAIL TABLES =====================
 
 invoice_ids = list(range(1, NUM_INVOICE + 1))
@@ -864,6 +886,7 @@ for iid in invoice_ids:
     payment_method = random.choice(['cash','card'])
     invoice_status = random.choice(['paid','pending','cancelled'])
     total_price = random.randint(50000, 5000000)
+    # LƯU Ý: nếu dùng 'package' cần sửa CHECK trong DDL
     invoice_type = random.choices(['exam','inoculation','product','package'], weights=[3,3,3,1])[0]
     customer_id = random.choice(customer_id_list)
     staff_id = random.choice(staff_ids)
@@ -1049,6 +1072,16 @@ add('')
 
 # ===================== OUTPUT =====================
 
-with open("petcarex_seed.sql", "w", encoding="utf-8") as f:
-    f.write("\n".join(sql_lines))
+# File 1: base (dimension + account + staff + vaccine/product + transfer)
+with open("petcarex_seed_01_base.sql", "w", encoding="utf-8") as f:
+    f.write("\n".join(sql_lines[:split1]))
 
+# File 2: pet + booking + medical + inoculation
+with open("petcarex_seed_02_booking_medical.sql", "w", encoding="utf-8") as f:
+    f.write("USE PetCareX;\nGO\n\n")
+    f.write("\n".join(sql_lines[split1:split2]))
+
+# File 3: invoice + detail + feedback
+with open("petcarex_seed_03_invoice_feedback.sql", "w", encoding="utf-8") as f:
+    f.write("USE PetCareX;\nGO\n\n")
+    f.write("\n".join(sql_lines[split2:]))
