@@ -133,11 +133,11 @@ BEGIN
 END;
 
 GO
-CREATE OR ALTER FUNCTION fn_FindBranchByID (@branch_id VARCHAR(20))
+CREATE OR ALTER FUNCTION fn_FindBranchByID (@branch_id VARCHAR(10))
 RETURNS TABLE
 AS
 RETURN
 (
-    SELECT * FROM Branch 
+    SELECT * FROM Branch
     WHERE branch_id = @branch_id
 )
