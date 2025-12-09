@@ -287,6 +287,11 @@ VALUES
     (304, N'Đất sét', N'Nâu', '8L'),
     (305, N'Dung dịch', N'Xanh', '500ml');
 
+INSERT INTO ProductBranch (product_id, branch_id, stock_quantity)
+SELECT product_id, 'B01', 100
+FROM Product;
+GO
+
 ------------------------------------------------------------
 -- 4. KHÁCH HÀNG & PET
 ------------------------------------------------------------
@@ -462,7 +467,7 @@ VALUES
     (12, 8),
     (16, 2);
 
-INSERT INTO VaccineIncoculation
+INSERT INTO VaccineInoculation
     (booking_id, vaccine_id)
 VALUES
     (2, 1),
@@ -504,13 +509,13 @@ VALUES
     (5, 1, 'ET01'),
     (5, 2, 'ET06');
 
-INSERT INTO InculationSingleDetail
+INSERT INTO InoculationSingleDetail
     (invoice_id, no, vaccine_id)
 VALUES
     (2, 1, 1),
     (6, 1, 2);
 
-INSERT INTO TranferHistory
+INSERT INTO TransferHistory
     (staff_id, branch_id, start_date, end_date)
 VALUES
     -- Chi nhánh Hà Nội (B01)
