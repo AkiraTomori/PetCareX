@@ -2,6 +2,8 @@ const jwt = require("jsonwebtoken");
 const Account = require("../models/account.model");
 const staffModel = require("../models/staff.model");
 const roleModel = require("../models/role.model");
+const customerModel = require("../models/customer.model");
+const moment = require("moment");
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
 
@@ -56,8 +58,21 @@ module.exports.infoUser = async (req, res, next) => {
         req.user = null;
         return next();
       }
+      const customerInfo =
+        await customerModel.getDetailCustomerAccountByAccountId(
+          existAccount.account_id
+        );
 
-      res.locals.infoUser = existAccount;
+      if (existAccount.date_of_birth) {
+        existAccount.date_of_birth = moment(existAccount.date_of_birth).format(
+          "YYYY-MM-DD"
+        );
+      }
+      if (customerInfo.year) {
+        customerInfo.year = moment(customerInfo.year).format("YYYY-MM-DD");
+      }
+
+      res.locals.infoUser = { ...existAccount, ...customerInfo };
       return next(); // Thêm return
     } catch (error) {
       req.user = null;

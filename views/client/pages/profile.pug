@@ -1,0 +1,464 @@
+extends ../layouts/default.pug
+
+block main
+  
+  .customer-detail-page
+    //- Header với breadcrumb
+    .section-header
+      .container-fluid
+        .d-flex.justify-content-center.align-items-center
+          div
+            h1.box-title Hồ sơ cá nhân
+            p.text-muted Quản lý thông tin của bạn
+
+    //- Thông tin khách hàng
+    if infoUser
+      .section-8.mt-4
+        .container-fluid
+          .row
+            .col-md-4
+              .profile-card
+                .profile-name
+                  h3 #{infoUser.full_name || 'Chưa cập nhật'}
+                  p.text-muted Mã KH: #{infoUser.customer_id}
+                
+                .membership-badge
+                  .badge-container
+                    if infoUser.membership_type == "VIP"
+                      .membership-card.gold
+                        <i class="fa-solid fa-crown"></i>
+                        div
+                          .membership-tier Hạng Vàng
+                          .membership-name VIP MEMBER
+                    else if infoUser.membership_type == "FRIENDLY"
+                      .membership-card.silver
+                        <i class="fa-solid fa-medal"></i>
+                        div
+                          .membership-tier Hạng Bạc
+                          .membership-name FRIENDLY MEMBER
+                    else
+                      .membership-card.bronze
+                        <i class="fa-solid fa-star"></i>
+                        div
+                          .membership-tier Hạng Đồng
+                          .membership-name BASIC MEMBER
+
+                .loyalty-score
+                  .score-header
+                    <i class="fa-solid fa-gift"></i>
+                    span Điểm tích lũy
+                  .score-value #{infoUser.loyalty || 0} điểm
+                  .progress.mt-2
+                    .progress-bar.bg-warning(role="progressbar" style="width: 62.5%" aria-valuenow="1250" aria-valuemin="0" aria-valuemax="2000")
+
+                //- Nút chỉnh sửa
+                .mt-3
+                  button.btn.btn-primary.btn-edit-profile(
+                    type='button' 
+                    data-bs-toggle='modal' 
+                    data-bs-target='#editProfileModal'
+                  )
+                    <i class="fa-solid fa-edit"></i> Chỉnh sửa hồ sơ
+
+            //- Cột phải - Thông tin chi tiết
+            .col-md-8
+              //- Thông tin cá nhân
+              .info-card.mb-4
+                h5.card-title
+                  <i class="fa-solid fa-user"></i> Thông tin cá nhân
+                .row
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-signature"></i> Họ và tên
+                      .info-value #{infoUser.full_name || 'Chưa cập nhật'}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-id-card"></i> CCCD/CMND
+                      .info-value #{infoUser.citizen_id_card || 'Chưa cập nhật'}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-envelope"></i> Email
+                      .info-value #{infoUser.email || 'Chưa cập nhật'}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-phone"></i> Số điện thoại
+                      .info-value #{infoUser.phone_number || 'Chưa cập nhật'}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-venus-mars"></i> Giới tính
+                      .info-value
+                        span.badge.bg-info #{infoUser.gender || 'Chưa cập nhật'}
+                  .col-md-6
+                    .info-item
+                      .info-label
+                        <i class="fa-solid fa-cake-candles"></i> Ngày sinh
+                      .info-value #{infoUser.date_of_birth || 'Chưa cập nhật'}
+              //- Thống kê hoạt động
+              .info-card
+                h5.card-title
+                  <i class="fa-solid fa-chart-line"></i> Thống kê hoạt động
+                .row
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-primary
+                        <i class="fa-solid fa-shopping-cart"></i>
+                      .stat-info
+                        .stat-value #{infoUser.order_count || 0}
+                        .stat-label Đơn hàng
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-success
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                      .stat-info
+                        .stat-value #{(infoUser.total_spent || 0).toLocaleString('vi-VN')}đ
+                        .stat-label Tổng chi tiêu
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-info
+                        <i class="fa-solid fa-paw"></i>
+                      .stat-info
+                        .stat-value #{infoUser.pet_count || 0}
+                        .stat-label Thú cưng
+                  .col-md-3
+                    .stat-item
+                      .stat-icon.bg-warning
+                        <i class="fa-solid fa-star"></i>
+                      .stat-info
+                        .stat-value #{infoUser.rating || 0}/5
+                        .stat-label Đánh giá
+
+    else
+      .container.mt-5
+        .alert.alert-warning.text-center
+          h4 Không tìm thấy thông tin người dùng
+          p Vui lòng đăng nhập lại.
+
+  //- Modal Chỉnh sửa hồ sơ
+  .modal.fade#editProfileModal(tabindex='-1' aria-labelledby='editProfileModalLabel')
+    .modal-dialog.modal-dialog-centered.modal-lg
+      .modal-content.rounded-4.border-0.shadow-lg
+        .modal-header.bg-primary.text-white.border-0.rounded-top-4
+          h5.modal-title#editProfileModalLabel
+            <i class="fa-solid fa-edit"></i> Chỉnh sửa hồ sơ
+          button.btn-close.btn-close-white(type='button' data-bs-dismiss='modal' aria-label='Close')
+        .modal-body.p-4
+          form#editProfileForm
+            .row.g-3
+              .col-md-6
+                label.form-label.fw-bold(for='editFullName') 
+                  <i class="fa-solid fa-signature"></i> Họ và tên *
+                input.form-control.rounded-pill#editFullName(name='full_name' type='text' value=infoUser.full_name required)
+              .col-md-6
+                label.form-label.fw-bold(for='editCitizenId') 
+                  <i class="fa-solid fa-id-card"></i> CCCD/CMND *
+                input.form-control.rounded-pill#editCitizenId(name='citizen_id_card' type='text' value=infoUser.citizen_id_card required)
+              .col-md-6
+                label.form-label.fw-bold(for='editEmail') 
+                  <i class="fa-solid fa-envelope"></i> Email *
+                input.form-control.rounded-pill#editEmail(name='email' type='email' value=infoUser.email required)
+              .col-md-6
+                label.form-label.fw-bold(for='editPhone') 
+                  <i class="fa-solid fa-phone"></i> Số điện thoại *
+                input.form-control.rounded-pill#editPhone(name='phone_number' type='tel' value=infoUser.phone_number required)
+              .col-md-6
+                label.form-label.fw-bold(for='editGender') 
+                  <i class="fa-solid fa-venus-mars"></i> Giới tính *
+                select.form-select.rounded-pill#editGender(name='gender' required)
+                  option(value='') Chọn giới tính
+                  option(value='Nam' selected=infoUser.gender === 'Nam') Nam
+                  option(value='Nữ' selected=infoUser.gender === 'Nữ') Nữ
+                  option(value='Khác' selected=infoUser.gender === 'Khác') Khác
+              .col-md-6
+                label.form-label.fw-bold(for='editDob') 
+                  <i class="fa-solid fa-cake-candles"></i> Ngày sinh *
+                input.form-control.rounded-pill#editDob(name='date_of_birth' type='date' value=infoUser.date_of_birth required)
+            .alert.alert-info.mt-3
+              <i class="fa-solid fa-info-circle"></i> Các trường có dấu * là bắt buộc. Thay đổi sẽ được lưu sau khi xác nhận.
+        .modal-footer.border-0.bg-light.rounded-bottom-4
+          button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal') 
+            <i class="fa-solid fa-xmark"></i> Hủy
+          button.btn.btn-primary.rounded-pill.px-4(type='submit' form='editProfileForm')
+            <i class="fa-solid fa-save"></i> Lưu thay đổi
+
+  style.
+    .customer-detail-page {
+      background: #f8f9fa;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+    
+    .section-header {
+      background: white;
+      padding: 20px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .box-title {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    
+    .breadcrumb {
+      margin-bottom: 0;
+      background: transparent;
+      padding: 0;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    /* Profile Card */
+    .profile-card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    
+    .profile-avatar {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+    
+    .avatar-img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #e9ecef;
+    }
+    
+    .profile-status {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: white;
+      border-radius: 20px;
+      padding: 2px;
+    }
+    
+    .profile-status .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+    
+    .profile-name h3 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+    
+    .profile-name p {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    
+    /* Membership Badge */
+    .membership-badge {
+      margin: 25px 0;
+    }
+    
+    .membership-card {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .membership-card.gold {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+    }
+    
+    .membership-card.silver {
+      background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+    }
+    
+    .membership-card.bronze {
+      background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%);
+    }
+    
+    .membership-card i {
+      font-size: 32px;
+    }
+    
+    .membership-tier {
+      font-size: 12px;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .membership-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    /* Loyalty Score */
+    .loyalty-score {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 10px;
+    }
+    
+    .score-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f39c12;
+      margin-bottom: 10px;
+    }
+    
+    /* Info Card */
+    .info-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .info-card .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e9ecef;
+      color: #2c3e50;
+    }
+    
+    .info-card .card-title i {
+      margin-right: 8px;
+      color: #007bff;
+    }
+    
+    .info-item {
+      margin-bottom: 20px;
+    }
+    
+    .info-label {
+      font-size: 13px;
+      color: #6c757d;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .info-label i {
+      font-size: 14px;
+    }
+    
+    .info-value {
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+    
+    /* Stat Item */
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+    
+    .stat-info {
+      flex: 1;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.2;
+    }
+    
+    .stat-label {
+      font-size: 13px;
+      color: #6c757d;
+    }
+    
+    /* Button Edit */
+    .btn-edit-profile {
+      width: 100%;
+      padding: 10px;
+      font-weight: 600;
+    }
+    
+    /* Modal */
+    .modal-header {
+      border: none;
+    }
+    
+    .modal-body {
+      background: #f8f9fa;
+    }
+    
+    .form-label {
+      color: #2c3e50;
+    }
+    
+    .form-control, .form-select {
+      border: 2px solid #e9ecef;
+      transition: border-color 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    }
+    
+    @media (max-width: 768px) {
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .stat-item {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .profile-card {
+        padding: 20px;
+      }
+      
+      .modal-dialog {
+        margin: 10px;
+      }
+    }

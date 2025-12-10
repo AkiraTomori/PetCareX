@@ -7,10 +7,9 @@ module.exports.findCustomersPagination = async (page, limit) => {
   // Gọi Stored Procedure
   const result = await db
     .request()
-    .input("Page", page) 
+    .input("Page", page)
     .input("Limit", limit)
-    .execute("sp_GetCustomersPagination"); 
-
+    .execute("sp_GetCustomersPagination");
 
   return {
     customers: result.recordsets[0], // Lấy danh sách khách hàng
@@ -76,6 +75,20 @@ module.exports.getPetsByCustomerID = async (customerID) => {
     return result.recordset;
   } catch (error) {
     console.error("Lỗi khi lấy danh sách thú cưng:", error);
+    throw error;
+  }
+};
+
+module.exports.getDetailCustomerAccountByAccountId = async (accountId) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("account_id", sql.Int, accountId)
+      .execute("sp_GetDetailCustomerAccountByAccountId");
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Lỗi khi lấy chi tiết khách hàng theo account ID:", error);
     throw error;
   }
 };
