@@ -149,7 +149,7 @@ END
 
 
 go
-CREATE PROCEDURE sp_UpdateCustomerProfile
+CREATE OR ALTER PROCEDURE sp_UpdateCustomerProfile
     @AccountId       INT,
     @FullName        NVARCHAR(50),
     @CitizenIdCard   CHAR(12),
@@ -217,8 +217,8 @@ BEGIN
 END;
 GO
 
-
-CREATE  PROCEDURE sp_GetDetailCustomerAccountByAccountId
+GO
+CREATE OR ALTER PROCEDURE sp_GetDetailCustomerAccountByAccountId
     @account_id INT
 AS
 BEGIN

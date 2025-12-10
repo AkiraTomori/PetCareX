@@ -1622,3 +1622,185 @@ if (vaccineCreateForm) {
     });
 }
 // --- End Vaccine Create Form ---
+
+// --- Vaccine Package Create Form ---
+const packageCreateForm = document.querySelector("#form-create-package");
+if (packageCreateForm) {
+  const path = packageCreateForm.getAttribute("data-path");
+
+  const validation = new JustValidate("#form-create-package", {
+    errorFieldCssClass: 'is-invalid',
+    errorLabelCssClass: 'invalid-feedback',
+  });
+
+  validation
+    .addField('#name', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập tên gói' }
+    ])
+    .addField('#discount', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập mức giảm giá' },
+      { rule: 'minNumber', value: 0, errorMessage: 'Giảm giá tối thiểu 0%' },
+      { rule: 'maxNumber', value: 100, errorMessage: 'Giảm giá tối đa 100%' }
+    ])
+    .addRequiredGroup('.inner-checkbox-list', 'Bạn phải chọn ít nhất 1 loại vắc xin') // Checkbox group validation
+    .onSuccess((event) => {
+      event.preventDefault();
+
+      // Lấy dữ liệu thủ công để xử lý mảng checkbox
+      const name = document.querySelector('#name').value;
+      const discount = document.querySelector('#discount').value;
+
+      // Lấy tất cả checkbox đã chọn
+      const checkboxes = document.querySelectorAll('input[name="vaccineIds"]:checked');
+      const vaccineIds = Array.from(checkboxes).map(cb => cb.value);
+
+      const finalData = {
+        name: name,
+        discount: discount,
+        vaccineIds: vaccineIds
+      };
+
+      // Gửi POST
+      fetch(`/${path}/manage-vaccine/package/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.code == "success") {
+            if (typeof setNotificationInSession !== 'undefined') {
+              setNotificationInSession("success", data.message);
+            } else {
+              alert(data.message);
+            }
+            window.location.href = `/${path}/manage-vaccine/package/list`;
+          } else {
+            if (typeof notify !== 'undefined') {
+              notify.error(data.message);
+            } else {
+              alert(data.message);
+            }
+          }
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          alert("Lỗi kết nối server!");
+        });
+    });
+}
+// --- End Vaccine Package Create Form ---
+
+// --- Vaccine Package Edit Form ---
+const packageEditForm = document.querySelector("#form-edit-package");
+if (packageEditForm) {
+  const id = packageEditForm.getAttribute("data-id");
+  const path = packageEditForm.getAttribute("data-path");
+
+  const validation = new JustValidate("#form-edit-package", {
+    errorFieldCssClass: 'is-invalid',
+    errorLabelCssClass: 'invalid-feedback',
+  });
+
+  validation
+    .addField('#name', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập tên gói' }
+    ])
+    .addField('#discount', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập mức giảm giá' },
+      { rule: 'minNumber', value: 0, errorMessage: 'Tối thiểu 0%' },
+      { rule: 'maxNumber', value: 100, errorMessage: 'Tối đa 100%' }
+    ])
+    .addRequiredGroup('.inner-checkbox-list', 'Phải chọn ít nhất 1 loại vắc xin')
+    .onSuccess((event) => {
+      event.preventDefault();
+
+      const name = document.querySelector('#name').value;
+      const discount = document.querySelector('#discount').value;
+
+      // Lấy danh sách checkbox đã chọn thủ công
+      const checkboxes = document.querySelectorAll('input[name="vaccineIds"]:checked');
+      const vaccineIds = Array.from(checkboxes).map(cb => cb.value);
+
+      const finalData = {
+        name: name,
+        discount: discount,
+        vaccineIds: vaccineIds
+      };
+
+      fetch(`/${path}/manage-vaccine/package/edit/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.code == "success") {
+            if (typeof setNotificationInSession !== 'undefined') {
+              setNotificationInSession("success", data.message);
+            } else {
+              alert(data.message);
+            }
+            window.location.href = `/${path}/manage-vaccine/package/list`;
+          } else {
+            if (typeof notify !== 'undefined') {
+              notify.error(data.message);
+            } else {
+              alert(data.message);
+            }
+          }
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          alert("Lỗi kết nối server!");
+        });
+    });
+}
+// --- End Vaccine Package Edit Form ---
+
+// --- XỬ LÝ XÓA GÓI VẮC XIN (Vaccine Package) ---
+const listButtonDeletePackage = document.querySelectorAll(".btn-delete-package");
+
+if (listButtonDeletePackage.length > 0) {
+  listButtonDeletePackage.forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.getAttribute("data-id");
+
+      Swal.fire({
+        title: "Bạn có chắc chắn muốn xóa?",
+        text: "Gói vắc xin này sẽ bị xóa vĩnh viễn!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: "Vẫn xóa",
+        cancelButtonText: "Hủy",
+      }).then((result) => {
+        if (result.isConfirmed) {
+
+          fetch(`/${pathAdmin}/manage-vaccine/package/delete/${id}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" }
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.code == "success") {
+                setNotificationInSession("success", data.message);
+                window.location.reload();
+              } else {
+                if (typeof notify !== 'undefined') {
+                  notify.error(data.message);
+                } else {
+                  Swal.fire("Không thể xóa!", data.message, "error");
+                }
+              }
+            })
+            .catch((error) => {
+              console.error("Lỗi:", error);
+              Swal.fire("Lỗi!", "Đã xảy ra lỗi hệ thống.", "error");
+            });
+        }
+      });
+    });
+  });
+}

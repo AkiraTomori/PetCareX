@@ -15,4 +15,14 @@ route.get("/single/create", vaccineController.renderSingleVaccine);
 
 route.post("/single/create", vaccineController.createSingleVaccine);
 
+route.get("/package/create", vaccineController.createPackage);
+
+route.post("/package/create", vaccineController.createPackagePost);
+
+route.get("/package/edit/:id", vaccineController.editPackage);
+
+route.post("/package/edit/:id", vaccineController.editPackagePost);
+
+route.delete("/package/delete/:id", vaccineController.deletePackage);
+
 module.exports = route;

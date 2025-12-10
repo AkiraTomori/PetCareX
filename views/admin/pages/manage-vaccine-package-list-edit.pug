@@ -1,0 +1,48 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Chỉnh sửa gói vắc xin
+
+  .section-8
+    //- Thêm data-id và data-path để JS xử lý
+    form#form-edit-package(data-id=packageInfo.vaccine_package_id data-path=pathAdmin)
+      //- ID ẩn
+      .inner-group(style="display:none")
+        label.inner-label ID
+        input(type="text" name="id" value=packageInfo.vaccine_package_id)
+
+      //- Tên gói
+      .inner-group
+        label.inner-label(for="name") Tên gói <span style="color: red">*</span>
+        input(type="text" id="name" name="name" value=packageInfo.vaccine_package_name)
+
+      //- Giảm giá
+      .inner-group
+        label.inner-label(for="discount") Mức giảm giá (%) <span style="color: red">*</span>
+        //- Chuyển từ 0.1 về 10 để hiển thị
+        - const discountShow = (packageInfo.vaccine_package_discount * 100).toFixed(0)
+        input(type="number" id="discount" name="discount" value=discountShow min="0" max="100")
+
+      //- Danh sách Vắc xin (Logic checked giống trang Service Edit)
+      .inner-group
+        label.inner-label Bao gồm các vắc xin: <span style="color: red">*</span>
+        .inner-checkbox-list
+          if allVaccines
+            each item in allVaccines
+              .inner-checkbox-item(style="display: flex; align-items: center; gap: 8px;")
+                //- Kiểm tra xem vắc xin này có nằm trong danh sách đã chọn không
+                input(
+                  type="checkbox" 
+                  name="vaccineIds" 
+                  value=item.vaccine_id 
+                  id=`v-${item.vaccine_id}`
+                  checked=(selectedVaccineIds.includes(item.vaccine_id))
+                )
+                label(for=`v-${item.vaccine_id}`) #{item.vaccine_name}
+
+      //- Nút bấm
+      .inner-button.inner-two-col
+        button(type="submit") Cập nhật
+    
+    .inner-back
+      a(href=`/${pathAdmin}/manage-vaccine/package/list`) Quay lại danh sách gói

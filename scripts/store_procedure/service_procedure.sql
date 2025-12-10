@@ -113,3 +113,21 @@ BEGIN
         RAISERROR (@ErrorMessage, 16, 1);
     END CATCH
 END;
+
+GO
+CREATE OR ALTER PROCEDURE sp_InsertBranchService
+    @service_id VARCHAR(10),
+    @branch_id VARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        INSERT INTO BranchService (service_id, branch_id)
+        VALUES (@service_id, @branch_id);
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR (@ErrorMessage, 16, 1);
+    END CATCH
+END;

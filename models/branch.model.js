@@ -81,7 +81,7 @@ module.exports.findAllBranchWithStatus = async (status) => {
     .query(`
       SELECT*
       FROM Branch
-      where branch_status = @branch_status and deleted = 0
+      where branch_status = @branch_status
     `);
   return result.recordset; // có thì trả về dòng, không thì null
 };

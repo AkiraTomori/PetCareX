@@ -104,7 +104,7 @@ module.exports.handleDelete = async (req, res) => {
     console.error(error);
     res.json({
       code: "error",
-      message: "Lỗi khi xóa bản ghi (Có thể do ràng buộc dữ liệu).",
+      message: "Lỗi khi xóa bản ghi.",
     });
   }
 };
