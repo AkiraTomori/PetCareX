@@ -12,29 +12,48 @@ block main
     
     .inner-body
       .filter-wrapper
-        //- Chọn Chi nhánh
+        //- A. Phạm vi: Toàn công ty / Chi nhánh
         .filter-group
+          label.inner-label Phạm vi:
+          .btn-group-toggle
+            //- Chỉ giữ onchange="toggleScope()" để ẩn hiện UI, không gọi processData
+            input(type="radio" name="scope" id="scopeCompany" value="company" checked onchange="toggleScope()")
+            label.btn-option(for="scopeCompany") Toàn công ty
+            input(type="radio" name="scope" id="scopeBranch" value="branch" onchange="toggleScope()")
+            label.btn-option(for="scopeBranch") Theo chi nhánh
+
+        //- B. Chọn chi nhánh (Ẩn mặc định)
+        .filter-group#branchSelectGroup(style="display: none;")
           label.inner-label Chi Nhánh:
-          select.form-select#branchSelect(onchange="processData()")
-            option(value="all") -- Toàn Hệ Thống --
+          select.form-select#branchSelect
             each branch in branches
               option(value=branch.branch_id) #{branch.branch_name}
 
-        //- Chọn Thời gian (Logic xử lý ở JS bên dưới)
+        //- C. Khoảng thời gian (Lọc dữ liệu)
         .filter-group
-          label.inner-label Thời Gian:
-          select.form-select#timeSelect(onchange="processData()")
-            option(value="all" selected) Tất cả thời gian
-            option(value="this_month") Tháng Này
-            option(value="last_month") Tháng Trước
-            option(value="this_quarter") Quý Này
-            option(value="this_year") Năm Nay
+          label.inner-label Thời gian:
+          select.form-select#timeSelect
+            option(value="all" selected) Tất cả
+            option(value="this_month") Tháng này
+            option(value="last_month") Tháng trước
+            option(value="this_quarter") Quý này
+            option(value="this_year") Năm nay
 
+        //- D. Nhóm theo (Trục X biểu đồ)
+        .filter-group
+          label.inner-label Nhóm theo:
+          select.form-select#groupSelect
+            option(value="day") Ngày
+            option(value="month" selected) Tháng
+            option(value="quarter") Quý
+            option(value="year") Năm
+
+        //- E. Nút Cập nhật (Trigger chính)
         .filter-group
           label.inner-label &nbsp;
-          button.btn-filter(onclick="processData()") <i class="fa-solid fa-rotate"></i> Cập Nhật
+          button.btn-filter(onclick="processData()") <i class="fa-solid fa-rotate"></i> Cập nhật
 
-  //- 2. CÁC THẺ KPI (SUMMARY CARDS)
+  //- 2. CÁC THẺ KPI
   .row-summary
     //- Card 1
     .summary-card.purple
@@ -56,11 +75,11 @@ block main
     .summary-card.orange
       .inner-icon <i class="fa-solid fa-crown"></i>
       .inner-content
-        .inner-label Dịch Vụ Top 1
+        .inner-label Dịch Vụ Top 1 (6 tháng qua)
         .inner-value#topService ---
-        .inner-trend.up <i class="fa-solid fa-star"></i> Được ưa chuộng
+        .inner-trend.up <i class="fa-solid fa-star"></i> Doanh thu cao nhất
 
-  //- 3. BIỂU ĐỒ (CHARTS)
+  //- 3. BIỂU ĐỒ
   .chart-grid
     //- Biểu đồ Xu hướng
     .chart-box.main-chart
@@ -79,143 +98,238 @@ block main
   //- 4. BẢNG CHI TIẾT
   .table-section
     .table-header
-      h3.table-title Chi tiết giao dịch
-    
+      h3.table-title Chi tiết số liệu
     table.table-data
-      thead
-        tr
-          th Mã HĐ
-          th Chi Nhánh
-          th Ngày Lập
-          th Loại Dịch Vụ
-          th Tổng Tiền
+      thead#tableHead
       tbody#tableBody
-        //- Dữ liệu sẽ được JS render vào đây
+        //- JS sẽ render vào đây
 
-  //- --- LOGIC XỬ LÝ CLIENT-SIDE ---
   script.
-    // 1. Nhận dữ liệu thô từ Server
-    const rawData = !{rawInvoices};
+    // 1. Dữ liệu thô từ Server (Không đổi)
+    const rawData = !{rawInvoices}; 
     let trendChart = null;
     let sourceChart = null;
 
-    // 2. Hàm xử lý chính (Chạy khi thay đổi bộ lọc)
+    // Chạy lần đầu khi vào trang
+    document.addEventListener("DOMContentLoaded", () => {
+      toggleScope();
+      processData();
+    });
+
+    // Hàm ẩn hiện dropdown Chi nhánh (UI Logic)
+    function toggleScope() {
+      const isBranch = document.getElementById('scopeBranch').checked;
+      const group = document.getElementById('branchSelectGroup');
+      group.style.display = isBranch ? 'flex' : 'none';
+    }
+
+    // --- HÀM XỬ LÝ CHÍNH (Chỉ chạy khi bấm nút Cập nhật) ---
     function processData() {
-      const branchId = document.getElementById('branchSelect').value;
+      // 1. Lấy giá trị từ các ô input
+      const scope = document.querySelector('input[name="scope"]:checked').value;
+      const branchId = document.getElementById('branchSelect')?.value;
       const timeType = document.getElementById('timeSelect').value;
-      
-      // --- BƯỚC A: LỌC DỮ LIỆU ---
-      const filteredData = rawData.filter(item => {
-        // Lọc Chi nhánh
-        if (branchId !== 'all' && item.branch_id !== branchId) return false;
+      const groupType = document.getElementById('groupSelect').value;
 
-        // Lọc Thời gian
-        const itemDate = new Date(item.created_at);
-        const now = new Date();
-        
-        if (timeType === 'this_month') {
-          return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
-        }
-        if (timeType === 'last_month') {
-          const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-          return itemDate.getMonth() === lastMonth.getMonth() && itemDate.getFullYear() === lastMonth.getFullYear();
-        }
-        if (timeType === 'this_year') {
-          return itemDate.getFullYear() === now.getFullYear();
-        }
-        if (timeType === 'this_quarter') {
-          const currentQuarter = Math.floor(now.getMonth() / 3);
-          const itemQuarter = Math.floor(itemDate.getMonth() / 3);
-          return itemQuarter === currentQuarter && itemDate.getFullYear() === now.getFullYear();
-        }
-        return true; // timeType = 'all'
+      // 2. Lọc dữ liệu theo Phạm vi (Công ty/Chi nhánh)
+      // Biến này dùng chung cho cả KPI Top Dịch vụ và Biểu đồ
+      const scopedData = rawData.filter(item => {
+        if (scope === 'company') return true;
+        return item.branch_id === branchId;
       });
 
-      // --- BƯỚC B: TÍNH TOÁN KPI ---
-      // Tổng doanh thu
-      const totalRev = filteredData.reduce((sum, item) => sum + item.total_price, 0);
+      // 3. Lọc dữ liệu theo Thời gian (Để vẽ biểu đồ và tính Tổng doanh thu)
+      const chartData = scopedData.filter(item => filterByTime(item.created_at, timeType));
+
+      // 4. Tính KPI Tổng
+      const totalRev = chartData.reduce((sum, item) => sum + item.total_price, 0);
       document.getElementById('totalRevenue').innerText = totalRev.toLocaleString('vi-VN') + ' đ';
-      
-      // Tổng đơn
-      document.getElementById('totalOrders').innerText = filteredData.length.toLocaleString('vi-VN');
+      document.getElementById('totalOrders').innerText = chartData.length.toLocaleString('vi-VN');
 
-      // Top Dịch vụ
-      const serviceCount = {};
-      filteredData.forEach(item => {
-        serviceCount[item.invoice_type] = (serviceCount[item.invoice_type] || 0) + item.total_price;
-      });
-      let topSvc = Object.keys(serviceCount).reduce((a, b) => serviceCount[a] > serviceCount[b] ? a : b, "Chưa có");
-      const mapName = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
-      document.getElementById('topService').innerText = mapName[topSvc] || topSvc;
+      // 5. Tính KPI Top Dịch vụ (Logic riêng: Luôn là 6 tháng gần nhất dựa trên scopedData)
+      const topServiceInfo = calculateTopService6Months(scopedData);
+      document.getElementById('topService').innerText = topServiceInfo;
 
-      // --- BƯỚC C: CẬP NHẬT VIEW ---
-      renderTable(filteredData);
-      renderCharts(filteredData);
+      // 6. Vẽ lại giao diện
+      renderTable(scope, chartData);
+      renderCharts(chartData, groupType);
     }
 
-    // Hàm phụ: Render Bảng (Chỉ hiện 10 dòng mới nhất)
-    function renderTable(data) {
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
+    // Hàm lọc thời gian
+    function filterByTime(dateStr, timeType) {
+      const itemDate = new Date(dateStr);
+      const now = new Date();
       
-      if(data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Không có dữ liệu</td></tr>';
-        return;
+      if (timeType === 'all') return true;
+      if (timeType === 'this_month') {
+        return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
       }
-
-      data.slice(0, 10).forEach(item => {
-        const dateStr = new Date(item.created_at).toLocaleDateString('vi-VN');
-        const mapType = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
-        
-        const row = `
-          <tr>
-            <td>#${item.invoice_id}</td>
-            <td>${item.branch_name}</td>
-            <td>${dateStr}</td>
-            <td>${mapType[item.invoice_type] || item.invoice_type}</td>
-            <td class="text-bold" style="color: var(--color-primary)">${item.total_price.toLocaleString()} đ</td>
-          </tr>
-        `;
-        tbody.innerHTML += row;
-      });
+      if (timeType === 'last_month') {
+        const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        return itemDate.getMonth() === lastMonth.getMonth() && itemDate.getFullYear() === lastMonth.getFullYear();
+      }
+      if (timeType === 'this_year') {
+        return itemDate.getFullYear() === now.getFullYear();
+      }
+      if (timeType === 'this_quarter') {
+        const currentQuarter = Math.floor(now.getMonth() / 3);
+        const itemQuarter = Math.floor(itemDate.getMonth() / 3);
+        return itemQuarter === currentQuarter && itemDate.getFullYear() === now.getFullYear();
+      }
+      return true;
     }
 
-    // Hàm phụ: Vẽ Biểu đồ
-    function renderCharts(data) {
+    // Hàm tính Top Dịch Vụ (6 tháng gần nhất)
+    function calculateTopService6Months(data) {
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      
+      // Lọc ra các đơn trong 6 tháng gần nhất từ tập dữ liệu đã lọc theo chi nhánh
+      const recentData = data.filter(item => new Date(item.created_at) >= sixMonthsAgo);
+      
+      if (recentData.length === 0) return '---';
+
+      const serviceRevenue = {};
+      recentData.forEach(item => {
+        serviceRevenue[item.invoice_type] = (serviceRevenue[item.invoice_type] || 0) + item.total_price;
+      });
+
+      // Tìm dịch vụ có doanh thu cao nhất
+      const topKey = Object.keys(serviceRevenue).reduce((a, b) => serviceRevenue[a] > serviceRevenue[b] ? a : b, null);
+      
+      const mapName = { exam: 'Khám bệnh', inoculation: 'Tiêm phòng', product: 'Bán hàng' };
+      return mapName[topKey] || topKey || '---';
+    }
+
+    // Hàm render Bảng
+    function renderTable(scope, data) {
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+
+      if (scope === 'company') {
+        // Giao diện bảng cho Toàn Công Ty (Tổng hợp theo chi nhánh)
+        thead.innerHTML = `
+          <tr>
+            <th>Chi Nhánh</th>
+            <th>Số Đơn Hàng</th>
+            <th>Tổng Doanh Thu</th>
+          </tr>`;
+        
+        // Gom nhóm theo chi nhánh
+        const agg = {};
+        data.forEach(item => {
+          if (!agg[item.branch_id]) agg[item.branch_id] = { name: item.branch_name, count: 0, rev: 0 };
+          agg[item.branch_id].count++;
+          agg[item.branch_id].rev += item.total_price;
+        });
+
+        const rows = Object.values(agg).sort((a, b) => b.rev - a.rev);
+        if (rows.length === 0) tbody.innerHTML = '<tr><td colspan="3" class="text-center">Không có dữ liệu</td></tr>';
+        
+        rows.forEach(r => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${r.name}</td>
+              <td>${r.count}</td>
+              <td class="text-bold" style="color: var(--color-primary)">${r.rev.toLocaleString('vi-VN')} đ</td>
+            </tr>`;
+        });
+
+      } else {
+        // Giao diện bảng cho Chi Nhánh Cụ Thể (Chi tiết từng đơn)
+        thead.innerHTML = `
+          <tr>
+            <th>Mã HĐ</th>
+            <th>Ngày Lập</th>
+            <th>Loại Dịch Vụ</th>
+            <th>Tổng Tiền</th>
+          </tr>`;
+        
+        if (data.length === 0) tbody.innerHTML = '<tr><td colspan="4" class="text-center">Không có dữ liệu</td></tr>';
+        
+        const mapType = { exam: 'Khám bệnh', inoculation: 'Tiêm phòng', product: 'Bán hàng' };
+        // Sắp xếp ngày giảm dần
+        data.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .slice(0, 15) // Chỉ hiện 15 đơn mới nhất
+            .forEach(item => {
+              const d = new Date(item.created_at).toLocaleDateString('vi-VN');
+              tbody.innerHTML += `
+                <tr>
+                  <td>#${item.invoice_id}</td>
+                  <td>${d}</td>
+                  <td>${mapType[item.invoice_type] || item.invoice_type}</td>
+                  <td class="text-bold" style="color: var(--color-primary)">${item.total_price.toLocaleString('vi-VN')} đ</td>
+                </tr>`;
+            });
+      }
+    }
+
+    // Hàm xử lý dữ liệu biểu đồ
+    function buildTrendData(data, groupType) {
+      const buckets = {};
+      
+      data.forEach(item => {
+        const d = new Date(item.created_at);
+        let key = '', sortVal = 0;
+
+        if (groupType === 'day') {
+          key = `${pad(d.getDate())}/${pad(d.getMonth()+1)}`; 
+          sortVal = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        } else if (groupType === 'month') {
+          key = `${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+          sortVal = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+        } else if (groupType === 'year') {
+          key = `${d.getFullYear()}`;
+          sortVal = d.getFullYear();
+        } else if (groupType === 'quarter') {
+          const q = Math.floor(d.getMonth() / 3) + 1;
+          key = `Q${q}/${d.getFullYear()}`;
+          sortVal = new Date(d.getFullYear(), (q-1)*3, 1).getTime();
+        }
+
+        if (!buckets[key]) buckets[key] = { val: 0, sort: sortVal };
+        buckets[key].val += item.total_price;
+      });
+
+      // Sắp xếp theo thời gian tăng dần
+      const sorted = Object.entries(buckets).sort((a, b) => a[1].sort - b[1].sort);
+      
+      return {
+        labels: sorted.map(x => x[0]),
+        values: sorted.map(x => x[1].val)
+      };
+    }
+
+    function pad(n) { return n < 10 ? '0'+n : n; }
+
+    // Hàm render Biểu đồ
+    function renderCharts(data, groupType) {
       const ctxTrend = document.getElementById('revenueTrendChart').getContext('2d');
       const ctxSource = document.getElementById('revenueSourceChart').getContext('2d');
 
-      // 1. Data cho Line Chart (Gom nhóm theo ngày)
-      const revenueByDate = {};
-      data.forEach(item => {
-        const dateObj = new Date(item.created_at);
-        const dateLabel = `${dateObj.getDate()}/${dateObj.getMonth()+1}`;
-        revenueByDate[dateLabel] = (revenueByDate[dateLabel] || 0) + item.total_price;
-      });
-      
-      // Đảo ngược mảng để sắp xếp thời gian tăng dần
-      const trendLabels = Object.keys(revenueByDate).reverse();
-      const trendValues = Object.values(revenueByDate).reverse();
+      // 1. Line Chart Data
+      const trendData = buildTrendData(data, groupType);
 
-      // 2. Data cho Doughnut Chart
-      const revenueByType = { 'Khám bệnh': 0, 'Tiêm phòng': 0, 'Bán hàng': 0 };
-      const mapType = {'exam': 'Khám bệnh', 'inoculation': 'Tiêm phòng', 'product': 'Bán hàng'};
+      // 2. Pie Chart Data
+      const revByType = { 'Khám bệnh': 0, 'Tiêm phòng': 0, 'Bán hàng': 0 };
+      const mapType = { exam: 'Khám bệnh', inoculation: 'Tiêm phòng', product: 'Bán hàng' };
       data.forEach(item => {
         const name = mapType[item.invoice_type] || 'Khác';
-        if (revenueByType[name] !== undefined) revenueByType[name] += item.total_price;
+        if (revByType[name] !== undefined) revByType[name] += item.total_price;
       });
 
-      // --- VẼ ---
       if (trendChart) trendChart.destroy();
       if (sourceChart) sourceChart.destroy();
 
       trendChart = new Chart(ctxTrend, {
         type: 'line',
         data: {
-          labels: trendLabels,
+          labels: trendData.labels,
           datasets: [{
             label: 'Doanh thu (VNĐ)',
-            data: trendValues,
+            data: trendData.values,
             borderColor: '#4502c7',
             backgroundColor: 'rgba(69, 2, 199, 0.1)',
             tension: 0.3,
@@ -228,9 +342,9 @@ block main
       sourceChart = new Chart(ctxSource, {
         type: 'doughnut',
         data: {
-          labels: Object.keys(revenueByType),
+          labels: Object.keys(revByType),
           datasets: [{
-            data: Object.values(revenueByType),
+            data: Object.values(revByType),
             backgroundColor: ['#4502c7', '#00b69b', '#ffb020'],
             hoverOffset: 4
           }]
@@ -238,6 +352,3 @@ block main
         options: { responsive: true, maintainAspectRatio: false }
       });
     }
-
-    // Chạy ngay khi load trang
-    document.addEventListener("DOMContentLoaded", processData);
