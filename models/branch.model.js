@@ -1,6 +1,5 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
-const { get } = require("../routes/admin/branch.route");
 
 module.exports.insertBranch = async (finalData) => {
   try {

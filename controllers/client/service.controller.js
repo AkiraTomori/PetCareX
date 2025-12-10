@@ -2,6 +2,10 @@ const productModel = require("../../models/product.model");
 const branchModel = require("../../models/branch.model");
 const petModel = require("../../models/pet.model");
 const staffModel = require("../../models/staff.model");
+const vaccineModel = require("../../models/vaccine.model");
+const moment = require("moment");
+
+
 module.exports.product = async (req, res) => {
   try {
     const limit = 4;
@@ -26,8 +30,8 @@ module.exports.product = async (req, res) => {
 
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
-      products: products,
-      empty: products.length === 0,
+      products: productsData,
+      empty: productsData.length === 0,
       page_numbers: page_numbers,
       currentPage: page,
       nPages: nPages,
@@ -55,9 +59,28 @@ module.exports.postExamine = async (req, res) => {
   res.json({ code: "success", message: "Đặt lịch khám thành công!" });
 };
 
-module.exports.inoculate = (req, res) => {
+module.exports.inoculate = async (req, res) => {
+  const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
+  for (const v of vaccines) {
+    v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
+    v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+  }
+
+  const detailedPackages = [];
+  for (const p of packages) {
+    const vaccinesInPackage = await vaccineModel.getVaccineByPackageId(
+      p.vaccine_package_id
+    );
+    detailedPackages.push({ ...p, vaccines: vaccinesInPackage });
+  }
+  const allBranches = await branchModel.findAllBranch();
+  const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {
     pageTitle: "Tiêm phòng",
+    packages: detailedPackages,
+    vaccines: vaccines,
+    allBranches: allBranches,
+    allSpecies: allSpecies,
   });
 };
 

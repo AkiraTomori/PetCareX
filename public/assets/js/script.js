@@ -645,3 +645,137 @@ if (formExamine) {
         });
     });
 }
+function showBooking(name, price) {
+  document.getElementById("vaccineBookingName").textContent = name;
+  document.getElementById("vaccineBookingPrice").textContent = price;
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  // ... Code cũ của bạn ...
+
+  // XỬ LÝ RESET FORM KHI ĐÓNG MODAL
+  const bookingModal = document.getElementById("bookingModal");
+  if (bookingModal) {
+    bookingModal.addEventListener("hidden.bs.modal", function () {
+      const form = document.getElementById("form-vaccine-booking");
+      if (form) {
+        // 1. Xóa dữ liệu trong các ô input
+        form.reset();
+
+        // 2. (Nâng cao) Xóa các thông báo lỗi đỏ của JustValidate (nếu có)
+        // Xóa class lỗi ở input
+        const errorInputs = form.querySelectorAll(".just-validate-error-field");
+        errorInputs.forEach((input) =>
+          input.classList.remove("just-validate-error-field")
+        );
+
+        // Xóa dòng text đỏ
+        const errorLabels = form.querySelectorAll(".just-validate-error-label");
+        errorLabels.forEach((label) => label.remove());
+      }
+    });
+  }
+});
+
+const formVaccineBooking = document.querySelector("#form-vaccine-booking");
+if (formVaccineBooking) {
+  const validation = new JustValidate("#form-vaccine-booking");
+
+  validation
+    .addField("#branch-service-booking", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn chi nhánh!",
+      },
+    ])
+    .addField("#date-service-booking", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn ngày hẹn!",
+      },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) >= new Date();
+        },
+        errorMessage: "Ngày không hợp lệ!",
+      },
+    ])
+    .addField("#time-service-booking", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn khung giờ khám!",
+      },
+    ])
+    .addField("#ownerName", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập họ tên chủ nuôi!",
+      },
+      {
+        rule: "minLength",
+        value: 2,
+        errorMessage: "Họ tên phải có ít nhất 2 ký tự!",
+      },
+    ])
+    .addField("#phone", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập số điện thoại!",
+      },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
+
+    .addField("#species", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn loài!",
+      },
+    ])
+    .onSuccess((event) => {
+      const branch = event.target["branch-service-booking"].value;
+      const appointmentDate = event.target["date-service-booking"].value;
+      const appointmentTime = event.target["time-service-booking"].value;
+      const doctorId = event.target["doctorId"].value;
+      const fullName = event.target["fullName"].value;
+      const phone = event.target["phone"].value;
+      const petName = event.target["petName"].value;
+      const petSpecies = event.target["petSpecies"].value;
+      const symptoms = event.target["symptoms"].value;
+      const serviceType = event.target["examType"].value;
+
+      const finalData = {
+        branch: branch,
+        appointmentDate: appointmentDate,
+        appointmentTime: appointmentTime,
+        doctorId: doctorId,
+        fullName: fullName,
+        phone: phone,
+        petName: petName,
+        petSpecies: petSpecies,
+        symptoms: symptoms,
+        serviceType: serviceType,
+      };
+
+      console.log(finalData);
+
+      fetch("/service/examine", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.code == "success") {
+            console.log("Đặt lịch khám thành công");
+          } else {
+            console.log("Đặt lịch khám thất bại:");
+          }
+        });
+    });
+}
