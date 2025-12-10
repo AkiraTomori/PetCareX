@@ -55,7 +55,7 @@ module.exports.infoUser = async (req, res, next) => {
       );
       if (!existAccount) {
         res.clearCookie(token);
-        req.user = null;
+        req.infoUser = null;
         return next();
       }
       const customerInfo =
@@ -71,15 +71,15 @@ module.exports.infoUser = async (req, res, next) => {
       if (customerInfo.year) {
         customerInfo.year = moment(customerInfo.year).format("YYYY-MM-DD");
       }
-
+      req.infoUser = existAccount;
       res.locals.infoUser = { ...existAccount, ...customerInfo };
       return next(); // Thêm return
     } catch (error) {
-      req.user = null;
+      req.infoUser = null;
       return next(); // Thêm return
     }
   }
 
-  req.user = null;
+  req.infoUser = null;
   next();
 };

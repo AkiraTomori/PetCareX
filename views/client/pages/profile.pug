@@ -9,7 +9,6 @@ block main
         .d-flex.justify-content-center.align-items-center
           div
             h1.box-title Hồ sơ cá nhân
-            p.text-muted Quản lý thông tin của bạn
 
     //- Thông tin khách hàng
     if infoUser
@@ -147,43 +146,42 @@ block main
             <i class="fa-solid fa-edit"></i> Chỉnh sửa hồ sơ
           button.btn-close.btn-close-white(type='button' data-bs-dismiss='modal' aria-label='Close')
         .modal-body.p-4
-          form#editProfileForm
+          form#edit-customer-profile-form
             .row.g-3
               .col-md-6
-                label.form-label.fw-bold(for='editFullName') 
+                label.form-label.fw-bold(for='fullName') 
                   <i class="fa-solid fa-signature"></i> Họ và tên *
-                input.form-control.rounded-pill#editFullName(name='full_name' type='text' value=infoUser.full_name required)
+                input.form-control.rounded-pill(id="fullName" name='fullName' type='text' value=infoUser.full_name required)
               .col-md-6
-                label.form-label.fw-bold(for='editCitizenId') 
+                label.form-label.fw-bold(for='cccd') 
                   <i class="fa-solid fa-id-card"></i> CCCD/CMND *
-                input.form-control.rounded-pill#editCitizenId(name='citizen_id_card' type='text' value=infoUser.citizen_id_card required)
+                input.form-control.rounded-pill(id="cccd" name='cccd' type='text' value=infoUser.citizen_id_card required)
               .col-md-6
-                label.form-label.fw-bold(for='editEmail') 
+                label.form-label.fw-bold(for='email') 
                   <i class="fa-solid fa-envelope"></i> Email *
-                input.form-control.rounded-pill#editEmail(name='email' type='email' value=infoUser.email required)
+                input.form-control.rounded-pill(id="email" name='email' type='email' value=infoUser.email required readonly)
               .col-md-6
-                label.form-label.fw-bold(for='editPhone') 
+                label.form-label.fw-bold(for='phone') 
                   <i class="fa-solid fa-phone"></i> Số điện thoại *
-                input.form-control.rounded-pill#editPhone(name='phone_number' type='tel' value=infoUser.phone_number required)
+                input.form-control.rounded-pill(id="phone" name='phone' type='tel' value=infoUser.phone_number required readonly) 
               .col-md-6
-                label.form-label.fw-bold(for='editGender') 
+                label.form-label.fw-bold(for='gender') 
                   <i class="fa-solid fa-venus-mars"></i> Giới tính *
-                select.form-select.rounded-pill#editGender(name='gender' required)
+                select.form-select.rounded-pill(id="gender" name='gender' required)
                   option(value='') Chọn giới tính
                   option(value='Nam' selected=infoUser.gender === 'Nam') Nam
                   option(value='Nữ' selected=infoUser.gender === 'Nữ') Nữ
                   option(value='Khác' selected=infoUser.gender === 'Khác') Khác
               .col-md-6
-                label.form-label.fw-bold(for='editDob') 
+                label.form-label.fw-bold(for='dob') 
                   <i class="fa-solid fa-cake-candles"></i> Ngày sinh *
-                input.form-control.rounded-pill#editDob(name='date_of_birth' type='date' value=infoUser.date_of_birth required)
-            .alert.alert-info.mt-3
-              <i class="fa-solid fa-info-circle"></i> Các trường có dấu * là bắt buộc. Thay đổi sẽ được lưu sau khi xác nhận.
-        .modal-footer.border-0.bg-light.rounded-bottom-4
-          button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal') 
-            <i class="fa-solid fa-xmark"></i> Hủy
-          button.btn.btn-primary.rounded-pill.px-4(type='submit' form='editProfileForm')
-            <i class="fa-solid fa-save"></i> Lưu thay đổi
+                input.form-control.rounded-pill(id="dob" name='dob' type='date' value=infoUser.date_of_birth required)
+
+            .modal-footer.border-0.bg-light.rounded-bottom-4
+              button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal') 
+                <i class="fa-solid fa-xmark"></i> Hủy
+              button.btn.btn-primary.rounded-pill.px-4
+                <i class="fa-solid fa-save"></i> Lưu thay đổi
 
   style.
     .customer-detail-page {

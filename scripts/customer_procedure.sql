@@ -145,3 +145,74 @@ BEGIN
 
     SELECT COUNT(*) as Total FROM Customer;
 END
+
+
+go
+
+CREATE PROCEDURE sp_UpdateCustomerProfile
+    @AccountId       INT,
+    @FullName        NVARCHAR(50),
+    @CitizenIdCard   CHAR(12),
+    @DateOfBirth     DATE,
+    @Gender          NVARCHAR(10),
+    
+    @Success         BIT OUTPUT,
+    @Message         NVARCHAR(255) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Success = 0;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        IF NOT EXISTS (SELECT 1 FROM Account WHERE account_id = @AccountId)
+        BEGIN
+            SET @Message = N'Tài khoản không tồn tại.';
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
+
+        IF EXISTS (
+            SELECT 1 
+            FROM Account 
+            WHERE citizen_id_card = @CitizenIdCard 
+              AND account_id <> @AccountId 
+        )
+        BEGIN
+            SET @Message = N'Lỗi: Số CCCD/CMND này đã được sử dụng bởi một tài khoản khác.';
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
+
+        UPDATE Account
+        SET 
+            citizen_id_card = @CitizenIdCard,
+            date_of_birth   = @DateOfBirth,
+            gender          = @Gender
+        WHERE account_id = @AccountId;
+
+        UPDATE Customer
+        SET 
+            full_name = @FullName
+        WHERE account_id = @AccountId;
+
+        COMMIT TRANSACTION;
+        SET @Success = 1;
+        SET @Message = N'Cập nhật hồ sơ thành công.';
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        
+        SET @Success = 0;
+        
+        IF ERROR_NUMBER() = 2601 OR ERROR_NUMBER() = 2627
+        BEGIN
+             SET @Message = N'Lỗi: Dữ liệu (Email hoặc CCCD) bị trùng lặp trong hệ thống.';
+        END
+        ELSE
+        BEGIN
+             SET @Message = N'Lỗi hệ thống: ' + ERROR_MESSAGE();
+        END
+    END CATCH;
+END;
+GO

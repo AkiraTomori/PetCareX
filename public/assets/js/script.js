@@ -651,25 +651,35 @@ function showBooking(name, price) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // ... Code cũ của bạn ...
-
-  // XỬ LÝ RESET FORM KHI ĐÓNG MODAL
   const bookingModal = document.getElementById("bookingModal");
   if (bookingModal) {
     bookingModal.addEventListener("hidden.bs.modal", function () {
       const form = document.getElementById("form-vaccine-booking");
       if (form) {
-        // 1. Xóa dữ liệu trong các ô input
         form.reset();
-
-        // 2. (Nâng cao) Xóa các thông báo lỗi đỏ của JustValidate (nếu có)
-        // Xóa class lỗi ở input
         const errorInputs = form.querySelectorAll(".just-validate-error-field");
         errorInputs.forEach((input) =>
           input.classList.remove("just-validate-error-field")
         );
 
         // Xóa dòng text đỏ
+        const errorLabels = form.querySelectorAll(".just-validate-error-label");
+        errorLabels.forEach((label) => label.remove());
+      }
+    });
+  }
+
+  const editProfileModal = document.getElementById("editProfileModal");
+  if (editProfileModal) {
+    editProfileModal.addEventListener("hidden.bs.modal", function () {
+      const form = document.getElementById("edit-customer-profile-form");
+      if (form) {
+        form.reset();
+        const errorInputs = form.querySelectorAll(".just-validate-error-field");
+        errorInputs.forEach((input) =>
+          input.classList.remove("just-validate-error-field")
+        );
+
         const errorLabels = form.querySelectorAll(".just-validate-error-label");
         errorLabels.forEach((label) => label.remove());
       }
@@ -775,6 +785,76 @@ if (formVaccineBooking) {
             console.log("Đặt lịch khám thành công");
           } else {
             console.log("Đặt lịch khám thất bại:");
+          }
+        });
+    });
+}
+
+const editProfileForm = document.querySelector("#edit-customer-profile-form");
+if (editProfileForm) {
+  console.log("Edit profile form found");
+  const validation = new JustValidate("#edit-customer-profile-form");
+  validation
+    .addField("#fullName", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập họ tên!",
+      },
+      {
+        rule: "minLength",
+        value: 5,
+        errorMessage: "Họ tên phải có ít nhất 5 ký tự!",
+      },
+      {
+        rule: "maxLength",
+        value: 50,
+        errorMessage: "Họ tên không được vượt quá 50 ký tự!",
+      },
+    ])
+    .addField("#cccd", [
+      { rule: "required", errorMessage: "Vui lòng nhập căn cước công dân" },
+      {
+        validator: (value) => /^\d{12}$/.test(value.trim()),
+        errorMessage: "Căn cước công dân phải đúng 12 chữ số",
+      },
+    ])
+    .addField("#dob", [
+      { rule: "required", errorMessage: "Vui lòng chọn ngày sinh!" },
+      {
+        validator: (value) => {
+          if (!value) return false;
+          return new Date(value) <= new Date();
+        },
+        errorMessage: "Ngày sinh không hợp lệ!",
+      },
+    ])
+
+    .onSuccess((event) => {
+      const fullName = event.target.fullName.value;
+      const cccd = event.target.cccd.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+
+      const finalData = {
+        full_name: fullName,
+        citizen_id_card: cccd,
+        date_of_birth: dob,
+        gender: gender,
+      };
+
+
+      fetch("/profile/edit", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code === "success") {
+            setNotificationInSession("success", data.message);
+            window.location.href = "/profile";
+          } else {
+            notify.error(data.message);
           }
         });
     });

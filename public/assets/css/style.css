@@ -1137,6 +1137,9 @@ a.login_button {
   color: #666;
   line-height: 1.5;
 }
+.section-5 a:hover {
+  text-decoration: none !important;
+}
 
 /* End section 5 */
 

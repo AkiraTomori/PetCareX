@@ -92,3 +92,30 @@ module.exports.getDetailCustomerAccountByAccountId = async (accountId) => {
     throw error;
   }
 };
+
+module.exports.updateCustomerProfile = async (account_id, profileData) => {
+  try {
+    const db = await getDb();
+
+    const result = await db
+      .request()
+      .input("AccountId", sql.Int, account_id)
+      .input("FullName", sql.NVarChar(50), profileData.full_name)
+      .input("CitizenIdCard", sql.Char(12), profileData.citizen_id_card)
+      .input("DateOfBirth", sql.Date, profileData.date_of_birth)
+      .input("Gender", sql.NVarChar(10), profileData.gender)
+      .output("Success", sql.Bit)
+      .output("Message", sql.NVarChar(255))
+      .execute("sp_UpdateCustomerProfile");
+    return {
+      success: result.output.Success,
+      message: result.output.Message,
+    };
+  } catch (error) {
+    console.error("Error in updateCustomerProfile model:", error);
+    return {
+      success: false,
+      message: "Lỗi kết nối cơ sở dữ liệu khi cập nhật hồ sơ.",
+    };
+  }
+};
