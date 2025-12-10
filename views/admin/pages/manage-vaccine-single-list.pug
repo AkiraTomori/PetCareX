@@ -1,0 +1,125 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Quản lý danh sách vắc xin
+
+  //- Section 4
+  .section-4
+    .inner-wrap
+      .inner-item.inner-label
+        <i class="fa-solid fa-filter"></i> Bộ lọc
+      .inner-item
+        select
+          option(value="") Xuất xứ
+          option(value="Mỹ") Mỹ
+          option(value="Pháp") Pháp
+          option(value="Hà Lan") Hà Lan
+          option(value="Việt Nam") Việt Nam
+      .inner-item
+        select
+          option(value="") Tình trạng HSD
+          option(value="valid") Còn hạn
+          option(value="expired") Hết hạn
+          option(value="near_expiry") Sắp hết hạn
+      .inner-item.inner-date
+        input(type="date" placeholder="Từ ngày")
+        span -
+        input(type="date" placeholder="Đến ngày")
+      .inner-item.inner-reset
+        <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
+  //- End Section 4
+
+  //- Section 5
+  .section-5
+    .inner-wrap
+      .inner-change-status
+        .inner-item
+          select
+            option(value="") -- Hành động --
+            option(value="delete") Xóa nhiều
+            option(value="export") Xuất Excel
+        .inner-item
+          button Áp dụng
+      .inner-search
+        <i class="fa-solid fa-magnifying-glass"></i>
+        input(type="text" placeholder="Tìm kiếm")
+      .inner-button-create
+        a(href=`/${pathAdmin}/manage-vaccine/single/create`) +Nhập vắc xin mới
+  //- End Section 5
+
+  //- Section 6
+  .section-6
+    .table-2
+      table
+        thead
+          tr
+            th(class="inner-center")
+              input(type="checkbox" class="inner-check")
+            th Tên vắc xin
+            th Xuất xứ
+            th Liều lượng
+            th(class="inner-center") Ngày nhập
+            th(class="inner-center") Hạn sử dụng
+            th Giá nhập
+            th Hành động
+        tbody
+          if vaccines && vaccines.length > 0
+            each item in vaccines
+              tr
+                td(class="inner-center")
+                  input(type="checkbox" class="inner-check")
+                td #{item.vaccine_name}
+                td #{item.origin}
+                td #{item.vaccine_dosage}
+                td(class="inner-center") #{new Date(item.entry_date).toLocaleDateString('vi-VN')}
+                td(class="inner-center")
+                  - const today = new Date()
+                  - const expiry = new Date(item.expiry_date)
+                  if expiry < today
+                    .badge.badge-red #{expiry.toLocaleDateString('vi-VN')}
+                  else if (expiry - today) / (1000 * 60 * 60 * 24) < 30
+                    .badge.badge-orange #{expiry.toLocaleDateString('vi-VN')}
+                  else
+                    .badge.badge-green #{expiry.toLocaleDateString('vi-VN')}
+                td #{item.unit_price.toLocaleString()} đ
+                td
+                  .inner-buttons
+                    a(href=`/${pathAdmin}/manage-vaccine/single/list/edit/${item.vaccine_id}` class="inner-edit") 
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    button(class="inner-delete-vaccine" data-id=`${item.vaccine_id}`) <i class="fa-regular fa-trash-can"></i>
+          else
+            tr
+              td(colspan="8" class="inner-center") Không có dữ liệu
+  //- End Section 6
+
+  //- Section 7: Phân trang
+  .section-7
+    .inner-pagination-controls
+      if currentPage > 1
+        a(href=`?page=${currentPage - 1}`).pagination-btn.prev-btn
+          <i class="fa-solid fa-chevron-left"></i>
+          span Trước
+      else
+        button.pagination-btn.prev-btn(disabled)
+          <i class="fa-solid fa-chevron-left"></i>
+          span Trước
+
+      .pagination-numbers
+        - for (var i = 1; i <= totalPages; i++)
+          if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
+            if i == currentPage
+              button.page-number.active #{i}
+            else
+              a(href=`?page=${i}`).page-number #{i}
+          else if i == currentPage - 2 || i == currentPage + 2
+            span.pagination-dots ...
+
+      if currentPage < totalPages
+        a(href=`?page=${currentPage + 1}`).pagination-btn.next-btn
+          span Sau
+          <i class="fa-solid fa-chevron-right"></i>
+      else
+        button.pagination-btn.next-btn(disabled)
+          span Sau
+          <i class="fa-solid fa-chevron-right"></i>
+  //- End Section 7

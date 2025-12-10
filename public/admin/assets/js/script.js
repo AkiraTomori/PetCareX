@@ -1409,3 +1409,216 @@ if (listButtonDelete) {
 
 // File: public/js/booking-service.js
 
+// --- XỬ LÝ XÓA VẮC XIN (Vaccine Single) ---
+const listButtonDeleteVaccine = document.querySelectorAll(".inner-delete-vaccine");
+
+if (listButtonDeleteVaccine.length > 0) {
+  listButtonDeleteVaccine.forEach((button) => {
+    button.addEventListener("click", () => {
+      // 1. Lấy ID từ thuộc tính data-id
+      const id = button.getAttribute("data-id");
+
+      // 2. Hiện popup xác nhận (SweetAlert2)
+      Swal.fire({
+        title: "Bạn có chắc chắn muốn xóa?",
+        text: "Vắc xin này sẽ bị xóa khỏi danh sách!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33", // Màu đỏ cho nút xóa
+        cancelButtonColor: "#3085d6", // Màu xanh cho nút hủy
+        confirmButtonText: "Vẫn xóa",
+        cancelButtonText: "Hủy",
+      }).then((result) => {
+        // 3. Nếu người dùng bấm "Vẫn xóa"
+        if (result.isConfirmed) {
+          // Gọi API xóa xuống Backend
+          fetch(`/${pathAdmin}/manage-vaccine/single/list/delete/${id}`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.code == "success") {
+                // Xóa thành công -> Lưu thông báo vào session & Reload trang
+                setNotificationInSession("success", data.message);
+                window.location.reload();
+              } else {
+                // Xóa thất bại (Vd: Vắc xin đã được sử dụng trong hóa đơn)
+                // Dùng hàm notify.error có sẵn của bạn hoặc Swal
+                if (typeof notify !== "undefined") {
+                  notify.error(data.message);
+                } else {
+                  Swal.fire("Lỗi!", data.message, "error");
+                }
+              }
+            })
+            .catch((error) => {
+              console.error("Lỗi khi xóa vắc xin:", error);
+              Swal.fire("Lỗi!", "Đã xảy ra lỗi hệ thống.", "error");
+            });
+        }
+      });
+    });
+  });
+}
+
+// --- Vaccine Edit Form ---
+const vaccineEditForm = document.querySelector("#form-edit-vaccine");
+if (vaccineEditForm) {
+  // Lấy ID và Path từ data-attribute trong HTML
+  const id = vaccineEditForm.getAttribute("data-id");
+  const path = vaccineEditForm.getAttribute("data-path");
+
+  const validation = new JustValidate("#form-edit-vaccine", {
+    errorFieldCssClass: 'is-invalid',
+    errorLabelCssClass: 'invalid-feedback',
+  });
+
+  validation
+    .addField('#vaccine_name', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập tên vắc xin' }
+    ])
+    .addField('#origin', [
+      { rule: 'required', errorMessage: 'Vui lòng chọn xuất xứ' }
+    ])
+    .addField('#unit_price', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập giá' },
+      { rule: 'minNumber', value: 0, errorMessage: 'Giá không được âm' }
+    ])
+    .addField('#vaccine_dosage', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập liều lượng' }
+    ])
+    .addField('#entry_date', [
+      { rule: 'required', errorMessage: 'Chọn ngày nhập kho' }
+    ])
+    .addField('#expiry_date', [
+      { rule: 'required', errorMessage: 'Chọn hạn sử dụng' },
+      {
+        validator: (value, fields) => {
+          const entryVal = fields['#entry_date'].elem.value;
+          if (!entryVal) return true; // Chưa nhập ngày nhập thì chưa check
+          const entry = new Date(entryVal);
+          const expiry = new Date(value);
+          return expiry > entry;
+        },
+        errorMessage: 'Hạn sử dụng phải sau ngày nhập kho',
+      },
+    ])
+    .onSuccess((event) => {
+      event.preventDefault(); // Ngăn reload trang
+
+      const formData = new FormData(event.target);
+      const data = Object.fromEntries(formData.entries());
+
+      // Gọi API cập nhật
+      fetch(`/${path}/manage-vaccine/single/list/edit/${id}`, {
+        method: "POST", // Hoặc PATCH tùy route bạn định nghĩa
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.code == "success") {
+            // Dùng hàm thông báo có sẵn của dự án bạn
+            setNotificationInSession("success", data.message);
+
+            // Chuyển hướng về trang danh sách
+            window.location.href = `/${path}/manage-vaccine/single/list`;
+          } else {
+            // Thông báo lỗi
+            if (typeof notify !== 'undefined') {
+              notify.error(data.message);
+            } else {
+              alert(data.message);
+            }
+          }
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          alert("Lỗi kết nối server!");
+        });
+    });
+}
+// --- End Vaccine Edit Form ---
+
+// --- Vaccine Create Form ---
+const vaccineCreateForm = document.querySelector("#form-create-vaccine");
+if (vaccineCreateForm) {
+  const path = vaccineCreateForm.getAttribute("data-path");
+
+  const validation = new JustValidate("#form-create-vaccine", {
+    errorFieldCssClass: 'is-invalid',
+    errorLabelCssClass: 'invalid-feedback',
+  });
+
+  validation
+    .addField('#vaccine_name', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập tên vắc xin' }
+    ])
+    .addField('#origin', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập hoặc chọn xuất xứ' }
+    ])
+    .addField('#unit_price', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập giá' },
+      { rule: 'minNumber', value: 0, errorMessage: 'Giá không được âm' }
+    ])
+    .addField('#vaccine_dosage', [
+      { rule: 'required', errorMessage: 'Vui lòng nhập liều lượng' }
+    ])
+    .addField('#entry_date', [
+      { rule: 'required', errorMessage: 'Chọn ngày nhập kho' }
+    ])
+    .addField('#expiry_date', [
+      { rule: 'required', errorMessage: 'Chọn hạn sử dụng' },
+      {
+        validator: (value, fields) => {
+          const entryVal = fields['#entry_date'].elem.value;
+          if (!entryVal) return true;
+          const entry = new Date(entryVal);
+          const expiry = new Date(value);
+          return expiry > entry;
+        },
+        errorMessage: 'Hạn sử dụng phải sau ngày nhập kho',
+      },
+    ])
+    .onSuccess((event) => {
+      event.preventDefault(); // Ngăn reload
+
+      const formData = new FormData(event.target);
+      const data = Object.fromEntries(formData.entries());
+
+      // Gửi POST tạo mới
+      fetch(`/${pathAdmin}/manage-vaccine/single/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.code == "success") {
+            // Thông báo thành công
+            if (typeof setNotificationInSession !== 'undefined') {
+              setNotificationInSession("success", data.message);
+            } else {
+              alert(data.message);
+            }
+            // Chuyển hướng về trang danh sách
+            window.location.href = `/${pathAdmin}/manage-vaccine/single/list`;
+          } else {
+            // Thông báo lỗi
+            if (typeof notify !== 'undefined') {
+              notify.error(data.message);
+            } else {
+              alert(data.message);
+            }
+          }
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          alert("Lỗi kết nối server!");
+        });
+    });
+}
+// --- End Vaccine Create Form ---

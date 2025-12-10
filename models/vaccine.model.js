@@ -17,3 +17,103 @@ module.exports.getVaccineByPackageId = async (packageId) => {
             WHERE vpv.vaccine_package_id = @packageId`);
   return result.recordset;
 };
+
+module.exports.findAllVaccines = async (page = 1, limit = 10) => {
+  try {
+    const db = await getDb();
+    const offset = (page - 1) * limit;
+
+    const result = await db.request()
+      .input("Offset", sql.Int, offset)
+      .input("Limit", sql.Int, limit)
+      .execute("sp_GetVaccineList");
+
+    return {
+      vaccines: result.recordsets[0], // Kết quả bảng 1 (Danh sách)
+      total: result.recordsets[1][0].Total // Kết quả bảng 2 (Tổng số)
+    };
+  } catch (error) {
+    console.error("Lỗi lấy danh sách vắc xin:", error);
+    throw error;
+  }
+};
+
+// 2. Xóa vắc xin
+module.exports.deleteVaccine = async (id) => {
+  try {
+    const db = await getDb();
+
+    // Gọi SP xóa (Logic kiểm tra ràng buộc đã nằm trong SQL)
+    const result = await db.request()
+      .input("VaccineId", sql.Int, id)
+      .execute("sp_DeleteVaccine");
+
+    // Lấy kết quả trả về từ SP: { Success: 1/0, Message: '...' }
+    const status = result.recordset[0];
+
+    return {
+      success: status.Success === 1,
+      message: status.Message
+    };
+
+  } catch (error) {
+    console.error("Lỗi xóa vắc xin:", error);
+    throw error;
+  }
+};
+
+// 3. Tìm theo ID
+module.exports.findVaccineById = async (id) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input("VaccineId", sql.Int, id)
+      .execute("sp_GetVaccineById");
+
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Lỗi tìm vắc xin:", error);
+    throw error;
+  }
+};
+
+// 4. Cập nhật
+module.exports.updateVaccine = async (id, data) => {
+  try {
+    const db = await getDb();
+    await db.request()
+      .input("VaccineId", sql.Int, id)
+      .input("VaccineName", sql.NVarChar(50), data.vaccine_name)
+      .input("Origin", sql.NVarChar(15), data.origin)
+      .input("EntryDate", sql.Date, data.entry_date)
+      .input("ExpiryDate", sql.Date, data.expiry_date)
+      .input("UnitPrice", sql.Decimal(15, 2), data.unit_price)
+      .input("VaccineDosage", sql.NVarChar(10), data.vaccine_dosage)
+      .execute("sp_UpdateVaccine");
+
+    return true;
+  } catch (error) {
+    console.error("Lỗi cập nhật vắc xin:", error);
+    throw error;
+  }
+};
+
+// 5. Tạo mới
+module.exports.createVaccine = async (data) => {
+  try {
+    const db = await getDb();
+    await db.request()
+      .input("VaccineName", sql.NVarChar(50), data.vaccine_name)
+      .input("Origin", sql.NVarChar(15), data.origin)
+      .input("EntryDate", sql.Date, data.entry_date)
+      .input("ExpiryDate", sql.Date, data.expiry_date)
+      .input("UnitPrice", sql.Decimal(15, 2), data.unit_price)
+      .input("VaccineDosage", sql.NVarChar(10), data.vaccine_dosage)
+      .execute("sp_CreateVaccine");
+
+    return true;
+  } catch (error) {
+    console.error("Lỗi tạo vắc xin:", error);
+    throw error;
+  }
+};

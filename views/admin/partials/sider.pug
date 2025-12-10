@@ -29,6 +29,18 @@ nav.sider
             a(href=`/${pathAdmin}/manage/product/accessory/list`) 
               <i class="fa-solid fa-bone"></i> Quản lý phụ kiện
 
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li.has-submenu
+        a(href="javascript:;" class="menu-parent") 
+          <i class="fa-solid fa-syringe"></i> Quản lý vắc xin 
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        ul.submenu
+          li
+            a(href=`/${pathAdmin}/manage-vaccine/single/list`) 
+              <i class="fa-solid fa-bowl-food"></i> Quản lý tiêm lẻ
+          li
+            a(href=`/${pathAdmin}/manage-vaccine/package/list`) 
+              <i class="fa-solid fa-capsules"></i> Quản lý gói tiêm
 
     if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "VET" || staffInfo.role_code == "SALES"  || staffInfo.role_code == "RECEPTIONIST"
     li.has-submenu
@@ -67,23 +79,23 @@ style.
   .has-submenu {
     position: relative;
   }
-  
+
   .has-submenu .menu-parent {
     display: flex;
     justify-content: space-between;
     align-items: center;
     text-decoration: none;
   }
-  
+
   .has-submenu .arrow-icon {
     font-size: 12px;
     transition: transform 0.3s ease;
   }
-  
+
   .has-submenu:hover .arrow-icon {
     transform: rotate(180deg);
   }
-  
+
   .submenu {
     display: none;
     list-style: none;
@@ -93,16 +105,16 @@ style.
     border-radius: 4px;
     overflow: hidden;
   }
-  
+
   .has-submenu:hover .submenu {
     display: block;
     animation: slideDown 0.3s ease;
   }
-  
+
   .submenu li {
     margin: 0;
   }
-  
+
   .submenu li a {
     padding: 10px 20px 10px 40px;
     display: block;
@@ -111,22 +123,22 @@ style.
     text-decoration: none;
     background-color: transparent;
   }
-  
+
   .submenu li a:hover {
     background-color: rgba(0, 0, 0, 0.05);
     padding-left: 45px;
   }
-  
+
   .submenu li a i {
     margin-right: 8px;
     font-size: 13px;
   }
-  
+
   /* Loại bỏ underline cho tất cả links trong sider */
   .sider a {
     text-decoration: none;
   }
-  
+
   @keyframes slideDown {
     from {
       opacity: 0;
