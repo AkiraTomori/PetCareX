@@ -4081,3 +4081,169 @@ textarea.inner-input {
     padding: 20px;
   }
 }
+
+/* ==========================================================
+   PAGE: CONTRACT / TERMS
+   ========================================================== */
+.section-contract {
+  padding: 50px 0;
+  background-color: #e9ecef; /* Màu nền xám nhẹ làm nổi bật tờ giấy */
+}
+
+/* Hiệu ứng tờ giấy A4 */
+.contract-paper {
+  background-color: #fff;
+  max-width: 800px; /* Chiều rộng chuẩn tài liệu */
+  margin: 0 auto;
+  padding: 60px 80px; /* Lề giấy rộng */
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  font-family: "Times New Roman", serif; /* Font chữ văn bản hành chính */
+  color: #000;
+  line-height: 1.6;
+}
+
+/* Header Quốc hiệu tiêu ngữ */
+.contract-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.contract-header h2 {
+  font-size: 16px;
+  font-weight: bold;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.contract-header p {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 5px 0 0;
+  text-decoration: underline; /* Độc lập tự do hạnh phúc phải gạch chân */
+}
+
+.short-line {
+  width: 100px;
+  margin: 10px auto;
+  border-top: 1px solid #000;
+}
+
+.contract-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 5px;
+  color: #000; /* Màu đen chuẩn văn bản */
+}
+
+.contract-code {
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Nội dung chính */
+.contract-body {
+  font-size: 16px;
+  text-align: justify;
+}
+
+.contract-date {
+  text-align: right;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.contract-body h3 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.contract-body h4 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  text-decoration: underline;
+}
+
+.info-list {
+  list-style: none;
+  padding-left: 20px;
+  margin-bottom: 15px;
+}
+
+.info-list li {
+  margin-bottom: 5px;
+}
+
+/* Footer Chữ ký */
+.contract-footer {
+  margin-top: 50px;
+}
+
+/* Nút bấm (Không in ra giấy) */
+.contract-actions {
+  text-align: center;
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.btn-print {
+  background-color: #333;
+  color: #fff;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Lexend Deca', sans-serif; /* Quay lại font web cho nút bấm */
+}
+
+.btn-back {
+  background-color: transparent;
+  border: 1px solid #333;
+  color: #333;
+  padding: 10px 25px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-family: 'Lexend Deca', sans-serif;
+}
+
+/* --- PRINT STYLE (Khi bấm Ctrl+P) --- */
+@media print {
+  body * {
+    visibility: hidden; /* Ẩn hết web */
+  }
+  .section-contract, .section-contract * {
+    visibility: visible; /* Chỉ hiện hợp đồng */
+  }
+  .section-contract {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0;
+    background: none;
+  }
+  .contract-paper {
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .contract-actions, .box-breadcrumb {
+    display: none; /* Ẩn nút khi in */
+  }
+}
+
+/* Responsive Mobile */
+@media (max-width: 767.98px) {
+  .contract-paper {
+    padding: 30px 20px;
+  }
+}
