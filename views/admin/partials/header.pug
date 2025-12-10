@@ -1,16 +1,40 @@
 header.header
   .inner-logo
     a(href=`/${pathAdmin}/dashboard`)
-      span Admin
+      //- img.logo-icon(src="/assets/images/logo_petcare.svg", alt="PetCareX")
+      .brand-text
+        span.brand-name PetCareX
+        span.brand-tag Admin Center
   .inner-wrap
-    .inner-notify
-      img(src="/admin/assets/images/icon-bell.svg", alt="")
-      span 6
-    .inner-account
-      .inner-avatar
-        img(src="/admin/assets/images/avatar.jpg", alt="")
-      .inner-text
-        .inner-name Le Van A
-        .inner-role Admin
+    .inner-actions
+      .inner-notify
+        i.fa-solid.fa-bell
+        span.inner-badge 6
+    if staffInfo
+      .user-info
+        img.user-avatar(src=staffInfo.avatar || "/admin/assets/images/avatar.jpg", alt=staffInfo.full_name)
+        .user-meta
+          .user-name #{staffInfo.full_name}
+          .user-role #{staffInfo.role_code}
+        .user-dropdown
+          .dropdown-header
+            img.dropdown-avatar(src=staffInfo.avatar || "/admin/assets/images/avatar.jpg", alt=staffInfo.full_name)
+            .dropdown-user-info
+              .dropdown-name #{staffInfo.full_name}
+              .dropdown-email #{staffInfo.email}
+              .dropdown-role #{staffInfo.role_code}
+          .dropdown-divider
+          ul
+            li
+              a(href=`/${pathAdmin}/profile/edit`)
+                i.fa-solid.fa-user
+                span Hồ sơ cá nhân
+            li
+              a.logout-link(href="/account/logout")
+                i.fa-solid.fa-arrow-right-from-bracket
+                span Đăng xuất
+    else
+      .user-auth
+        a.btn-login(href="/account/login") Đăng nhập
     button.inner-button-menu
-      <i class="fa-solid fa-bars"></i>
+      i.fa-solid.fa-bars
