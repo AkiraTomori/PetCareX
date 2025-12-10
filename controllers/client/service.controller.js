@@ -3,6 +3,7 @@ const branchModel = require("../../models/branch.model");
 const petModel = require("../../models/pet.model");
 const staffModel = require("../../models/staff.model");
 const vaccineModel = require("../../models/vaccine.model");
+const bookingModel = require("../../models/booking.model");
 const moment = require("moment");
 
 
@@ -55,8 +56,27 @@ module.exports.examine = async (req, res) => {
 };
 
 module.exports.postExamine = async (req, res) => {
-  console.log("Received examine form data:", req.body);
-  res.json({ code: "success", message: "Đặt lịch khám thành công!" });
+  try {
+    console.log("User:", req.infoUser);
+    console.log("Form Data:", req.body);
+    const result = await bookingModel.createBookingExam(req.body, req.infoUser);
+    console.log("Booking Result:", result);
+    if (result) {
+      return res
+        .status(200)
+        .json({ code: "success", message: "Đặt lịch khám thành công!" });
+    } else {
+      return res
+        .status(400)
+        .json({ code: "error", message: result.message || "Đặt lịch khám thất bại!" });
+    }
+  }
+  catch (error) {
+    console.error("Lỗi khi đặt lịch khám:", error);
+    return res.status(500).json({ code: "error", message: "Đặt lịch khám thất bại!" });
+  }
+
+
 };
 
 module.exports.inoculate = async (req, res) => {

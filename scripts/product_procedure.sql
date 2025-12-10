@@ -1,7 +1,7 @@
 -- =============================================
 -- Product Stored Procedures
 -- =============================================
-
+USE PetCareX
 -- 1. Lấy tổng số sản phẩm
 GO
 CREATE OR ALTER PROCEDURE sp_GetTotalProducts

@@ -1,3 +1,4 @@
+USE PetCareX
 go
 CREATE OR ALTER PROCEDURE sp_GetAllServices
 AS
@@ -68,7 +69,7 @@ BEGIN
 END;
 
 go
-CREATE PROCEDURE sp_DeleteService
+CREATE OR ALTER PROCEDURE sp_DeleteService
     @service_id VARCHAR(10)
 AS
 BEGIN

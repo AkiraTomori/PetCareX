@@ -1,3 +1,4 @@
+USE PetCareX
 go
 CREATE OR ALTER PROCEDURE sp_FindAccountByEmail
     @Email VARCHAR(70) 

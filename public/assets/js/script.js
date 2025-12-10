@@ -624,6 +624,7 @@ if (formExamine) {
         petSpecies: petSpecies,
         symptoms: symptoms,
         serviceType: serviceType,
+        bookingType: "exam",
       };
 
       console.log(finalData);
