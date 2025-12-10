@@ -263,19 +263,45 @@ module.exports.findDoctorsByBranch = async (branchId) => {
   return result.recordset;
 };
 
-module.exports.findAvailableDoctors = async (branchId, date, exam) => {
+module.exports.findAvailableDoctors = async (branchId, date) => {
   const db = await getDb();
+
   const result = await db
     .request()
     .input("branchId", sql.VarChar, branchId)
     .input("date", sql.Date, date).query(`
       SELECT 
-      FROM STAFF S
-      EXCEPT
-      SELECT
-      FROM BOOKING B
+          S.staff_id, 
+          S.full_name,
+          R.role_name
+      FROM Staff S
+      JOIN Account A ON S.account_id = A.account_id
+      JOIN Role R ON A.role_id = R.role_id
+      JOIN TransferHistory TH ON S.staff_id = TH.staff_id
 
-      `);
+      WHERE 
+          TH.branch_id = @branchId      -- 1. Thuộc chi nhánh
+          AND TH.end_date IS NULL       -- 2. Đang làm việc (chưa chuyển đi)
+          AND (R.role_name LIKE N'%Bác sĩ%' OR R.role_id = 'R03') -- 3. Là bác sĩ
+          
+          -- 4. Logic lọc: Số khung giờ bị bận < Tổng số khung giờ (4)
+          AND (
+            SELECT COUNT(*)
+            FROM Booking B
+            -- Join để tìm xem booking đó thuộc về staff nào
+            LEFT JOIN MedicalExamination ME ON B.booking_id = ME.booking_id
+            LEFT JOIN Inoculation I ON B.booking_id = I.booking_id
+            
+            WHERE 
+                B.booking_date = @date
+                AND B.booking_status = 'Cancelled'
+                
+                AND CAST(B.booking_time AS VARCHAR(8)) IN ('08:00:00', '10:00:00', '14:00:00', '15:00:00')
+                
+                AND (ME.staff_id = S.staff_id OR I.staff_id = S.staff_id)
+          ) < 4
+    `);
+
   return result.recordset;
 };
 

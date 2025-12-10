@@ -21,32 +21,32 @@ block main
           h2.inner-title Điền Thông Tin Đặt Lịch
           p.inner-desc Quý khách vui lòng điền đầy đủ thông tin để dịch vụ chúng tôi phục vụ tốt nhất.
 
-        form(action="/service/examine" method="POST" id="form-examine")
-          input(type="hidden" name="serviceType" value="KhamBenh")
+        form#examine-form-create
+          //- input(type="hidden" name="serviceType" value="KhamBenh")
 
           //- Hàng 1: Chi nhánh & Ngày hẹn (Date Only)
           .inner-row
             .inner-item
-              label.inner-label(for="branch") Chi Nhánh <span style="color: red">*</span>
-              select.inner-input#branch_id(name="branch" required)
+              label.inner-label(for="branch-service-booking") Chi Nhánh <span style="color: red">*</span>
+              select.inner-input(id="branch-service-booking" name="branch-service-booking" required)
                 option(value="" disabled selected) -- Chọn chi nhánh --
                 each branch in allBranches 
                   option(value=branch.branch_id) #{branch.branch_name}
             
             .inner-item
-              label.inner-label(for="appointmentDate") Ngày hẹn <span style="color: red">*</span>
-              input.inner-input#appointmentDate(type="date" name="appointmentDate" required)
+              label.inner-label(for="date-service-booking") Ngày hẹn <span style="color: red">*</span>
+              input.inner-input(id="date-service-booking" type="date" name="date-service-booking" required)
 
           //- Hàng 2: Giờ hẹn (Cố định) & Bác sĩ
           .inner-row
             .inner-item
               label.inner-label Bác sĩ phụ trách (Tùy chọn)
-              select.inner-input(name="doctorId" id="doctorSelect")
+              select.inner-input(name="doctorId" id="doctor-service-booking")
                 option(value="") -- Chọn bác sĩ --
 
             .inner-item
-              label.inner-label(for="appointmentTime") Giờ khám mong muốn <span style="color: red">*</span>
-              select.inner-input(name="appointmentTime" id="timeSelect" required)
+              label.inner-label(for="time-service-booking") Giờ khám mong muốn <span style="color: red">*</span>
+              select.inner-input(name="time-service-booking" id="time-service-booking" required)
                 option(value="" disabled selected) -- Chọn khung giờ --
 
           //- Hàng 3: Chủ nuôi & SĐT
@@ -64,13 +64,14 @@ block main
             
             .inner-item
               label.inner-label Loại khám <span style="color: red">*</span>
-              select.inner-input(name="examType" required)
+              select.inner-input(name="examType" required id="examTypeSelect")
                 option(value="" disabled selected) -- Chọn loại khám --
                 each examType in allExamsTypes
                   option(value=examType.exam_type_id) #{examType.exam_type_name}
             .inner-item
               label.inner-label Loài <span style="color: red">*</span>
-              select.inner-input(name="petSpecies" required)
+              select.inner-input(name="petSpecies" required id="petSpeciesSelect")
+                option(value="" disabled selected) -- Chọn loài --
                 each species in allSpecies
                   option(value=species.species_id) #{species.species_name}
  
@@ -78,7 +79,7 @@ block main
           //- Hàng 5: Triệu chứng & Tên thú cưng
           .inner-row
             .inner-item.full-width
-              label.inner-label Tên thú cưng <span style="color: red">*</span>
+              label.inner-label Tên thú cưng
               input.inner-input(type="text" name="petName" required)
             
           .inner-row 
@@ -89,79 +90,3 @@ block main
           //- Nút Submit
           .inner-button-wrap
             button(type="submit") Xác Nhận Đặt Lịch
-
-  script.
-    document.addEventListener('DOMContentLoaded', function() {
-      const branchSelect = document.getElementById('branch_id');
-      const doctorSelect = document.getElementById('doctorSelect');
-      const dateInput = document.getElementById('appointmentDate');
-      const timeSelect = document.getElementById('timeSelect');
-
-      // Khi chọn chi nhánh, load bác sĩ của chi nhánh
-      branchSelect.addEventListener('change', async function() {
-        const branchId = this.value;
-        if (!branchId) return;
-                
-        try {
-          const response = await fetch(`/service/api/doctors-by-branch?branchId=${branchId}`);
-          const doctors = await response.json();
-          
-          doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ --</option>';
-          doctors.forEach(doctor => {
-            const option = document.createElement('option');
-            option.value = doctor.staff_id;
-            option.textContent = doctor.full_name;
-            doctorSelect.appendChild(option);
-          });
-          
-          // Reset date và time
-          dateInput.value = '';
-          timeSelect.innerHTML = '<option value="" disabled selected>-- Chọn khung giờ --</option>';
-        } catch (error) {
-          console.error('Error fetching doctors:', error);
-        }
-      });
-
-      // Khi chọn ngày, load bác sĩ trống lịch
-      dateInput.addEventListener('change', async function() {
-        const date = this.value;
-        const branchId = branchSelect.value;
-        if (!date || !branchId) return;
-        
-        try {
-          const response = await fetch(`/service/api/available-doctors?branchId=${branchId}&date=${date}&type="exam`);
-          const doctors = await response.json();
-          doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ --</option>';
-          doctors.forEach(doctor => {
-            const option = document.createElement('option');
-            option.value = doctor.staff_id;
-            option.textContent = doctor.full_name;
-            doctorSelect.appendChild(option);
-          });
-        } catch (error) {
-          console.error('Error fetching available doctors:', error);
-        }
-      });
-
-      // Khi chọn bác sĩ và ngày, load giờ trống
-      doctorSelect.addEventListener('change', async function() {
-        const doctorId = this.value;
-        const date = dateInput.value;
-        if (!doctorId || !date) return;
-        
-        try {
-          const response = await fetch(`/service/api/available-times?doctorId=${doctorId}&date=${date}`);
-          const times = await response.json();
-          
-          timeSelect.innerHTML = '<option value="" disabled selected>-- Chọn khung giờ --</option>';
-          times.forEach(time => {
-            const option = document.createElement('option');
-            option.value = time;
-            option.textContent = time.substr(0, 5); // HH:MM
-            timeSelect.appendChild(option);
-          });
-        } catch (error) {
-          console.error('Error fetching times:', error);
-        }
-      });
-    });

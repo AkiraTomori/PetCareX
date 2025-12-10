@@ -1406,3 +1406,6 @@ if (listButtonDelete) {
     });
   });
 }
+
+// File: public/js/booking-service.js
+

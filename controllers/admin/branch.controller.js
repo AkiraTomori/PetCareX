@@ -32,7 +32,6 @@ module.exports.createPost = async (req, res) => {
       req.body.close_time = moment(req.body.close_time, "HH:mm").format(
         "HH:mm:ss"
       );
-    console.log(req.body);
     const result = await branchModel.insertBranch(req.body);
     if (result) {
       res.json({ code: "success", message: "Đã tạo chi nhánh mói thành công" });
@@ -60,7 +59,6 @@ module.exports.edit = async (req, res) => {
 module.exports.editPatch = async (req, res) => {
   try {
     const { id } = req.params;
-    console.log(req.body);
     const result = await branchModel.updateBranch(id, req.body);
 
     if (!result) {

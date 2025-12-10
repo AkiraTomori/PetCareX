@@ -13,7 +13,7 @@ module.exports.product = async (req, res) => {
       productModel.getTotalProducts(),
       productModel.getAllProducts(offset, limit),
     ]);
-    
+
     const nPages = Math.ceil(total / limit);
 
     const page_numbers = [];
@@ -48,6 +48,11 @@ module.exports.examine = async (req, res) => {
     allSpecies: allSpecies,
     allExamsTypes: allExamsTypes,
   });
+};
+
+module.exports.postExamine = async (req, res) => {
+  console.log("Received examine form data:", req.body);
+  res.json({ code: "success", message: "Đặt lịch khám thành công!" });
 };
 
 module.exports.inoculate = (req, res) => {
@@ -94,7 +99,7 @@ module.exports.productDetail = async (req, res) => {
       name: productData.product_name,
       price: productData.product_price,
       category: productData.product_type,
-      ...productData
+      ...productData,
     };
 
     res.render("client/pages/product-detail", {
@@ -121,8 +126,8 @@ module.exports.getDoctorsByBranch = async (req, res) => {
 
 module.exports.getAvailableDoctors = async (req, res) => {
   try {
-    const { branchId, date, exam } = req.query;
-    const doctors = await staffModel.findAvailableDoctors(branchId, date, exam);
+    const { branchId, date } = req.query;
+    const doctors = await staffModel.findAvailableDoctors(branchId, date);
     res.json(doctors);
   } catch (error) {
     console.error("Error fetching available doctors:", error);

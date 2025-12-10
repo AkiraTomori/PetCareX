@@ -3,6 +3,8 @@ const serviceController = require("../../controllers/client/service.controller")
 
 route.get("/examine", serviceController.examine);
 
+route.post("/examine", serviceController.postExamine);
+
 route.get("/infovaccine", serviceController.infovaccine);
 
 route.get("/inoculate", serviceController.inoculate);
