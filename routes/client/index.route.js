@@ -15,4 +15,11 @@ route.use("/service", authMiddleware.infoUser, serviceRoutes);
 route.use("/info", authMiddleware.infoUser, infoRoutes);
 
 route.use("/profile", authMiddleware.infoUser, profileRoutes);
+
+route.use((req, res) => {
+  res.render("client/pages/error-404", {
+    pageTitle: "404 Not Found",
+  });
+});
+
 module.exports = route;

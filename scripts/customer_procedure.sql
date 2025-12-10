@@ -148,7 +148,6 @@ END
 
 
 go
-
 CREATE PROCEDURE sp_UpdateCustomerProfile
     @AccountId       INT,
     @FullName        NVARCHAR(50),
@@ -214,5 +213,37 @@ BEGIN
              SET @Message = N'Lỗi hệ thống: ' + ERROR_MESSAGE();
         END
     END CATCH;
+END;
+GO
+
+
+CREATE  PROCEDURE sp_GetDetailCustomerAccountByAccountId
+    @account_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT TOP 1
+            C.customer_id,
+            C.full_name,
+            C.phone_number,
+            CA.loyalty,
+            MH.[year],
+            M.membership_type,
+            M.achieve_threshold_year,
+            M.retain_threshold_year
+        FROM Account A
+        JOIN Customer C             ON A.account_id = C.account_id
+        JOIN CustomerAccount CA     ON A.account_id = CA.account_id
+        LEFT JOIN MembershipHistory MH ON A.account_id = MH.account_id -- Dùng LEFT JOIN phòng trường hợp chưa có lịch sử hội viên
+        LEFT JOIN Membership M      ON MH.membership_id = M.membership_id
+        WHERE A.account_id = @account_id
+        ORDER BY MH.[year] DESC; -- Lấy lịch sử hội viên năm gần nhất (nếu có)
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR (@ErrorMessage, 16, 1);
+    END CATCH
 END;
 GO
