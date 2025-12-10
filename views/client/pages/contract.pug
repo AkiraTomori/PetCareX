@@ -1,0 +1,74 @@
+extends ../layouts/default.pug
+
+block main
+  //- 1. Breadcrumb
+  .box-breadcrumb
+    .inner-image
+      //- Ảnh nền: Chủ đang chải lông hoặc chơi đùa với thú cưng
+      img(src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?q=80&w=1600&auto=format&fit=crop" alt="Kinh nghiệm chăm sóc")
+    .inner-content
+      .container
+        h1.inner-title Kinh Nghiệm Chăm Sóc
+        .inner-list
+          a(href="/") Trang chủ
+          span Điều khoản và Điều kiện
+
+  //- 2. Nội dung Điều khoản
+  section.section-contract
+    .container
+      .contract-paper
+        //- Header
+        .contract-header
+          h1.contract-title(style="text-transform: uppercase; color: var(--color-primary);") ĐIỀU KHOẢN VÀ ĐIỀU KIỆN SỬ DỤNG DỊCH VỤ
+          p.contract-code Cập nhật lần cuối: 01/01/2025
+
+        //- Body
+        .contract-body
+          p <em>Chào mừng bạn đến với Hệ thống chăm sóc thú cưng PetCareX. Khi sử dụng dịch vụ của chúng tôi (bao gồm đặt lịch trực tuyến, khám chữa bệnh, spa, mua sắm...), bạn đồng ý tuân thủ các điều khoản dưới đây.</em>
+          
+          hr
+
+          h4 1. QUY ĐỊNH VỀ ĐẶT LỊCH HẸN
+          ul.info-list
+            li Khách hàng vui lòng đặt lịch trước ít nhất <strong>02 giờ</strong> để được phục vụ tốt nhất.
+            li Vui lòng đến đúng giờ hẹn. Nếu trễ quá <strong>15 phút</strong> mà không báo trước, hệ thống sẽ tự động hủy lịch để nhường chỗ cho khách hàng tiếp theo.
+            li Trường hợp hủy lịch: Vui lòng thao tác trên website hoặc gọi hotline trước <strong>24 giờ</strong>.
+
+          h4 2. YÊU CẦU ĐỐI VỚI THÚ CƯNG
+          p Để đảm bảo an toàn chung cho cộng đồng thú cưng tại trung tâm:
+          ul.info-list
+            li Thú cưng đến Spa/Lưu trú phải có sổ tiêm phòng đầy đủ (đặc biệt là vaccine Dại và Đa giá).
+            li Chúng tôi có quyền từ chối phục vụ nếu thú cưng có dấu hiệu mắc bệnh truyền nhiễm nguy hiểm (Parvo, Care...) mà không được báo trước để chuẩn bị khu vực cách ly.
+            li Đối với thú cưng hung dữ, chủ nuôi vui lòng rọ mõm hoặc hỗ trợ nhân viên trong quá trình khống chế.
+
+          h4 3. CHÍNH SÁCH THANH TOÁN & GIÁ CẢ
+          ul.info-list
+            li Mọi chi phí dịch vụ đều được niêm yết công khai trên website và tại quầy lễ tân.
+            li Chi phí phát sinh (thuốc men, xét nghiệm thêm) trong quá trình điều trị sẽ được bác sĩ thông báo và phải được sự đồng ý của chủ nuôi trước khi thực hiện.
+            li Chúng tôi chấp nhận thanh toán bằng Tiền mặt, Thẻ ngân hàng và Chuyển khoản qua mã QR.
+
+          h4 4. TRÁCH NHIỆM & MIỄN TRỪ
+          p <strong>Trách nhiệm của PetCareX:</strong>
+          ul.info-list
+            li Cam kết sử dụng các sản phẩm, thuốc men có nguồn gốc xuất xứ rõ ràng.
+            li Đội ngũ bác sĩ thực hiện đúng quy trình chuyên môn thú y.
+            li Bảo mật tuyệt đối thông tin cá nhân của khách hàng.
+          
+          p <strong>Miễn trừ trách nhiệm:</strong>
+          ul.info-list
+            li PetCareX không chịu trách nhiệm trong trường hợp thú cưng tử vong do bệnh lý quá nặng, tuổi già sức yếu hoặc các phản ứng thuốc bất khả kháng (sốc phản vệ) dù đã thực hiện đúng quy trình cấp cứu.
+            li Không chịu trách nhiệm về các vật dụng cá nhân (dây dắt, quần áo, lồng vận chuyển...) nếu khách hàng để quên quá 24h.
+
+          h4 5. QUYỀN SỞ HỮU TRÍ TUỆ
+          p Mọi nội dung trên website này bao gồm logo, bài viết y khoa, hình ảnh đều thuộc sở hữu của PetCareX. Nghiêm cấm sao chép dưới mọi hình thức nếu không có sự đồng ý bằng văn bản.
+
+          h4 6. LIÊN HỆ HỖ TRỢ
+          p Mọi thắc mắc về điều khoản, vui lòng liên hệ:
+          ul
+            li Hotline: <strong>0123.456.789</strong>
+            li Email: <strong>hotro@petcarex.vn</strong>
+            li Văn phòng: 227 Nguyễn Văn Cừ, Phường Chợ Quán, TP.HCM
+
+      //- Nút hành động
+      .contract-actions
+        a.btn-back(href="/") <i class="fa-solid fa-house"></i> Về Trang Chủ

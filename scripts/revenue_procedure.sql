@@ -4,7 +4,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT 
+    SELECT
         i.invoice_id,
         i.total_price,
         i.created_at,
@@ -12,8 +12,46 @@ BEGIN
         i.branch_id,
         b.branch_name
     FROM Invoice i
-    JOIN Branch b ON i.branch_id = b.branch_id
+        JOIN Branch b ON i.branch_id = b.branch_id
     WHERE i.invoice_status = 'paid'
     ORDER BY i.created_at DESC;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE sp_GetExaminationPagination
+    @Page INT,
+    @Limit INT,
+    @invoice_type VARCHAR(20)
+AS
+BEGIN
+    DECLARE @Offset INT;
+    SET @Offset = (@Page - 1) * @Limit;
+
+    SELECT *
+    FROM (
+        SELECT
+            I.invoice_id,
+            I.created_at,
+            I.invoice_status,
+            I.total_price,
+
+            C.full_name AS customer_name,
+            S.full_name AS staff_name,
+            B.branch_name,
+
+            -- Đánh số thứ tự để phân trang
+            ROW_NUMBER() OVER (ORDER BY I.created_at DESC) AS RowNum
+        FROM Invoice AS I
+            JOIN Customer AS C ON I.customer_id = C.customer_id
+            JOIN Staff AS S ON I.staff_id = S.staff_id
+            JOIN Branch AS B ON I.branch_id = B.branch_id
+        WHERE I.invoice_type = @invoice_type
+    ) AS SubQuery
+    WHERE RowNum > @Offset
+        AND RowNum <= (@Offset + @Limit);
+
+    -- 2. Lấy tổng số lượng để tính số trang
+    SELECT COUNT(*) AS Total
+    FROM Invoice
+    WHERE invoice_type = @invoice_type;
+END;

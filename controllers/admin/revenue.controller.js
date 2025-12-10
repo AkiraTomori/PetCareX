@@ -15,6 +15,6 @@ module.exports.report = async (req, res) => {
     });
   } catch (error) {
     console.error("Lỗi:", error);
-    res.render("admin/pages/500");
+    return [];
   }
 };

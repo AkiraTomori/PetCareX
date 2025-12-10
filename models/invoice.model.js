@@ -2,8 +2,8 @@ const sql = require("mssql");
 const getDb = require("../config/database.config");
 
 module.exports.findAllProductInvoices = async () => {
-    const db = await getDb();
-    const result = await db.request().query(`
+  const db = await getDb();
+  const result = await db.request().query(`
         SELECT *
         FROM Invoice AS I
         JOIN Customer AS C
@@ -14,7 +14,7 @@ module.exports.findAllProductInvoices = async () => {
             ON I.branch_id = B.branch_id
         WHERE I.invoice_type = 'product'
     `);
-    return result.recordset;
+  return result.recordset;
 };
 
 module.exports.findAllInvoiceProducts = async (invoiceId) => {
@@ -107,18 +107,18 @@ module.exports.findAllInvoiceProducts = async (invoiceId) => {
   return result.recordset;
 };
 
-module.exports.findAllExaminationInvoices = async () => {
-    const db = await getDb();
-    const result = await db.request().query(`
-        SELECT *
-        FROM Invoice AS I
-        JOIN Customer AS C
-            ON I.customer_id = C.customer_id
-        JOIN Staff AS S
-            ON I.staff_id = S.staff_id
-        JOIN Branch AS B
-            ON I.branch_id = B.branch_id
-        WHERE I.invoice_type = 'exam'
-    `);
-    return result.recordset;
+module.exports.findInvoicePagination = async (page, limit, invoice_type) => {
+  const db = await getDb();
+
+  const result = await db
+    .request()
+    .input("Page", sql.Int, page)
+    .input("Limit", sql.Int, limit)
+    .input("invoice_type", sql.NVarChar, invoice_type)
+    .execute("sp_GetExaminationPagination");
+
+  return {
+    invoices: result.recordsets[0], // Kết quả bảng 1 (Danh sách)
+    total: result.recordsets[1][0].Total, // Kết quả bảng 2 (Tổng số)
+  };
 };
