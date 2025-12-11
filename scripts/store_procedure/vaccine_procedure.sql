@@ -302,23 +302,52 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetVaccinePackageList
-    @Offset INT,
-    @Limit INT
+    @Page INT,
+    @Limit INT,
+    @SearchText NVARCHAR(100) = NULL,
+    @DiscountRange VARCHAR(20) = NULL -- 'low', 'medium', 'high'
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Bảng 1: Danh sách gói tiêm (Có phân trang)
-    SELECT 
-        vaccine_package_id,
-        vaccine_package_name,
-        vaccine_package_discount
-    FROM VaccinePackage
-    ORDER BY vaccine_package_id ASC
-    OFFSET @Offset ROWS 
-    FETCH NEXT @Limit ROWS ONLY;
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
 
-    -- Bảng 2: Tổng số lượng gói (Để tính total pages)
-    SELECT COUNT(*) AS Total FROM VaccinePackage;
+    ;WITH FilteredPackages AS (
+        SELECT 
+            vaccine_package_id,
+            vaccine_package_name,
+            vaccine_package_discount
+        FROM VaccinePackage
+        WHERE 
+            -- 1. Tìm kiếm theo tên gói
+            (@SearchText IS NULL OR vaccine_package_name LIKE N'%' + @SearchText + '%')
+            
+            -- 2. Lọc theo mức giảm giá
+            AND (
+                @DiscountRange IS NULL OR @DiscountRange = ''
+                OR (@DiscountRange = 'low'    AND vaccine_package_discount < 0.05)           -- Dưới 5%
+                OR (@DiscountRange = 'medium' AND vaccine_package_discount >= 0.05 AND vaccine_package_discount <= 0.10) -- 5% - 10%
+                OR (@DiscountRange = 'high'   AND vaccine_package_discount > 0.10)           -- Trên 10%
+            )
+    )
+
+    -- Result Set 1: Danh sách gói tiêm (Phân trang)
+    SELECT * FROM (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY vaccine_package_id ASC) AS RowNum
+        FROM FilteredPackages
+    ) AS SubQuery
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
+
+    -- Result Set 2: Tổng số lượng (Để tính phân trang)
+    SELECT COUNT(*) AS Total
+    FROM VaccinePackage
+    WHERE 
+        (@SearchText IS NULL OR vaccine_package_name LIKE N'%' + @SearchText + '%')
+        AND (
+            @DiscountRange IS NULL OR @DiscountRange = ''
+            OR (@DiscountRange = 'low'    AND vaccine_package_discount < 0.05)
+            OR (@DiscountRange = 'medium' AND vaccine_package_discount >= 0.05 AND vaccine_package_discount <= 0.10)
+            OR (@DiscountRange = 'high'   AND vaccine_package_discount > 0.10)
+        );
 END;
 GO

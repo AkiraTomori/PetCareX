@@ -141,20 +141,24 @@ module.exports.createVaccine = async (data) => {
   }
 };
 
-module.exports.findAllVaccinePackages = async (page = 1, limit = 10) => {
+module.exports.findAllVaccinePackages = async (
+  page = 1,
+  limit = 10,
+  filters = {}
+) => {
   try {
     const db = await getDb();
-    const offset = (page - 1) * limit;
 
-    const result = await db
-      .request()
-      .input("Offset", sql.Int, offset)
-      .input("Limit", sql.Int, limit)
-      .execute("sp_GetVaccinePackageList");
+    const request = db.request();
+    request.input("Page", sql.Int, page);
+    request.input("Limit", sql.Int, limit);
+    request.input("SearchText", sql.NVarChar, filters.keyword || null);
+    request.input("DiscountRange", sql.VarChar, filters.discount || null);
 
+    const result = await request.execute("sp_GetVaccinePackageList");
     return {
-      packages: result.recordsets[0],
-      total: result.recordsets[1][0].Total,
+      packages: result.recordsets[0], // Danh sách gói
+      total: result.recordsets[1][0].Total, // Tổng số lượng
     };
   } catch (error) {
     console.error("Lỗi lấy danh sách gói tiêm:", error);

@@ -9,12 +9,12 @@ block main
                 i.fa-solid.fa-filter
                 |  Bộ lọc
             .inner-item
-                select
+                select(filter-discount)
                     option(value="") -- Mức giảm giá --
                     option(value="low") Dưới 5%
                     option(value="medium") 5% - 10%
                     option(value="high") Trên 10%
-            .inner-item.inner-reset
+            .inner-item.inner-reset(button-reset)
                 i.fa-solid.fa-rotate-left
                 |  Xóa bộ lọc
     //- End Section 4
@@ -22,17 +22,9 @@ block main
     //- Section 5: Hành động & Tìm kiếm
     .section-5
         .inner-wrap
-            .inner-change-status
-                .inner-item
-                    select
-                        option(value="") -- Hành động --
-                        option(value="delete") Xóa nhiều
-                        option(value="export") Xuất Excel
-                .inner-item
-                    button Áp dụng
             .inner-search
                 i.fa-solid.fa-magnifying-glass
-                input(type="text" placeholder="Tìm kiếm gói tiêm...")
+                input(type="text" placeholder="Tìm kiếm gói tiêm...", filter-keyword    )
             .inner-button-create
                 a(href=`/${pathAdmin}/manage-vaccine/package/create`) +Tạo mới
     //- End Section 5

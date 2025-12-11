@@ -101,11 +101,20 @@ module.exports.createSingleVaccine = async (req, res) => {
 };
 
 module.exports.getPackageVaccineList = async (req, res) => {
-  let page = parseInt(req.query.page) || 1;
-  const limit = 10;
-
   try {
-    const data = await vaccineModel.findAllVaccinePackages(page, limit);
+    let page = parseInt(req.query.page) || 1;
+    const limit = 10;
+
+    const filters = {
+      keyword: req.query.keyword,
+      discount: req.query.discount,
+    };
+
+    const data = await vaccineModel.findAllVaccinePackages(
+      page,
+      limit,
+      filters
+    );
     const totalPages = Math.ceil(data.total / limit);
 
     res.render("admin/pages/manage-vaccine-package-list.pug", {
@@ -113,13 +122,14 @@ module.exports.getPackageVaccineList = async (req, res) => {
       packages: data.packages,
       currentPage: page,
       totalPages: totalPages,
+      queries: req.query,
+      pathAdmin: "admin", // Hoặc biến cấu hình prefix của bạn
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).send("Lỗi máy chủ nội bộ");
+    console.error("Lỗi controller getPackageVaccineList:", error);
+    res.redirect("/admin/dashboard");
   }
 };
-
 module.exports.createPackage = async (req, res) => {
   try {
     const data = await vaccineModel.findAllVaccines(1, 100);

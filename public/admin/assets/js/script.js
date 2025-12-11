@@ -2000,6 +2000,23 @@ if (filterExpirationDateSelect) {
   if (currentValue) filterExpirationDateSelect.value = currentValue;
 }
 
+const filterDiscountSelect = document.querySelector("[filter-discount]");
+if (filterDiscountSelect) {
+  const newURL = new URL(window.location.href);
+  filterDiscountSelect.addEventListener("change", () => {
+    const value = filterDiscountSelect.value;
+    if (value) {
+      newURL.searchParams.set("discount", value);
+    } else {
+      newURL.searchParams.delete("discount");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("discount");
+  if (currentValue) filterDiscountSelect.value = currentValue;
+}
+
 const filterMembershipSelect = document.querySelector(
   "[filter-membership-level]"
 );
