@@ -1964,6 +1964,42 @@ if (filterKeywordInput) {
   if (currentValue) filterKeywordInput.value = currentValue;
 }
 
+const filterOriginSelect = document.querySelector("[filter-origin]");
+if (filterOriginSelect) {
+  const newURL = new URL(window.location.href);
+  filterOriginSelect.addEventListener("change", () => {
+    const value = filterOriginSelect.value;
+    if (value) {
+      newURL.searchParams.set("origin", value);
+    } else {
+      newURL.searchParams.delete("origin");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("origin");
+  if (currentValue) filterOriginSelect.value = currentValue;
+}
+
+const filterExpirationDateSelect = document.querySelector(
+  "[filter-expiration-date]"
+);
+if (filterExpirationDateSelect) {
+  const newURL = new URL(window.location.href);
+  filterExpirationDateSelect.addEventListener("change", () => {
+    const value = filterExpirationDateSelect.value;
+    if (value) {
+      newURL.searchParams.set("expiration_date", value);
+    } else {
+      newURL.searchParams.delete("expiration_date");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("expiration_date");
+  if (currentValue) filterExpirationDateSelect.value = currentValue;
+}
+
 const filterMembershipSelect = document.querySelector(
   "[filter-membership-level]"
 );
@@ -2020,8 +2056,6 @@ function togglePeriodOption() {
     select.innerHTML = "";
   }
 }
-
-
 
 // 3. Gán event cho các control filter
 function initFilterEvents() {
@@ -2160,8 +2194,6 @@ function initFilterEvents() {
   }
 }
 
-
-
 // 4. Khởi tạo sau khi DOM sẵn sàng
 document.addEventListener("DOMContentLoaded", () => {
   // Ngăn browser tự động scroll về top khi reload
@@ -2176,8 +2208,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // [QUAN TRỌNG] Chỉ gọi hàm nếu nó tồn tại
   if (typeof fetchDataAndRenderForMembership === "function") {
     fetchDataAndRenderForMembership(); // Dành cho trang Quản lý Thành viên
-  }
-  else if (typeof processData === "function") {
+  } else if (typeof processData === "function") {
     processData(); // Dành cho trang Báo cáo Doanh thu
   }
 });

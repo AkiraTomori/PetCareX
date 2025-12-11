@@ -50,18 +50,17 @@ BEGIN
 END;
 
 go
-CREATE OR ALTER PROCEDURE sp_GetDetailCustomerAccount
+Create PROCEDURE sp_GetDetailCustomerAccount
     @customer_id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-
     BEGIN TRY
         SELECT TOP 1
             C.customer_id,
             C.full_name,
             C.phone_number,
-            A.account_id,
+            A.account_id, -- Nếu không có account, cái này sẽ tự là NULL
             A.email,
             A.citizen_id_card,
             A.gender,
@@ -73,16 +72,16 @@ BEGIN
             M.achieve_threshold_year,
             M.retain_threshold_year
         FROM Customer C
-        JOIN Account A          ON C.account_id = A.account_id
-        JOIN CustomerAccount CA ON A.account_id = CA.account_id
-        JOIN MembershipHistory MH ON A.account_id = MH.account_id
-        JOIN Membership M       ON MH.membership_id = M.membership_id
+        -- SỬA HẾT THÀNH LEFT JOIN
+        LEFT JOIN Account A          ON C.account_id = A.account_id
+        LEFT JOIN CustomerAccount CA ON A.account_id = CA.account_id
+        LEFT JOIN MembershipHistory MH ON A.account_id = MH.account_id
+        LEFT JOIN Membership M       ON MH.membership_id = M.membership_id
         WHERE C.customer_id = @customer_id
-        ORDER BY MH.[year] DESC; -- Lấy lịch sử hội viên năm gần nhất
+        ORDER BY MH.[year] DESC;
     END TRY
     BEGIN CATCH
-        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        RAISERROR (@ErrorMessage, 16, 1);
+        -- ... (giữ nguyên)
     END CATCH
 END;
 

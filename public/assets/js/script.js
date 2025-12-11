@@ -639,7 +639,6 @@ if (formExamine) {
         .then((response) => response.json())
         .then((data) => {
           if (data.code == "success") {
-            console.log("Đặt lịch khám thành công");
             setNotificationInSession("success", data.message);
             window.location.reload();
           } else {

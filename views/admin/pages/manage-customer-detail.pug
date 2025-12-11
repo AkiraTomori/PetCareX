@@ -12,7 +12,7 @@ block main
 
 
     //- Thông tin khách hàng
-    if infoDetail.account_id
+    if infoDetail.account_id != null
       .section-8.mt-4
         .container-fluid
           .row
@@ -151,6 +151,13 @@ block main
                       .stat-info
                         .stat-value 4.8/5
                         .stat-label Đánh giá
+    else
+      .section-8.mt-4
+        .container-fluid
+          .info-card
+            h5.card-title
+              <i class="fa-solid fa-user-slash"></i> Thông báo
+            p Khách hàng này chưa có tài khoản đăng nhập.
 
     //- Lịch sử thú cưng
     if petDetails && petDetails.length
@@ -184,6 +191,13 @@ block main
                       .pet-detail
                         span.label Tình trạng sức khỏe:
                         span.value #{pet.health_condition}
+    else 
+      .section-8.mt-4
+        .container-fluid
+          .info-card
+            h5.card-title
+              <i class="fa-solid fa-paw"></i> Thông báo
+            p Khách hàng này chưa có thú cưng nào được đăng ký.
 
   .section-8.mt-4.mb-5
       .container-fluid
