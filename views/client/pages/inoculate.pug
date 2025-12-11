@@ -1,109 +1,534 @@
 extends ../layouts/default.pug
 
 block main
-  // Bootstrap CSS
-  link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css', rel='stylesheet')
-  link(rel='stylesheet', href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css')
-
   .container-fluid.section-background
-    .row.justify-content-center.align-items-center
-      .col-lg-5.mb-12.border.border-2.rounded-5.p-3.m-4.bg-white
-        h2 Đặt lịch tiêm chủng cho thú cưng
-        p
-          i.bi.bi-patch-check-fill
-          |  Chủ động tìm hiểu, lựa chọn loại tiêm chủng phù hợp với nhu cầu
-        p
-          i.bi.bi-patch-check-fill
-          |  Được hoàn phí nếu hủy phiếu
-        p
-          i.bi.bi-patch-check-fill
-          |  Nhiều lựa chọn cơ sở công, tư, mức phí phù hợp
-        p
-          i.bi.bi-patch-check-fill
-          |  Giảm thiểu việc thiếu Vắc Xin theo mùa
-        p
-          i.bi.bi-patch-check-fill
-          |  Được hưởng chính sách hoàn tiền khi đặt lịch trên Carexpet
-        hr
-        p
-          | Liên hệ chuyên gia để tư vấn thêm 
-          i.bi.bi-telephone-forward.text-primary
-          |  0912345678
+    .container
+      .row.justify-content-center.align-items-center.py-5
+        .col-lg-7.mb-4.mb-lg-0
+          .info-box.bg-white.rounded-4.shadow-sm.p-4
+            h2.mb-4
+              i.bi.bi-shield-fill-check.text-primary.me-2
+              | Đặt lịch tiêm chủng cho thú cưng
+            .benefit-list
+              .benefit-item.mb-3
+                i.bi.bi-check-circle-fill.text-success.me-2
+                span Chủ động tìm hiểu, lựa chọn loại tiêm chủng phù hợp
+              .benefit-item.mb-3
+                i.bi.bi-check-circle-fill.text-success.me-2
+                span Được hoàn phí nếu hủy phiếu
+              .benefit-item.mb-3
+                i.bi.bi-check-circle-fill.text-success.me-2
+                span Nhiều lựa chọn cơ sở công, tư, mức phí phù hợp
+              .benefit-item.mb-3
+                i.bi.bi-check-circle-fill.text-success.me-2
+                span Giảm thiểu việc thiếu Vắc Xin theo mùa
+              .benefit-item.mb-3
+                i.bi.bi-check-circle-fill.text-success.me-2
+                span Được hưởng chính sách hoàn tiền khi đặt lịch trên Carexpet
+            hr.my-4
+            .contact-box.text-center.p-3.rounded-3.bg-light
+              p.mb-0
+                i.bi.bi-headset.text-primary.me-2
+                strong Tư vấn miễn phí: 
+                a.text-primary.text-decoration-none.fw-bold(href='tel:0912345678') 0912345678
+        
+        .col-lg-4
+          .text-center
+            img.img-fluid.rounded-4.shadow(src='/assets/images/bannervaccinepage.png', alt='Vaccine Banner' style='max-width: 350px;')
 
-      .col-lg-2.mb-12
-        img.img-fluid.rounded-fill(src='/assets/images/bannervaccinepage.png', alt='logo')
+  //- 2. FILTER & LIST SECTION
+  .container.my-5
+    // Bộ lọc
+    .row.justify-content-center.mb-5
+      .col-lg-10
+        .filter-box.bg-white.rounded-4.shadow-sm.p-4
+          .row.g-3
+            .col-md-3
+              label.form-label.small.text-muted Loại thú cưng
+              select.form-select.rounded-pill
+                option(value='all') Tất cả
+                option(value='dog') Chó
+                option(value='cat') Mèo
+            .col-md-5
+              label.form-label.small.text-muted Tìm kiếm vaccine
+              input.form-control.rounded-pill(type='text', placeholder='Nhập tên vaccine...')
+            .col-md-4
+              label.form-label.small.text-muted Địa điểm
+              select.form-select.rounded-pill
+                option(value='all') Tất cả
+                option(value='hcm') TP. Hồ Chí Minh
+                option(value='ct') TP. Cần Thơ
 
-  .container
-    .row.justify-content-center.align-items-center.mb-4.mt-5
-      .col-lg-2.mb-12
-        select.form-control.form-control-lg.rounded-3
-          option(value='all') Tất cả thú cưng
-          option(value='dog') Chó
-          option(value='cat') Mèo
-      .col-lg-4.mb-12
-        input.form-control.form-control-lg.rounded-3(type='text', placeholder='tìm thuốc tiêm')
-      .col-lg-2.mb-12
-        select.form-control.form-control-lg.rounded-3
-          option(value='all') Tất cả địa điểm
-          option(value='hcm') TP. Hồ Chí Minh
-          option(value='ct') TP. Cần Thơ
+    // Toggle buttons (Chuyển đổi Mũi lẻ / Gói)
+    .row.justify-content-center.mb-4
+      .col-lg-8
+        .btn-group.w-100.shadow-sm(role='group')
+          button.btn.btn-lg.toggle-btn.active#btn-single(type='button' onclick="toggleView('single')") 
+            i.bi.bi-capsule.me-2
+            | Mũi Tiêm Lẻ
+          button.btn.btn-lg.toggle-btn#btn-package(type='button' onclick="toggleView('package')") 
+            i.bi.bi-box-seam.me-2
+            | Gói Tiêm
 
-    .row.justify-content-center.align-items-center.mb-4.mt-5
-      .col-lg-4.mb-12
-        button.form-control.btn.btn-primary.btn-lg.rounded-pill.toggle-btn.active(type='button') Mũi Tiêm Lẻ
-      .col-lg-4.mb-12
-        button.form-control.btn.btn-primary.btn-lg.rounded-pill.toggle-btn(type='button') Gói Tiêm
+    // DANH SÁCH HIỂN THỊ
+    .row.justify-content-center
+      .col-lg-10
+        
+        //- =========================================
+        //- DANH SÁCH 1: MŨI TIÊM LẺ (VACCINES)
+        //- =========================================
+        #list-single-vaccines
+          if vaccines && vaccines.length > 0
+            each item in vaccines
+              //- Thêm class 'vaccineItem' để JS phân trang nhận diện
+              .vaccine-card.bg-white.rounded-4.shadow-sm.mb-4.p-4.vaccineItem
+                .row.align-items-center
+                  .col-md-2.text-center
+                    .vaccine-icon.me-3
+                      i.bi.bi-shield-fill-plus.text-primary(style='font-size: 4rem;')
+                  .col-md-6
+                    .vaccine-info
+                      h4.vaccine-name.mb-3.text-primary.fw-bold= item.vaccine_name
+                      .vaccine-details.row.g-2
+                        .col-6
+                          p.text-muted.mb-1
+                            i.bi.bi-geo-alt-fill.text-info.me-2
+                            small Nguồn gốc: #{item.origin}
+                        .col-6
+                          p.text-muted.mb-1
+                            i.bi.bi-eyedropper.text-warning.me-2
+                            small Liều lượng: #{item.vaccine_dosage}
+                        .col-6
+                          p.text-muted.mb-1
+                            i.bi.bi-calendar-plus.text-success.me-2
+                            small Ngày nhập: #{item.entry_date}
+                        .col-6
+                          p.text-muted.mb-1
+                            i.bi.bi-calendar-x.text-danger.me-2
+                            small Hết hạn: #{item.expiry_date}
+                      p.vaccine-price.mt-3.mb-0
+                        i.bi.bi-tag-fill.text-primary.me-2
+                        strong.text-primary.fs-4= item.unit_price.toLocaleString('vi-VN') + ' VND'
+                  .col-md-4.text-end
+                    .action-buttons.d-grid.gap-2
+                      button.btn.btn-primary.rounded-pill.btn-book(
+                        type='button' 
+                        data-bs-toggle='modal' 
+                        data-bs-target='#bookingModal' 
+                        onclick=`showBooking('${item.vaccine_name}', '${item.unit_price.toLocaleString("vi-VN")} VND')`
+                      ) 
+                        i.bi.bi-calendar-check.me-2
+                        | Đặt lịch
+            
+            //- THANH PHÂN TRANG CHO VACCINE
+            nav.mt-4(aria-label='Vaccine navigation')
+              ul.pagination.justify-content-center#pagination-vaccines
 
-    // Sản phẩm 1
-    .row.justify-content-center.mb-4.mt-5
-      .col-lg-6.border.border-2.rounded-5.p-3
-        .row.align-items-center
-          .col-lg-3
-            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
-          .col-lg-9
-            h2 Vaccine 5 trong 1 (DHPPi)
-            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
-            .row.mt-2
-              .col-lg-7
-                p Giá: 150.000 VND
-              .col-lg-5.text-end
-                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+          else
+            .text-center.py-5
+              p.text-muted Không có dữ liệu vaccine.
 
-    // Sản phẩm 2
-    .row.justify-content-center.mb-4.mt-5
-      .col-lg-6.border.border-2.rounded-5.p-3
-        .row.align-items-center
-          .col-lg-3
-            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
-          .col-lg-9
-            h2 Vaccine Lẻ (DHPPi)
-            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
-            .row.mt-2
-              .col-lg-7
-                p Giá: 150.000 VND
-              .col-lg-5.text-end
-                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+        //- =========================================
+        //- DANH SÁCH 2: GÓI TIÊM (PACKAGES)
+        //- =========================================
+        #list-packages(style='display: none')
+          if packages && packages.length > 0
+            each pack in packages
+              //- Thêm class 'packageItem' để JS phân trang nhận diện
+              .vaccine-card.bg-white.rounded-4.shadow-sm.mb-4.p-4.packageItem
+                .row.align-items-center
+                  .col-md-2.text-center
+                    .vaccine-icon.me-3
+                      i.bi.bi-box2-heart-fill.text-success(style='font-size: 4rem;')
+                  .col-md-6
+                    .vaccine-info
+                      h4.vaccine-name.mb-3.text-success.fw-bold= pack.vaccine_package_name
+                      .vaccine-details
+                        p.text-muted.mb-2
+                          i.bi.bi-info-circle.text-info.me-2
+                          small Gói tiêm chủng tiết kiệm toàn diện
+                        p.vaccine-price.mb-0
+                          i.bi.bi-percent.text-danger.me-2
+                          strong.text-success.fs-4 Ưu đãi giảm: #{pack.vaccine_package_discount * 100}%
+                  .col-md-4.text-end
+                    .action-buttons.d-grid.gap-2
+                      //- Thay đổi: Cập nhật onclick để truyền thêm vaccines (JSON.stringify để tránh lỗi syntax)
+                      button.btn.btn-outline-primary.rounded-pill(
+                        type='button' 
+                        data-bs-toggle='modal' 
+                        data-bs-target='#detailModal' 
+                        onclick=`showDetail('${pack.vaccine_package_name}', 'Ưu đãi giảm: ${pack.vaccine_package_discount * 100}%', 'Áp dụng toàn bộ liệu trình', 'Theo chỉ định bác sĩ', ${JSON.stringify(pack.vaccines || [])})`
+                      ) 
+                        i.bi.bi-info-circle.me-2
+                        | Chi tiết
+                      
+                      //- Nút Đặt lịch Gói (Vẫn hiện theo code bạn gửi)
+                      button.btn.btn-primary.rounded-pill.btn-book(
+                        type='button' 
+                        data-bs-toggle='modal' 
+                        data-bs-target='#bookingModal' 
+                        onclick=`showBooking('${pack.vaccine_package_name}', 'Ưu đãi giảm: ${pack.vaccine_package_discount * 100}%')`
+                      ) 
+                        i.bi.bi-calendar-check.me-2
+                        | Đặt lịch
+            
+            //- THANH PHÂN TRANG CHO PACKAGES
+            nav.mt-4(aria-label='Package navigation')
+              ul.pagination.justify-content-center#pagination-packages
 
-    // Sản phẩm 3
-    .row.justify-content-center.mb-4.mt-5
-      .col-lg-6.border.border-2.rounded-5.p-3
-        .row.align-items-center
-          .col-lg-3
-            img.img-fluid.rounded(src='/assets/images/logovaccine.jpg', alt='vaccine')
-          .col-lg-9
-            h2 Tiêm chủng Sởi đơn
-            i.bi.bi-hospital Phòng khám thú y ABC - TP. Hồ Chí Minh
-            .row.mt-2
-              .col-lg-7
-                p Giá: 150.000 VND
-              .col-lg-5.text-end
-                button.btn.rounded-pill.btn-datlich(type='button' onclick="window.location='/service/infovaccine'") Đặt Lịch ngay
+          else
+             .text-center.py-5
+              p.text-muted Không có dữ liệu gói tiêm.
 
+  //- 3. MODALS SECTION
+  // Modal Chi tiết vaccine
+  .modal.fade#detailModal(tabindex='-1' aria-labelledby='detailModalLabel')
+    .modal-dialog.modal-dialog-centered.modal-lg
+      .modal-content.rounded-4.border-0.shadow-lg
+        .modal-header.bg-light.border-0.rounded-top-4
+          h4.modal-title#detailModalLabel
+            i.bi.bi-info-circle.text-primary.me-2
+            | Thông tin chi tiết
+          button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Close')
+        .modal-body.p-4
+          h5#vaccineDetailName.text-primary.mb-4.fw-bold
+          .info-grid
+            .info-item.mb-3.p-3.bg-light.rounded-3
+              .row
+                .col-4
+                  strong
+                    i.bi.bi-tag-fill.me-2
+                    | Giá / Ưu đãi:
+                .col-8
+                  span#vaccineDetailPrice.text-primary.fw-bold
+            
+            .info-item.mb-3.p-3.bg-light.rounded-3
+              .row
+                .col-4
+                  strong
+                    i.bi.bi-geo-alt-fill.me-2
+                    | Nguồn gốc / Mô tả:
+                .col-8
+                  p.mb-0#vaccineDetailOrigin
+            
+            .info-item.mb-3.p-3.bg-light.rounded-3
+              .row
+                .col-4
+                  strong
+                    i.bi.bi-eyedropper.me-2
+                    | Liều lượng / HDSD:
+                .col-8
+                  p.mb-0#vaccineDetailDosage
+
+            .info-item.p-3.bg-light.rounded-3
+              .row
+                .col-4
+                  strong
+                    i.bi.bi-hospital.me-2
+                    | Phòng khám:
+                .col-8
+                  p.mb-0 Phòng khám thú y Carexpet - Hệ thống toàn quốc
+          //- Thay đổi: Làm đẹp danh sách vaccines với cards
+          .vaccine-list.mt-4(style='display: none;' id='vaccineListSection')
+            h6.text-primary.mb-3
+              i.bi.bi-list-check.me-2
+              | Danh sách vaccines trong gói:
+            .row.g-3#vaccineListContainer
+              // JS sẽ populate các vaccine cards ở đây
+        .modal-footer.border-0.bg-light.rounded-bottom-4
+          button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal') 
+            i.bi.bi-x-circle.me-2
+            | Đóng
+
+  // Modal Đặt lịch
+  .modal.fade#bookingModal(tabindex='-1' aria-labelledby='bookingModalLabel')
+    .modal-dialog.modal-dialog-centered.modal-lg
+      .modal-content.rounded-4.border-0.shadow-lg
+        .modal-header.bg-light.border-0.rounded-top-4
+          h4.modal-title#bookingModalLabel
+            i.bi.bi-calendar-check.text-primary.me-2
+            | Đặt lịch tiêm chủng
+          button.btn-close(type='button' data-bs-dismiss='modal' aria-label='Close')
+        
+        .modal-body.p-4
+          .booking-info.mb-4.p-3.bg-light.rounded-3
+            //- Dùng data attribute để JS dễ lấy giá trị text
+            h5#vaccineBookingName.text-primary.mb-2.fw-bold
+            p.mb-0
+              i.bi.bi-tag-fill.text-primary.me-2
+              strong Giá dự kiến: 
+              span#vaccineBookingPrice.text-primary.fs-5
+
+          //- 1. ĐẶT ID CHO FORM TẠI ĐÂY
+          form#form-vaccine-booking
+            .row.g-3
+              .col-md-6
+                label.form-label.fw-bold(for='branch-service-booking') 
+                  i.bi.bi-geo-alt-fill.text-primary.me-2
+                  | Chi nhánh
+                select.form-select.rounded-pill#branch-service-booking(name='branch' required)
+                  option(value='') Chọn chi nhánh
+                  each item in allBranches
+                    option(value=item.branch_id) #{item.branch_name}
+
+              .col-md-6
+                label.form-label.fw-bold(for='date-service-booking') 
+                  i.bi.bi-calendar-date.text-warning.me-2
+                  | Ngày khám
+                input.form-control.rounded-pill#date-service-booking(name='date' type='date' required)
+
+              .col-md-6
+                label.form-label.fw-bold(for='doctor-service-booking') 
+                  i.bi.bi-person-fill.text-info.me-2
+                  | Bác sĩ (Tùy chọn)
+                select.form-select.rounded-pill#doctor-service-booking(name='doctor')
+                  option(value='') -- Vui lòng chọn ngày trước --
+
+              .col-md-6
+                label.form-label.fw-bold(for='time-service-booking') 
+                  i.bi.bi-clock-fill.text-success.me-2
+                  | Thời gian
+                select.form-select.rounded-pill#time-service-booking(name='time' required)
+                  option(value='') -- Vui lòng chọn ngày trước --
+
+              .col-md-6
+                label.form-label.fw-bold(for='ownerName') 
+                  i.bi.bi-person-fill.text-primary.me-2
+                  | Tên chủ nhân
+                input.form-control.rounded-pill(id="ownerName" name='ownerName' type='text' placeholder='Họ và tên của bạn' required)
+
+              .col-md-6
+                label.form-label.fw-bold(for='phone') 
+                  i.bi.bi-telephone-fill.text-success.me-2
+                  | Số điện thoại
+                input.form-control.rounded-pill(id="phone" name='phone' type='tel' placeholder='Ví dụ: 0912345678' required)
+
+              .col-md-6
+                label.form-label.fw-bold(for='petName') 
+                  i.bi.bi-heart-fill.text-danger.me-2
+                  | Tên thú cưng
+                input.form-control.rounded-pill(id="petName"  name='petName' type='text' placeholder='Ví dụ: Milu, Lulu...' required)
+              
+              .col-md-6
+                label.form-label.fw-bold(for='species') 
+                  i.bi.bi-geo-alt-fill.text-primary.me-2
+                  | Loài
+                select.form-select.rounded-pill#species(name='species' required)
+                  option(value='') Chọn loài
+                  each item in allSpecies
+                    option(value=item.species_id) #{item.species_name}
+              .col-md-12
+                label.form-label.fw-bold(for='notes') 
+                  i.bi.bi-pencil-square.me-2
+                  | Ghi chú (tùy chọn)
+                textarea.form-control.rounded-3(id="notes" name='notes' rows='3' placeholder='Thêm ghi chú nếu có yêu cầu đặc biệt...')
+
+            .modal-footer.border-0.bg-light.rounded-bottom-4
+              button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal') 
+                i.bi.bi-x-circle.me-2
+                | Hủy
+              
+              //- 2. SỬA NÚT SUBMIT: type='submit' và link tới form bằng thuộc tính form='...'
+              button.btn.btn-primary.rounded-pill.btn-book.px-4(type='submit' form='form-vaccine-booking')
+                i.bi.bi-check-circle.me-2
+                | Xác nhận đặt lịch
+
+  //- 4. STYLES SECTION
+  style.
+    .section-background { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); position: relative; overflow: hidden; }
+    .section-background::before { content: '' ; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>'); background-size: cover; background-position: bottom; }
+    .info-box, .filter-box { border: 3px solid rgba(69, 2, 199, 0.1); }
+    .benefit-item { display: flex; align-items: start; font-size: 15px; line-height: 1.6; }
+    .benefit-item i { font-size: 20px; margin-top: 2px; flex-shrink: 0; }
+    .btn-group .toggle-btn { background: white; border: 2px solid #4502c7; color: #4502c7; font-weight: 600; transition: all 0.3s ease; }
+    .btn-group .toggle-btn.active { background: #4502c7; color: white; }
+    .btn-group .toggle-btn:hover:not(.active) { background: #f8f4ff; }
+    .vaccine-card { border: 2px solid rgba(69, 2, 199, 0.08); transition: all 0.3s ease; background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); }
+    .vaccine-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(69, 2, 199, 0.15) !important; border-color: rgba(69, 2, 199, 0.3); }
+    .vaccine-icon i { opacity: 0.8; transition: all 0.3s ease; }
+    .vaccine-card:hover .vaccine-icon i { opacity: 1; transform: scale(1.1); }
+    .vaccine-name { color: #333; font-size: 1.5rem; font-weight: 700; }
+    .vaccine-details { background: rgba(248, 249, 250, 0.5); padding: 10px; border-radius: 8px; }
+    .vaccine-details p { margin-bottom: 8px; }
+    .vaccine-price { font-size: 1.4rem; }
+    .btn-book { background-color: #4502c7 !important; border-color: #4502c7 !important; color: #fff !important; font-weight: 600; transition: all 0.3s ease; padding: 8px 16px; font-size: 1rem; }
+    .btn-book:hover { background-color: #3402a0 !important; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(69, 2, 199, 0.4); }
+    .modal-content { border: none; }
+    .info-item { transition: all 0.2s ease; }
+    .info-item:hover { background-color: #e8e4ff !important; }
+    .booking-info { background: linear-gradient(135deg, #f8f4ff 0%, #e8e4ff 100%); border: 2px solid rgba(69, 2, 199, 0.1); }
+    .btn-outline-primary { border: 2px solid #4502c7; color: #4502c7; font-weight: 600; transition: all 0.3s ease; }
+    .btn-outline-primary:hover { background-color: #4502c7; border-color: #4502c7; color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(69, 2, 199, 0.3); }
+
+    /* CSS Pagination */
+    .pagination .page-link {
+        color: #4502c7;
+        border-color: #dee2e6;
+        margin: 0 3px;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #4502c7;
+        border-color: #4502c7;
+        color: white;
+    }
+    .pagination .page-link:hover {
+        background-color: #f8f4ff;
+    }
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+        pointer-events: none;
+        background-color: #fff;
+        border-color: #dee2e6;
+    }
+
+    /* CSS cho vaccine detail cards trong modal */
+    .vaccine-detail-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(69, 2, 199, 0.1) !important;
+    }
+    .vaccine-detail-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(69, 2, 199, 0.15) !important;
+        border-color: rgba(69, 2, 199, 0.3) !important;
+    }
+
+  //- 5. SCRIPTS SECTION
   script.
-    const toggleButtons = document.querySelectorAll('.toggle-btn');
-    toggleButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        toggleButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
+    // --- 1. LOGIC TOGGLE VIEW ---
+    function toggleView(type) {
+      const singleList = document.getElementById('list-single-vaccines');
+      const packageList = document.getElementById('list-packages');
+      const btnSingle = document.getElementById('btn-single');
+      const btnPackage = document.getElementById('btn-package');
+
+      if (type === 'single') {
+        singleList.style.display = 'block';
+        packageList.style.display = 'none';
+        btnSingle.classList.add('active');
+        btnPackage.classList.remove('active');
+      } else {
+        singleList.style.display = 'none';
+        packageList.style.display = 'block';
+        btnSingle.classList.remove('active');
+        btnPackage.classList.add('active');
+      }
+    }
+
+    const ITEMS_PER_PAGE = 5; // Số item hiển thị mỗi trang
+
+    function setupPagination(itemClass, paginationId) {
+        const items = document.querySelectorAll(`.${itemClass}`);
+        const paginationContainer = document.getElementById(paginationId);
+        
+        // Nếu ít item hơn số lượng trang quy định -> Ẩn thanh phân trang, hiện tất cả
+        if (items.length <= ITEMS_PER_PAGE) {
+            paginationContainer.style.display = 'none';
+            items.forEach(item => item.style.display = 'block');
+            return;
+        }
+
+        const totalPages = Math.ceil(items.length / ITEMS_PER_PAGE);
+        let currentPage = 1;
+
+        // Hàm hiển thị item của trang hiện tại
+        function showPage(page) {
+            currentPage = page;
+            const start = (page - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+
+            const parentId = itemClass === 'vaccineItem' ? '#list-single-vaccines' : '#list-packages';
+            const parent = document.querySelector(parentId);
+
+            items.forEach((item, index) => {
+                if (parent && parent.style.display === 'none') {
+                    item.style.display = 'none';
+                } else {
+                    item.style.display = (index >= start && index < end) ? 'block' : 'none';
+                }
+            });
+
+            renderButtons();
+        }
+
+        // Hàm vẽ nút phân trang
+        function renderButtons() {
+            let html = '';
+
+            // Nút Previous
+            html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${currentPage - 1})"><i class="bi bi-chevron-left"></i></a></li>`;
+
+            // Các nút số trang
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${i})">${i}</a></li>`;
+            }
+
+            // Nút Next
+            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${currentPage + 1})"><i class="bi bi-chevron-right"></i></a></li>`;
+
+            paginationContainer.innerHTML = html;
+        }
+
+        // Tạo hàm global động để gọi từ onclick
+        window[`changePage_${itemClass}`] = function(page) {
+            if (page < 1 || page > totalPages) return;
+            showPage(page);
+            // Scroll nhẹ lên đầu danh sách
+            const filterBox = document.querySelector('.filter-box');
+            if(filterBox) filterBox.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Khởi tạo trang 1
+        showPage(1);
+    }
+
+    // Chạy phân trang khi DOM load xong
+    document.addEventListener('DOMContentLoaded', function() {
+        setupPagination('vaccineItem', 'pagination-vaccines');
+        setupPagination('packageItem', 'pagination-packages');
     });
+
+    // --- Thay đổi: Cập nhật hàm showDetail để nhận thêm param vaccines và populate danh sách ---
+    function showDetail(name, price, origin, dosage, vaccines = []) {
+        document.getElementById('vaccineDetailName').innerText = name;
+        document.getElementById('vaccineDetailPrice').innerText = price;
+        document.getElementById('vaccineDetailOrigin').innerText = origin;
+        document.getElementById('vaccineDetailDosage').innerText = dosage;
+
+        const vaccineListSection = document.getElementById('vaccineListSection');
+        const vaccineListContainer = document.getElementById('vaccineListContainer');
+
+        if (vaccines && vaccines.length > 0) {
+            vaccineListContainer.innerHTML = '';
+            vaccines.forEach(vaccine => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4'; // Responsive: 2 trên md, 3 trên lg
+                col.innerHTML = `
+                    <div class="vaccine-detail-card bg-white rounded-3 shadow-sm p-3 border">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-shield-fill-plus text-primary me-2" style="font-size: 1.5rem;"></i>
+                            <h6 class="mb-0 text-primary fw-bold">${vaccine.vaccine_name || 'N/A'}</h6>
+                        </div>
+                        <p class="text-muted small mb-1">
+                            <i class="bi bi-geo-alt-fill text-info me-1"></i>
+                            Nguồn gốc: ${vaccine.origin || 'N/A'}
+                        </p>
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-eyedropper text-warning me-1"></i>
+                            Liều lượng: ${vaccine.vaccine_dosage || 'N/A'}
+                        </p>
+                    </div>
+                `;
+                vaccineListContainer.appendChild(col);
+            });
+            vaccineListSection.style.display = 'block';
+        } else {
+            vaccineListSection.style.display = 'none';
+        }
+    }

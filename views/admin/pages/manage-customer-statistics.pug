@@ -1,0 +1,110 @@
+extends ../layouts/default.pug
+
+block main
+  //- Chart.js có thể để ở đây hoặc cuối trang, tùy bạn
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
+  h1.box-title Báo Cáo Membership Khách Hàng
+
+  //- 1. BỘ LỌC DỮ LIỆU
+  .card-control.mb-30
+    .inner-header
+      h3.inner-title <i class="fa-solid fa-filter"></i> Bộ Lọc & Tùy Chọn
+    
+    .inner-body
+      .filter-wrapper
+        //- A. Phạm vi: Toàn công ty / Chi nhánh
+        .filter-group
+          label.inner-label Phạm vi:
+          .btn-group-toggle
+            input(type="radio" name="scope" id="scopeCompany" value="company" checked)
+            label.btn-option(for="scopeCompany") Toàn công ty
+            input(type="radio" name="scope" id="scopeBranch" value="branch")
+            label.btn-option(for="scopeBranch") Theo chi nhánh
+
+        //- B. Chọn chi nhánh (Ẩn mặc định)
+        .filter-group#branchSelectGroup(style="display: none;")
+          label.inner-label Chi Nhánh:
+          select.form-select#branchSelect
+            each branch in branches
+              option(value=branch.branch_id) #{branch.branch_name}
+
+        //- C. Nhập năm (BẮT BUỘC)
+        .filter-group
+          label.inner-label Năm: 
+            span(style="color: red;") *
+          input.form-control(type="number" id="yearInput" value="2025" min="2000" max="2030")
+
+        //- D. Chọn kỳ (Quý/Tháng - Tùy chọn)
+        .filter-group
+          label.inner-label Kỳ:
+          select.form-select#periodSelect
+            option(value="all" selected) Tất cả (Toàn năm)
+            option(value="quarter") Quý
+            option(value="month") Tháng
+
+        //- E. Chọn quý/tháng nếu cần (Ẩn mặc định)
+        .filter-group#periodOptionGroup(style="display: none;")
+          label.inner-label &nbsp;
+          select.form-select#periodOptionSelect
+            //- JS sẽ populate options
+
+        //- Nút Xóa bộ lọc
+        .filter-group
+          label.inner-label &nbsp;
+          button.btn-filter(type="button" button-reset-specific)
+            i.fa-solid.fa-rotate-left
+            |  Xóa bộ lọc
+
+
+  //- 2. CÁC THẺ KPI
+  .row-summary
+    //- Card 1
+    .summary-card.purple
+      .inner-icon <i class="fa-solid fa-users"></i>
+      .inner-content
+        .inner-label Tổng Khách Hàng
+        .inner-value#totalCustomers 0
+        .inner-trend.up <i class="fa-solid fa-chart-line"></i> Đã đăng ký
+
+
+
+    //- Card 3
+    .summary-card.orange
+      .inner-icon <i class="fa-solid fa-crown"></i>
+      .inner-content
+        .inner-label Membership Phổ Biến Nhất
+        .inner-value#topMembership ---
+        .inner-trend.up <i class="fa-solid fa-star"></i> Số lượng cao nhất
+
+  //- 3. BIỂU ĐỒ
+  .chart-grid
+    //- Biểu đồ Xu hướng
+    .chart-box.main-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-line"></i> Xu hướng đăng ký membership
+      .chart-body
+        canvas#membershipTrendChart
+
+    //- Biểu đồ Phân bố
+    .chart-box.side-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Phân bố membership levels
+      .chart-body
+        canvas#membershipDistributionChart
+
+  //- 4. BẢNG CHI TIẾT
+  .table-section
+    .table-header
+      h3.table-title Chi tiết khách hàng
+    table.table-data
+      thead#tableHead
+      tbody#tableBody
+        //- JS sẽ render vào đây
+
+  //- SCRIPT CORE: xử lý dữ liệu, bảng, biểu đồ
+  script.
+    //- // 1. Dữ liệu thô từ Server (Không đổi)
+    //- const rawData = !{rawCustomers}; 
+    //- let trendChart = null;
+    //- let distributionChart = null;

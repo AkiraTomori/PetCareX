@@ -2,6 +2,7 @@ const accountModel = require("../../models/account.model");
 const roleModel = require("../../models/role.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
 const SALT_ROUND = 10;
 async function hashPassword(password) {
   const salt = await bcrypt.genSalt(SALT_ROUND);
@@ -23,13 +24,12 @@ module.exports.registerPost = async (req, res) => {
   }
 
   try {
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(req.body.password, salt);
+    const hashedPassword = await hashPassword(req.body.password);
     const gender = req.body.gender === "male" ? "Nam" : "Nữ";
 
     req.body.password = hashedPassword;
     req.body.gender = gender;
-    console.log("Register Data:", req.body); // Log dữ liệu nhận được
+    console.log("Register Data:", req.body);
     await accountModel.registerUser(req.body);
 
     res.json({
@@ -110,6 +110,124 @@ module.exports.loginPost = async (req, res) => {
     role_code: roleDetails.role_code,
   });
 };
+
+module.exports.forgotPassword = async (req, res) => {
+  res.render("client/pages/forgot-password", { pageTitle: "Quên mật khẩu" });
+};
+
+// module.exports.forgotPasswordPost = async (req, res) => {
+//   const { email } = req.body;
+//   const existAccount = await accountModel.findEmail(email);
+
+//   if (!existAccount) {
+//     res.json({
+//       code: "error",
+//       message: "Không tồn tại email trong hệ thống",
+//     });
+//     return;
+//   }
+
+//   const existAccountInForgotPassword = await ForgotPassword.findOne({
+//     email: email,
+//   });
+
+//   if (existAccountInForgotPassword) {
+//     res.json({
+//       code: "error",
+//       message: "Vui lòng gửi lại yêu câu sau 5 phút",
+//     });
+//     return;
+//   }
+
+//   const length = 5;
+//   const otp = generateHelper.generateRandomNumber(length);
+
+//   const record = new ForgotPassword({
+//     email: email,
+//     otp: otp,
+//     expireAt: Date.now() + 5 * 60 * 1000,
+//   });
+//   await record.save();
+
+//   const title = "Mã OTP lấy lại mật khẩu";
+//   const content = `Mã OTP của bạn là <b>${otp}</b>. Mã OTP có hiệu lực trong 5 phút, vui lòng không cung cấp cho bất kỳ ai`;
+//   mailHelper.sendMail(email, title, content);
+
+//   res.json({
+//     code: "success",
+//     message: "Đã gửi OTP qua email của bạn",
+//   });
+// };
+
+// module.exports.otpPassword = (req, res) => {
+//   res.render("admin/pages/otp-password.pug", {
+//     pageTitle: "Nhập mã OTP",
+//   });
+// };
+
+// module.exports.otpPasswordPost = async (req, res) => {
+//   const { email, otp } = req.body;
+//   console.log(email);
+//   console.log(otp);
+//   const existRecord = await ForgotPassword.findOne({
+//     email: email,
+//     otp: otp,
+//   });
+
+//   if (!existRecord) {
+//     res.json({
+//       code: "error",
+//       message: "Mã OTP không chính xác",
+//     });
+//     return;
+//   }
+
+//   const account = await AccountAdmin.findOne({ email: email });
+//   const token = jwt.sign(
+//     {
+//       id: account.id,
+//       email: account.email,
+//     },
+//     process.env.JWT_SECRET,
+//     {
+//       expiresIn: "1d",
+//     }
+//   );
+
+//   res.cookie("token", token, {
+//     maxAge: 24 * 60 * 60 * 1000,
+//     httpOnly: true,
+//     sameSite: "strict",
+//   });
+
+//   res.json({
+//     code: "success",
+//     message: "Xác thực thành công",
+//   });
+// };
+
+// module.exports.resetPassword = (req, res) => {
+//   res.render("admin/pages/reset-password.pug", {
+//     pageTitle: "Đổi mật khẩu",
+//   });
+// };
+
+// module.exports.resetPasswordPost = async (req, res) => {
+//   const { password } = req.body;
+
+//   const salt = await bcrypt.genSalt(10);
+//   const newPassword = await bcrypt.hash(password, salt);
+
+//   await AccountAdmin.updateOne(
+//     { _id: req.account.id },
+//     { password: newPassword }
+//   );
+
+//   res.json({
+//     code: "success",
+//     message: "Đổi mật khẩu thành công",
+//   });
+// };
 
 module.exports.logout = async (req, res) => {
   res.clearCookie("token");

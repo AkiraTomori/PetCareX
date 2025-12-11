@@ -1,16 +1,25 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-module.exports.findAllStaff = async () => {
+module.exports.findStaffPagination = async (page, limit, filters = {}) => {
   const db = await getDb();
-  const result = await db.request().query(`
-      SELECT *
-      From Staff AS S
-      JOIN Account AS A
-        ON S.account_id = A.account_id
 
-  `);
-  return result.recordset;
+  const request = db.request();
+
+  // Tham số phân trang bắt buộc
+  request.input("Page", page);
+  request.input("Limit", limit);
+
+  request.input("SearchText", filters.keyword || null);
+  request.input("RoleId", filters.role_id || null);
+  request.input("BranchId", filters.branch_id || null);
+
+  const result = await request.execute("sp_GetStaffPagination");
+
+  return {
+    staffList: result.recordsets[0], // Danh sách nhân viên
+    total: result.recordsets[1][0].Total, // Tổng số lượng sau khi lọc
+  };
 };
 
 module.exports.findInfoStaffById = async (staffId) => {
@@ -180,4 +189,143 @@ module.exports.deleteStaffById = async (staffId) => {
     console.error("Lỗi khi xóa nhân viên:", error);
     return { success: false, message: "Lỗi hệ thống: " + error.message };
   }
+};
+
+// staffModel.js (Ví dụ)
+
+// Hàm check
+module.exports.hasStaffInfoChanged_Self = async (staffData) => {
+  const db = await getDb();
+  const gender =
+    staffData.gender === "male"
+      ? "Nam"
+      : staffData.gender === "female"
+      ? "Nữ"
+      : staffData.gender;
+  const result = await db
+    .request()
+    .input("StaffId", sql.Int, staffData.staff_id)
+    .input("FullName", sql.NVarChar, staffData.full_name)
+    .input("CitizenIdCard", sql.Char, staffData.citizen_id_card)
+    .input("DateOfBirth", sql.Date, staffData.date_of_birth)
+    .input("Gender", sql.NVarChar, gender)
+    .input("PhoneNumber", sql.Char, staffData.phone_number)
+    .input("Email", sql.VarChar, staffData.email)
+    .output("IsSame", sql.Bit)
+    .execute("CheckStaffDataChanged_Self"); // Gọi proc mới
+
+  return result.output.IsSame;
+};
+
+module.exports.updateStaffInfo_Self = async (staffData) => {
+  try {
+    const db = await getDb();
+
+    const gender =
+      staffData.gender === "male"
+        ? "Nam"
+        : staffData.gender === "female"
+        ? "Nữ"
+        : staffData.gender;
+
+    const result = await db
+      .request()
+      .input("StaffId", sql.Int, staffData.staff_id)
+      .input("FullName", sql.NVarChar(50), staffData.full_name)
+      .input("CitizenIdCard", sql.Char(12), staffData.citizen_id_card)
+      .input("DateOfBirth", sql.Date, staffData.date_of_birth)
+      .input("Gender", sql.NVarChar(3), gender)
+      .input("PhoneNumber", sql.Char(10), staffData.phone_number)
+      .input("Email", sql.VarChar(70), staffData.email)
+      .output("Success", sql.Bit)
+      .output("ErrorMessage", sql.NVarChar(4000))
+      .execute("sp_UpdateStaffInfo_Self");
+
+    const { Success, ErrorMessage } = result.output;
+
+    if (Success) {
+      return { success: true, message: "Cập nhật thông tin thành công!" };
+    } else {
+      return { success: false, message: ErrorMessage || "Lỗi cập nhật." };
+    }
+  } catch (error) {
+    console.error("Lỗi System updateStaffInfo:", error);
+    return { success: false, message: "Lỗi hệ thống: " + error.message };
+  }
+};
+
+module.exports.findDoctorsByBranch = async (branchId) => {
+  const db = await getDb();
+  const result = await db.request().input("branchId", sql.VarChar, branchId)
+    .query(`
+    SELECT S.staff_id, S.full_name
+      FROM TransferHistory TH
+      JOIN Staff S ON TH.staff_id = S.staff_id
+      JOIN ACCOUNT A ON S.account_id = A.account_id
+      JOIN Role R ON A.role_id = R.role_id
+      WHERE R.role_code = 'VET' AND TH.branch_id = @branchId
+      AND TH.end_date IS NULL
+  `);
+  return result.recordset;
+};
+
+module.exports.findAvailableDoctors = async (branchId, date) => {
+  const db = await getDb();
+
+  const result = await db
+    .request()
+    .input("branchId", sql.VarChar, branchId)
+    .input("date", sql.Date, date).query(`
+      SELECT 
+          S.staff_id, 
+          S.full_name,
+          R.role_name
+      FROM Staff S
+      JOIN Account A ON S.account_id = A.account_id
+      JOIN Role R ON A.role_id = R.role_id
+      JOIN TransferHistory TH ON S.staff_id = TH.staff_id
+
+      WHERE 
+          TH.branch_id = @branchId      -- 1. Thuộc chi nhánh
+          AND TH.end_date IS NULL       -- 2. Đang làm việc (chưa chuyển đi)
+          AND (R.role_name LIKE N'%Bác sĩ%' OR R.role_id = 'R03') -- 3. Là bác sĩ
+          
+          -- 4. Logic lọc: Số khung giờ bị bận < Tổng số khung giờ (4)
+          AND (
+            SELECT COUNT(*)
+            FROM Booking B
+            -- Join để tìm xem booking đó thuộc về staff nào
+            LEFT JOIN MedicalExamination ME ON B.booking_id = ME.booking_id
+            LEFT JOIN Inoculation I ON B.booking_id = I.booking_id
+            
+            WHERE 
+                B.booking_date = @date
+                AND B.booking_status = 'Cancelled'
+                
+                AND CAST(B.booking_time AS VARCHAR(8)) IN ('08:00:00', '10:00:00', '14:00:00', '15:00:00')
+                
+                AND (ME.staff_id = S.staff_id OR I.staff_id = S.staff_id)
+          ) < 4
+    `);
+
+  return result.recordset;
+};
+
+module.exports.getAvailableTimes = async (doctorId, date) => {
+  const db = await getDb();
+  // Giả sử giờ cố định: ['08:00', '10:00', '14:00', '15:00']
+  const allTimes = ["08:00:00", "10:00:00", "14:00:00", "15:00:00"];
+  const bookedTimes = await db
+    .request()
+    .input("doctorId", sql.Int, doctorId)
+    .input("date", sql.Date, date).query(`
+      SELECT B.booking_time
+      FROM Booking B
+      JOIN MedicalExamination ME ON B.booking_id = ME.booking_id
+      WHERE ME.staff_id = @doctorId AND B.booking_date = @date
+    `);
+  const booked = bookedTimes.recordset.map((r) =>
+    r.booking_time.toISOString().substr(11, 8)
+  ); // Format HH:MM:SS
+  return allTimes.filter((time) => !booked.includes(time));
 };

@@ -1103,20 +1103,20 @@ a.login_button {
   width: 280px; /* hoặc dùng flex-basis nếu muốn responsive */
   background-color: #fff;
   border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .section-5 .product-item:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .section-5 .product-item .inner-image img {
   width: 100%;
   height: 200px;
-    -fit: cover;
+  -fit: cover;
   display: block;
 }
 
@@ -1136,6 +1136,9 @@ a.login_button {
   font-size: 15px;
   color: #666;
   line-height: 1.5;
+}
+.section-5 a:hover {
+  text-decoration: none !important;
 }
 
 /* End section 5 */
@@ -3229,21 +3232,19 @@ main.main p.lead {
   }
 }
 
-
 .section-examine {
   padding: 60px 0;
-  background-color: #f9f9f9; 
+  background-color: #f9f9f9;
 }
-
 
 .section-examine .inner-wrap {
   background-color: #fff;
-  max-width: 800px;       
-  margin: 0 auto;         
+  max-width: 800px;
+  margin: 0 auto;
   padding: 40px 50px;
-  border-radius: 20px;    
+  border-radius: 20px;
   box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
-  border-top: 5px solid var(--color-primary); 
+  border-top: 5px solid var(--color-primary);
 }
 
 .section-examine .inner-head {
@@ -3279,7 +3280,7 @@ main.main p.lead {
 }
 
 .section-examine .inner-item.full-width {
-  flex: 100%; 
+  flex: 100%;
 }
 
 .section-examine .inner-label {
@@ -3312,7 +3313,7 @@ textarea.inner-input {
 
 .section-examine .inner-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(69, 2, 199, 0.1); 
+  box-shadow: 0 0 0 3px rgba(69, 2, 199, 0.1);
 }
 
 .section-examine .inner-button-wrap {
@@ -3327,14 +3328,14 @@ textarea.inner-input {
   font-size: 16px;
   padding: 14px 40px;
   border: none;
-  border-radius: 50px; 
+  border-radius: 50px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 4px 10px rgba(69, 2, 199, 0.3);
 }
 
 .section-examine .inner-button-wrap button:hover {
-  background-color: #320096; 
+  background-color: #320096;
   transform: translateY(-2px);
 }
 
@@ -3347,24 +3348,23 @@ textarea.inner-input {
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .section-examine .inner-button-wrap button {
-    width: 100%; 
+    width: 100%;
   }
 }
 
-
 .toggle-btn {
-    background-color: #fff !important;
-    color: #4502c7 !important;
-    border: 2px solid #4502c7 !important;
+  background-color: #fff !important;
+  color: #4502c7 !important;
+  border: 2px solid #4502c7 !important;
 }
 
 /* ======= TRẠNG THÁI ACTIVE ======= */
 .toggle-btn.active {
-    background-color: #4502c7 !important;
-    color: #fff !important;
-    border: 2px solid #fff !important;
+  background-color: #4502c7 !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
 }
 
 /* ====== XÓA VIỀN/OUTLINE CỦA BOOTSTRAP ====== */
@@ -3372,19 +3372,19 @@ textarea.inner-input {
 .toggle-btn:focus-visible,
 .toggle-btn:active,
 .toggle-btn:focus:not(:active) {
-    outline: none !important;
-    box-shadow: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .btn-datlich {
   background-color: #4502c7 !important;
   border-color: #4502c7 !important;
-  color: #fff !important;    
+  color: #fff !important;
 }
 
 .section-background {
-    background: linear-gradient(180deg, #b1a7e7 0%, #dcc7ef 100%);
-    padding: 60px 0;
+  background: linear-gradient(180deg, #b1a7e7 0%, #dcc7ef 100%);
+  padding: 60px 0;
 }
 
 .infovaccine-page .border,
@@ -3431,8 +3431,8 @@ textarea.inner-input {
   box-shadow: 0 0 0 0.25rem rgba(69, 2, 199, 0.25) !important;
 }
 .table-fixed {
-  table-layout: fixed;  /* chia đều bề rộng cột thay vì theo nội dung */
-  width: 100%;          /* ép table ăn hết chiều ngang card */
+  table-layout: fixed; /* chia đều bề rộng cột thay vì theo nội dung */
+  width: 100%; /* ép table ăn hết chiều ngang card */
 }
 
 .table-fixed th,
@@ -3441,14 +3441,14 @@ textarea.inner-input {
 }
 .pagination {
   display: flex;
-  flex-direction: row;   /* bắt buộc nằm ngang */
+  flex-direction: row; /* bắt buộc nằm ngang */
   justify-content: center;
   list-style: none;
   padding-left: 0;
 }
 
 .pagination .page-item {
-  margin: 0 4px;        /* cho các nút cách nhau chút xíu */
+  margin: 0 4px; /* cho các nút cách nhau chút xíu */
 }
 
 /* ==========================================================
@@ -3462,7 +3462,7 @@ textarea.inner-input {
 /* Tái sử dụng khung trắng căn giữa giống trang Booking */
 .section-article .inner-wrap {
   background-color: #fff;
-  max-width: 800px;       /* Độ rộng chuẩn cho bài đọc (dễ đọc hơn full width) */
+  max-width: 800px; /* Độ rộng chuẩn cho bài đọc (dễ đọc hơn full width) */
   margin: 0 auto;
   padding: 50px;
   border-radius: 20px;
@@ -3533,7 +3533,7 @@ textarea.inner-input {
 .section-article .image-block img {
   max-width: 100%;
   border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 .section-article .image-block figcaption {
@@ -3639,12 +3639,18 @@ textarea.inner-input {
   color: #fff;
   font-weight: 700;
   font-size: 14px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
-.section-event .inner-tag.red { background-color: #ff3b30; }
-.section-event .inner-tag.blue { background-color: #007aff; }
-.section-event .inner-tag.orange { background-color: #ff9500; }
+.section-event .inner-tag.red {
+  background-color: #ff3b30;
+}
+.section-event .inner-tag.blue {
+  background-color: #007aff;
+}
+.section-event .inner-tag.orange {
+  background-color: #ff9500;
+}
 
 /* Phần Nội dung (Bên phải) */
 .section-event .event-item .inner-content {
@@ -3758,7 +3764,7 @@ textarea.inner-input {
   .section-event .coupon-box {
     justify-content: space-between;
   }
-  
+
   .section-event .event-item .btn-book {
     text-align: center;
   }
@@ -3826,13 +3832,21 @@ textarea.inner-input {
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
-.section-knowledge .inner-tag.green { background-color: #28c76f; }
-.section-knowledge .inner-tag.purple { background-color: #7367f0; }
-.section-knowledge .inner-tag.orange { background-color: #ff9f43; }
-.section-knowledge .inner-tag.red { background-color: #ea5455; }
+.section-knowledge .inner-tag.green {
+  background-color: #28c76f;
+}
+.section-knowledge .inner-tag.purple {
+  background-color: #7367f0;
+}
+.section-knowledge .inner-tag.orange {
+  background-color: #ff9f43;
+}
+.section-knowledge .inner-tag.red {
+  background-color: #ea5455;
+}
 
 /* Phần Nội dung */
 .section-knowledge .knowledge-item .inner-content {
@@ -3878,7 +3892,7 @@ textarea.inner-input {
   line-height: 1.6;
   margin-bottom: 20px;
   flex: 1;
-  
+
   /* Cắt dòng nếu quá dài (3 dòng) */
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -3913,12 +3927,12 @@ textarea.inner-input {
   .section-knowledge .knowledge-item {
     flex-direction: column;
   }
-  
+
   .section-knowledge .knowledge-item .inner-image {
     width: 100%;
     height: 200px;
   }
-  
+
   .section-knowledge .knowledge-item .inner-content {
     padding: 20px;
   }
@@ -3987,13 +4001,21 @@ textarea.inner-input {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
-.section-experience .inner-tag.orange { background-color: #ff9f43; }
-.section-experience .inner-tag.blue { background-color: #00cfe8; }
-.section-experience .inner-tag.green { background-color: #28c76f; }
-.section-experience .inner-tag.red { background-color: #ea5455; }
+.section-experience .inner-tag.orange {
+  background-color: #ff9f43;
+}
+.section-experience .inner-tag.blue {
+  background-color: #00cfe8;
+}
+.section-experience .inner-tag.green {
+  background-color: #28c76f;
+}
+.section-experience .inner-tag.red {
+  background-color: #ea5455;
+}
 
 /* Phần Nội dung (Bên phải) */
 .section-experience .experience-item .inner-content {
@@ -4071,13 +4093,234 @@ textarea.inner-input {
   .section-experience .experience-item {
     flex-direction: column;
   }
-  
+
   .section-experience .experience-item .inner-image {
     width: 100%;
     height: 200px;
   }
-  
+
   .section-experience .experience-item .inner-content {
     padding: 20px;
+  }
+}
+
+/* ==========================================================
+   PAGE: CONTRACT / TERMS
+   ========================================================== */
+.section-contract {
+  padding: 50px 0;
+  background-color: #e9ecef; /* Màu nền xám nhẹ làm nổi bật tờ giấy */
+}
+
+/* Hiệu ứng tờ giấy A4 */
+.contract-paper {
+  background-color: #fff;
+  max-width: 800px; /* Chiều rộng chuẩn tài liệu */
+  margin: 0 auto;
+  padding: 60px 80px; /* Lề giấy rộng */
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  font-family: "Times New Roman", serif; /* Font chữ văn bản hành chính */
+  color: #000;
+  line-height: 1.6;
+}
+
+/* Header Quốc hiệu tiêu ngữ */
+.contract-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.contract-header h2 {
+  font-size: 16px;
+  font-weight: bold;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.contract-header p {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 5px 0 0;
+  text-decoration: underline; /* Độc lập tự do hạnh phúc phải gạch chân */
+}
+
+.short-line {
+  width: 100px;
+  margin: 10px auto;
+  border-top: 1px solid #000;
+}
+
+.contract-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 5px;
+  color: #000; /* Màu đen chuẩn văn bản */
+}
+
+.contract-code {
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Nội dung chính */
+.contract-body {
+  font-size: 16px;
+  text-align: justify;
+}
+
+.contract-date {
+  text-align: right;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.contract-body h3 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.contract-body h4 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  text-decoration: underline;
+}
+
+.info-list {
+  list-style: none;
+  padding-left: 20px;
+  margin-bottom: 15px;
+}
+
+.info-list li {
+  margin-bottom: 5px;
+}
+
+/* Footer Chữ ký */
+.contract-footer {
+  margin-top: 50px;
+}
+
+/* Nút bấm (Không in ra giấy) */
+.contract-actions {
+  text-align: center;
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.btn-print {
+  background-color: #333;
+  color: #fff;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: "Lexend Deca", sans-serif; /* Quay lại font web cho nút bấm */
+}
+
+.btn-back {
+  background-color: transparent;
+  border: 1px solid #333;
+  color: #333;
+  padding: 10px 25px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-family: "Lexend Deca", sans-serif;
+}
+
+/* --- PRINT STYLE (Khi bấm Ctrl+P) --- */
+@media print {
+  body * {
+    visibility: hidden; /* Ẩn hết web */
+  }
+  .section-contract,
+  .section-contract * {
+    visibility: visible; /* Chỉ hiện hợp đồng */
+  }
+  .section-contract {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0;
+    background: none;
+  }
+  .contract-paper {
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .contract-actions,
+  .box-breadcrumb {
+    display: none; /* Ẩn nút khi in */
+  }
+}
+
+/* Responsive Mobile */
+@media (max-width: 767.98px) {
+  .contract-paper {
+    padding: 30px 20px;
+  }
+}
+
+.section-20 {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.inner-image {
+  width: 300px;
+  max-width: 80%;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+
+.inner-title {
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.inner-back {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 12px 30px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.inner-back:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  .inner-title {
+    font-size: 2rem;
+  }
+
+  .inner-image {
+    width: 250px;
   }
 }

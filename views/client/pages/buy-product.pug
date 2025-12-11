@@ -56,16 +56,16 @@ block main
                     tbody
                       if !empty
                         each product in products
-                          tr.product-row(data-id=product.id)
+                          tr.product-row(data-id=product.product_id)
                             td
-                              span.badge.bg-light.text-dark.fw-normal= product.id
+                              span.badge.bg-light.text-dark.fw-normal= product.product_id
                             td
-                              .product-name.fw-semibold= product.name
+                              .product-name.fw-semibold= product.product_name
                             td
-                              - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                              - var categoryLabel = product.product_type === 'food' ? 'Thức ăn' : product.product_type === 'medicine' ? 'Thuốc' : 'Phụ kiện'
                               span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                             td.text-end
-                              span.price.text-danger.fw-bold= product.price.toLocaleString('vi-VN') + '₫'
+                              span.price.text-danger.fw-bold= product.product_price.toLocaleString('vi-VN') + '₫'
                             td.text-center
                               .qty-control
                                 input.form-control.form-control-sm.text-center.qty-input(
@@ -77,7 +77,7 @@ block main
                             td.text-center
                               .btn-group.btn-group-sm
                                 a.btn.btn-outline-info(
-                                  href='/service/products/' + product.id
+                                  href='/service/products/' + product.product_id
                                   title='Xem chi tiết'
                                 )
                                   i.fa-solid.fa-circle-info
@@ -97,7 +97,7 @@ block main
                 .mobile-product-list.d-lg-none.p-3
                   if !empty
                     each product in products
-                      .product-card.mb-3(data-id=product.id)
+                      .product-card.mb-3(data-id=product.product_id)
                         .card.h-100.shadow-sm
                           .card-body
                             .row.g-3
@@ -109,7 +109,7 @@ block main
                                     - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
                                     span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                                   .text-end
-                                    .price.text-danger.fw-bold.fs-5= product.price.toLocaleString('vi-VN') + '₫'
+                                    .price.text-danger.fw-bold.fs-5= product.product_price.toLocaleString('vi-VN') + '₫'
                               
                               .col-12
                                 .row.g-2.align-items-center

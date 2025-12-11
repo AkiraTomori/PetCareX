@@ -1,30 +1,24 @@
-// controllers/client.controller.js (ví dụ)
-// Mock data (chưa kết nối DB)
 const productModel = require("../../models/product.model");
+const branchModel = require("../../models/branch.model");
+const petModel = require("../../models/pet.model");
+const staffModel = require("../../models/staff.model");
+const vaccineModel = require("../../models/vaccine.model");
+const bookingModel = require("../../models/booking.model");
+const moment = require("moment");
 
-// ========== CONTROLLERS ==========
 
-module.exports.buyProduct = async (req, res) => {
+module.exports.product = async (req, res) => {
   try {
     const limit = 4;
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
-    
+
     // Lấy tổng số sản phẩm và danh sách sản phẩm song song
     const [total, productsData] = await Promise.all([
       productModel.getTotalProducts(),
-      productModel.getAllProducts(offset, limit)
+      productModel.getAllProducts(offset, limit),
     ]);
-    
-    // Map field names for client view
-    const products = productsData.map(p => ({
-      id: p.product_id,
-      name: p.product_name,
-      price: p.product_price,
-      category: p.product_type,
-      ...p
-    }));
-    
+
     const nPages = Math.ceil(total / limit);
 
     const page_numbers = [];
@@ -34,11 +28,11 @@ module.exports.buyProduct = async (req, res) => {
         isCurrent: i === page,
       });
     }
-
+    console.log(productsData);
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
-      products: products,
-      empty: products.length === 0,
+      products: productsData,
+      empty: productsData.length === 0,
       page_numbers: page_numbers,
       currentPage: page,
       nPages: nPages,
@@ -49,15 +43,64 @@ module.exports.buyProduct = async (req, res) => {
   }
 };
 
-module.exports.examine = (req, res) => {
+module.exports.examine = async (req, res) => {
+  const allBranches = await branchModel.findAllBranch();
+  const allSpecies = await petModel.getAllSpecies();
+  const allExamsTypes = await petModel.getAllExamTypes();
   res.render("client/pages/examine", {
     pageTitle: "Đặt khám",
+    allBranches: allBranches,
+    allSpecies: allSpecies,
+    allExamsTypes: allExamsTypes,
   });
 };
 
-module.exports.inoculate = (req, res) => {
+module.exports.postExamine = async (req, res) => {
+  try {
+    console.log("User:", req.infoUser);
+    console.log("Form Data:", req.body);
+    const result = await bookingModel.createBookingExam(req.body, req.infoUser);
+    console.log("Booking Result:", result);
+    if (result) {
+      return res
+        .status(200)
+        .json({ code: "success", message: "Đặt lịch khám thành công!" });
+    } else {
+      return res
+        .status(400)
+        .json({ code: "error", message: result.message || "Đặt lịch khám thất bại!" });
+    }
+  }
+  catch (error) {
+    console.error("Lỗi khi đặt lịch khám:", error);
+    return res.status(500).json({ code: "error", message: "Đặt lịch khám thất bại!" });
+  }
+
+
+};
+
+module.exports.inoculate = async (req, res) => {
+  const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
+  for (const v of vaccines) {
+    v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
+    v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+  }
+
+  const detailedPackages = [];
+  for (const p of packages) {
+    const vaccinesInPackage = await vaccineModel.getVaccineByPackageId(
+      p.vaccine_package_id
+    );
+    detailedPackages.push({ ...p, vaccines: vaccinesInPackage });
+  }
+  const allBranches = await branchModel.findAllBranch();
+  const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {
     pageTitle: "Tiêm phòng",
+    packages: detailedPackages,
+    vaccines: vaccines,
+    allBranches: allBranches,
+    allSpecies: allSpecies,
   });
 };
 
@@ -99,7 +142,7 @@ module.exports.productDetail = async (req, res) => {
       name: productData.product_name,
       price: productData.product_price,
       category: productData.product_type,
-      ...productData
+      ...productData,
     };
 
     res.render("client/pages/product-detail", {
@@ -109,5 +152,39 @@ module.exports.productDetail = async (req, res) => {
   } catch (error) {
     console.error("Error in productDetail:", error);
     res.status(500).send("Lỗi khi tải chi tiết sản phẩm");
+  }
+};
+
+module.exports.getDoctorsByBranch = async (req, res) => {
+  try {
+    const { branchId } = req.query;
+    const doctors = await staffModel.findDoctorsByBranch(branchId);
+    console.log(doctors);
+    res.json(doctors);
+  } catch (error) {
+    console.error("Error fetching doctors by branch:", error);
+    res.status(500).json({ error: "Không thể tải danh sách bác sĩ" });
+  }
+};
+
+module.exports.getAvailableDoctors = async (req, res) => {
+  try {
+    const { branchId, date } = req.query;
+    const doctors = await staffModel.findAvailableDoctors(branchId, date);
+    res.json(doctors);
+  } catch (error) {
+    console.error("Error fetching available doctors:", error);
+    res.status(500).json({ error: "Không thể tải danh sách bác sĩ trống" });
+  }
+};
+
+module.exports.getAvailableTimes = async (req, res) => {
+  try {
+    const { doctorId, date } = req.query;
+    const times = await staffModel.getAvailableTimes(doctorId, date);
+    res.json(times);
+  } catch (error) {
+    console.error("Error fetching available times:", error);
+    res.status(500).json({ error: "Không thể tải giờ trống" });
   }
 };

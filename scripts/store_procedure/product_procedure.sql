@@ -1,9 +1,10 @@
 -- =============================================
 -- Product Stored Procedures
 -- =============================================
-
+USE PetCareX
 -- 1. Lấy tổng số sản phẩm
-CREATE PROCEDURE sp_GetTotalProducts
+GO
+CREATE OR ALTER PROCEDURE sp_GetTotalProducts
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -12,7 +13,8 @@ END;
 GO
 
 -- 2. Lấy tất cả sản phẩm với phân trang
-CREATE PROCEDURE sp_GetAllProducts
+GO
+CREATE OR ALTER PROCEDURE sp_GetAllProducts
     @offset INT,
     @limit INT
 AS
@@ -55,7 +57,8 @@ END;
 GO
 
 -- 3. Lấy sản phẩm theo ID
-CREATE PROCEDURE sp_GetProductById
+GO
+CREATE OR ALTER PROCEDURE sp_GetProductById
     @product_id INT
 AS
 BEGIN
@@ -95,7 +98,8 @@ END;
 GO
 
 -- 4. Lấy sản phẩm theo loại
-CREATE PROCEDURE sp_GetProductsByType
+GO
+CREATE OR ALTER PROCEDURE sp_GetProductsByType
     @product_type NVARCHAR(10)
 AS
 BEGIN
@@ -136,7 +140,8 @@ END;
 GO
 
 -- 5. Tìm kiếm sản phẩm theo tên và loại
-CREATE PROCEDURE sp_SearchProductsByType
+GO
+CREATE OR ALTER PROCEDURE sp_SearchProductsByType
     @product_type NVARCHAR(10),
     @keyword NVARCHAR(255)
 AS
@@ -179,7 +184,8 @@ END;
 GO
 
 -- 6. Tạo Food
-CREATE PROCEDURE sp_InsertFood
+GO
+CREATE OR ALTER PROCEDURE sp_InsertFood
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @min_age INT = NULL,
@@ -221,7 +227,8 @@ END;
 GO
 
 -- 7. Tạo Medicine
-CREATE PROCEDURE sp_InsertMedicine
+GO
+CREATE OR ALTER PROCEDURE sp_InsertMedicine
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @min_age INT = NULL,
@@ -260,7 +267,8 @@ END;
 GO
 
 -- 8. Tạo Accessory
-CREATE PROCEDURE sp_InsertAccessory
+GO
+CREATE OR ALTER PROCEDURE sp_InsertAccessory
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @material NVARCHAR(20) = NULL,
@@ -295,7 +303,8 @@ END;
 GO
 
 -- 9. Cập nhật Food
-CREATE PROCEDURE sp_UpdateFood
+GO
+CREATE OR ALTER PROCEDURE sp_UpdateFood
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -341,7 +350,8 @@ END;
 GO
 
 -- 10. Cập nhật Medicine
-CREATE PROCEDURE sp_UpdateMedicine
+GO
+CREATE OR ALTER PROCEDURE sp_UpdateMedicine
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -385,7 +395,8 @@ END;
 GO
 
 -- 11. Cập nhật Accessory
-CREATE PROCEDURE sp_UpdateAccessory
+GO
+CREATE OR ALTER PROCEDURE sp_UpdateAccessory
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -421,7 +432,8 @@ END;
 GO
 
 -- 12. Xóa Product
-CREATE PROCEDURE sp_DeleteProduct
+GO
+CREATE OR ALTER PROCEDURE sp_DeleteProduct
     @product_id INT
 AS
 BEGIN

@@ -1,0 +1,34 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Tạo gói vắc xin mới
+
+  .section-8
+    //- Thêm data-path để JS sử dụng
+    form#form-create-package(data-path=pathAdmin)
+      //- Tên gói
+      .inner-group
+        label.inner-label(for="name") Tên gói <span style="color: red">*</span>
+        input(type="text" id="name" name="name" placeholder="VD: Gói chó con 2 mũi")
+      
+      //- Giảm giá
+      .inner-group
+        label.inner-label(for="discount") Mức giảm giá (%) <span style="color: red">*</span>
+        input(type="number" id="discount" name="discount" placeholder="VD: 10" min="0" max="100")
+
+      //- Chọn Vắc xin (Logic giống chọn Chi nhánh bên Service)
+      .inner-group
+        label.inner-label Bao gồm các vắc xin: <span style="color: red">*</span>
+        .inner-checkbox-list
+          if vaccines
+            each item in vaccines
+              .inner-checkbox-item(style="display: flex; align-items: center; gap: 8px;")
+                input(type="checkbox" name="vaccineIds" value=item.vaccine_id id=`v-${item.vaccine_id}`)
+                label(for=`v-${item.vaccine_id}`) #{item.vaccine_name}
+
+      //- Nút bấm
+      .inner-button.inner-two-col
+        button(type="submit") Tạo mới
+    
+    .inner-back
+      a(href=`/${pathAdmin}/manage-vaccine/package/list`) Quay lại danh sách gói

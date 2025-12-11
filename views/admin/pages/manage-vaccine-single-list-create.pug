@@ -1,0 +1,50 @@
+extends ../layouts/default.pug
+
+block main
+    h1.box-title Nhập vắc xin mới
+
+    .section-8
+        //- Thêm data-path để JS sử dụng
+        form#form-create-vaccine(data-path=pathAdmin)
+            //- Tên vắc xin
+            .inner-group
+                label.inner-label(for="vaccine_name") Tên vắc xin <span style="color: red">*</span>
+                input(type="text" id="vaccine_name" name="vaccine_name" placeholder="VD: Rabisin")
+
+            //- Xuất xứ
+            .inner-group
+                label.inner-label(for="origin") Xuất xứ <span style="color: red">*</span>
+                input(type="text" id="origin" name="origin" list="origin-list" placeholder="VD: Mỹ")
+                datalist#origin-list
+                    option(value="Mỹ")
+                    option(value="Pháp")
+                    option(value="Hà Lan")
+                    option(value="Việt Nam")
+                    option(value="Trung Quốc")
+
+            //- Giá nhập
+            .inner-group
+                label.inner-label(for="unit_price") Giá nhập (VNĐ) <span style="color: red">*</span>
+                input(type="number" id="unit_price" name="unit_price" placeholder="VD: 150000")
+
+            //- Liều lượng
+            .inner-group
+                label.inner-label(for="vaccine_dosage") Liều lượng <span style="color: red">*</span>
+                input(type="text" id="vaccine_dosage" name="vaccine_dosage" placeholder="VD: 1 ml")
+
+            //- Ngày nhập kho
+            .inner-group
+                label.inner-label(for="entry_date") Ngày nhập kho <span style="color: red">*</span>
+                input(type="date" id="entry_date" name="entry_date")
+
+            //- Hạn sử dụng
+            .inner-group
+                label.inner-label(for="expiry_date") Hạn sử dụng <span style="color: red">*</span>
+                input(type="date" id="expiry_date" name="expiry_date")
+
+            //- Nút bấm
+            .inner-button.inner-two-col
+                button(type="submit") Tạo mới
+
+        .inner-back
+            a(href=`/${pathAdmin}/manage-vaccine/single/list`) Quay lại danh sách vắc xin

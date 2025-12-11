@@ -3,7 +3,6 @@ const { infoUser } = require("../../middleware/auth.middleware");
 module.exports.home = async (req, res) => {
   res.render("client/pages/home", {
     pageTitle: "Trang chủ",
-    infoUser: req.user,
   });
 };
 
@@ -36,3 +35,9 @@ module.exports.renderBlog5 = async (req, res) => {
     pageTitle: "Chó đi lại khập khiễng vì nguyên nhân gì?",
   });
 };
+
+module.exports.renderContract = async (req, res) => {
+  res.render("client/pages/contract", {
+    pageTitle: "Điều khoản và chính sách",
+  });
+}
