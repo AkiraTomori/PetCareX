@@ -63,10 +63,20 @@ block main
     .row.justify-content-center.mb-4
       .col-lg-8
         .btn-group.w-100.shadow-sm(role='group')
-          button.btn.btn-lg.toggle-btn.active#btn-single(type='button' onclick="toggleView('single')") 
+          button(
+            class=`btn btn-lg toggle-btn ${view === 'single' ? 'active' : ''}`
+            id='btn-single'
+            type='button'
+            onclick="toggleView('single')"
+          )
             i.bi.bi-capsule.me-2
             | Mũi Tiêm Lẻ
-          button.btn.btn-lg.toggle-btn#btn-package(type='button' onclick="toggleView('package')") 
+          button(
+            class=`btn btn-lg toggle-btn ${view === 'packages' ? 'active' : ''}`
+            id='btn-package'
+            type='button'
+            onclick="toggleView('package')"
+          )
             i.bi.bi-box-seam.me-2
             | Gói Tiêm
 
@@ -77,7 +87,7 @@ block main
         //- =========================================
         //- DANH SÁCH 1: MŨI TIÊM LẺ (VACCINES)
         //- =========================================
-        #list-single-vaccines
+        #list-single-vaccines(style=view === 'single' ? '' : 'display: none')
           if vaccines && vaccines.length > 0
             each item in vaccines
               //- Thêm class 'vaccineItem' để JS phân trang nhận diện
@@ -157,7 +167,7 @@ block main
         //- =========================================
         //- DANH SÁCH 2: GÓI TIÊM (PACKAGES)
         //- =========================================
-        #list-packages(style='display: none')
+        #list-packages(style=view === 'packages' ? '' : 'display: none')
           if packages && packages.length > 0
             each pack in packages
               //- Thêm class 'packageItem' để JS phân trang nhận diện
@@ -512,22 +522,10 @@ block main
   script.
     // --- 1. LOGIC TOGGLE VIEW ---
     function toggleView(type) {
-      const singleList = document.getElementById('list-single-vaccines');
-      const packageList = document.getElementById('list-packages');
-      const btnSingle = document.getElementById('btn-single');
-      const btnPackage = document.getElementById('btn-package');
-
-      if (type === 'single') {
-        singleList.style.display = 'block';
-        packageList.style.display = 'none';
-        btnSingle.classList.add('active');
-        btnPackage.classList.remove('active');
-      } else {
-        singleList.style.display = 'none';
-        packageList.style.display = 'block';
-        btnSingle.classList.remove('active');
-        btnPackage.classList.add('active');
-      }
+      const url = new URL(window.location);
+      const view = type === 'single' ? 'single' : 'packages';
+      url.searchParams.set('view', view);
+      window.location.href = url;
     }
 
     // Chạy phân trang khi DOM load xong

@@ -65,12 +65,10 @@ module.exports.postExamine = async (req, res) => {
         .status(200)
         .json({ code: "success", message: "Đặt lịch khám thành công!" });
     } else {
-      return res
-        .status(400)
-        .json({
-          code: "error",
-          message: result.message || "Đặt lịch khám thất bại!",
-        });
+      return res.status(400).json({
+        code: "error",
+        message: result.message || "Đặt lịch khám thất bại!",
+      });
     }
   } catch (error) {
     console.error("Lỗi khi đặt lịch khám:", error);
@@ -112,6 +110,8 @@ module.exports.inoculate = async (req, res) => {
   const endPackages = startPackages + limitPackages;
   const paginatedPackages = detailedPackages.slice(startPackages, endPackages);
 
+  const view = req.query.view || "single";
+
   const allBranches = await branchModel.findAllBranch();
   const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {
@@ -122,6 +122,7 @@ module.exports.inoculate = async (req, res) => {
     totalPagesVaccines: totalPagesVaccines,
     currentPagePackages: packagePage,
     totalPagesPackages: totalPagesPackages,
+    view: view,
     allBranches: allBranches,
     allSpecies: allSpecies,
   });
