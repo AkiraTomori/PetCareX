@@ -1889,6 +1889,26 @@ if (buttonResetFilter) {
   });
 }
 
+const buttonResetSpecificFilter = document.querySelector(
+  "[button-reset-specific]"
+);
+if (buttonResetSpecificFilter) {
+  buttonResetSpecificFilter.addEventListener("click", () => {
+    const url = new URL(window.location.href);
+    const paramsToKeep = ["scope", "year"]; // Danh sách các tham số cần giữ lại
+    url.searchParams.forEach((value, key) => {
+      if (!paramsToKeep.includes(key)) {
+        url.searchParams.delete(key);
+      } else {
+        if (key === "scope") url.searchParams.set("scope", "company");
+        if (key === "year")
+          url.searchParams.set("year", new Date().getFullYear());
+      }
+    });
+    window.location.href = url.href;
+  });
+}
+
 const filterRoleSelect = document.querySelector("[filter-role]");
 if (filterRoleSelect) {
   const newURL = new URL(window.location.href);
@@ -2090,9 +2110,6 @@ function initFilterEvents() {
     window.history.replaceState(null, "", newURL.toString());
   }
 
-  // ===== 2. GẮN EVENT VÀ GỌI updateURLFromFilters + processData =====
-
-  // Phạm vi: toàn công ty / chi nhánh
   scopeRadios.forEach((radio) => {
     radio.addEventListener("change", () => {
       toggleScope();
@@ -2117,7 +2134,6 @@ function initFilterEvents() {
     });
   }
 
-  // Kỳ (tất cả / quý / tháng)
   if (periodSelect) {
     periodSelect.addEventListener("change", () => {
       togglePeriodOption();
@@ -2126,7 +2142,6 @@ function initFilterEvents() {
     });
   }
 
-  // Quý / Tháng cụ thể
   if (periodOptionSelect) {
     periodOptionSelect.addEventListener("change", () => {
       updateURLFromFilters();
