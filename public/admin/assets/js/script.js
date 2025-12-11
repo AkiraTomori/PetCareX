@@ -2107,14 +2107,22 @@ function initFilterEvents() {
     }
 
     // Cập nhật URL mà không reload trang
+    // Cập nhật URL mà không reload trang
     window.history.replaceState(null, "", newURL.toString());
+
     // Lưu vị trí scroll hiện tại
     const currentScrollY = window.scrollY;
-    // Thay vì reload, gọi lại fetchDataAndRender để update data
-    fetchDataAndRenderForMembership().then(() => {
-      // Restore scroll position sau khi render xong
+
+    // [QUAN TRỌNG] Kiểm tra hàm nào tồn tại thì gọi hàm đó
+    if (typeof fetchDataAndRenderForMembership === "function") {
+      fetchDataAndRenderForMembership().then(() => {
+        window.scrollTo(0, currentScrollY);
+      });
+    } else if (typeof processData === "function") {
+      // Dành cho trang Báo cáo Doanh thu
+      processData();
       window.scrollTo(0, currentScrollY);
-    });
+    }
   }
 
   scopeRadios.forEach((radio) => {
@@ -2164,5 +2172,12 @@ document.addEventListener("DOMContentLoaded", () => {
   toggleScope(); // cập nhật UI chi nhánh ban đầu
   togglePeriodOption(); // cập nhật UI kỳ ban đầu
   initFilterEvents(); // gán event cho filter
-  fetchDataAndRenderForMembership();
+
+  // [QUAN TRỌNG] Chỉ gọi hàm nếu nó tồn tại
+  if (typeof fetchDataAndRenderForMembership === "function") {
+    fetchDataAndRenderForMembership(); // Dành cho trang Quản lý Thành viên
+  }
+  else if (typeof processData === "function") {
+    processData(); // Dành cho trang Báo cáo Doanh thu
+  }
 });
