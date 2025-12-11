@@ -480,8 +480,8 @@ BEGIN
 END;
 GO
 
-
-Create PROCEDURE sp_GetStaffPagination
+GO
+Create OR ALTER PROCEDURE sp_GetStaffPagination
     @Page INT,
     @Limit INT,
     @SearchText NVARCHAR(100) = NULL, 

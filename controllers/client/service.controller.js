@@ -63,17 +63,15 @@ module.exports.postExamine = async (req, res) => {
     console.log("Booking Result:", result);
     if (result) {
       return res
-        .status(200)
         .json({ code: "success", message: "Đặt lịch khám thành công!" });
     } else {
       return res
-        .status(400)
         .json({ code: "error", message: result.message || "Đặt lịch khám thất bại!" });
     }
   }
   catch (error) {
     console.error("Lỗi khi đặt lịch khám:", error);
-    return res.status(500).json({ code: "error", message: "Đặt lịch khám thất bại!" });
+    return res.json({ code: "error", message: "Đặt lịch khám thất bại!" });
   }
 
 

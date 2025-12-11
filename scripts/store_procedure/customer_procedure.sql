@@ -129,7 +129,7 @@ BEGIN
 END;
 
 go
-Create PROCEDURE sp_GetCustomersPagination
+Create OR ALTER PROCEDURE sp_GetCustomersPagination
     @Page INT,
     @Limit INT,
     @SearchText NVARCHAR(100) = NULL,
@@ -292,8 +292,8 @@ BEGIN
 END;
 GO
 
-
-CREATE PROCEDURE sp_GetAllMembershipLevels
+GO
+CREATE OR ALTER PROCEDURE sp_GetAllMembershipLevels
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -305,7 +305,8 @@ BEGIN
 END;
 GO
 
-CREATE PROCEDURE sp_CreateCustomerInfo
+GO
+CREATE OR ALTER PROCEDURE sp_CreateCustomerInfo
     @FullName NVARCHAR(50),
     @PhoneNumber CHAR(10)
 AS
