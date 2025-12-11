@@ -741,6 +741,48 @@ if (staffEditForm) {
     });
 }
 
+const customerCreateForm = document.querySelector("#customer-create-form");
+if (customerCreateForm) {
+  const validation = new JustValidate("#customer-create-form");
+  validation
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên khách hàng" },
+    ])
+    .addField("#phone", [
+      { rule: "required", errorMessage: "Vui lòng nhập số điện thoại" },
+      {
+        validator: (value) => /^0\d{9}$/.test(value.trim()),
+        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+      },
+    ])
+
+    .onSuccess((event) => {
+      const name = event.target.name.value;
+      const phone = event.target.phone.value;
+      const finalData = {
+        full_name: name,
+        phone_number: phone,
+      };
+
+      fetch(`/${pathAdmin}/manage-customer/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          } else {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+
 const profileEditForm = document.querySelector("#profile-edit-form");
 if (profileEditForm) {
   const validation = new JustValidate("#profile-edit-form");
@@ -1902,7 +1944,9 @@ if (filterKeywordInput) {
   if (currentValue) filterKeywordInput.value = currentValue;
 }
 
-const filterMembershipSelect = document.querySelector("[filter-membership-level]");
+const filterMembershipSelect = document.querySelector(
+  "[filter-membership-level]"
+);
 if (filterMembershipSelect) {
   const newURL = new URL(window.location.href);
   filterMembershipSelect.addEventListener("change", () => {

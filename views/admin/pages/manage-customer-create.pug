@@ -1,0 +1,17 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Tạo khách hàng
+
+  .section-8
+    form#customer-create-form
+      .inner-group
+        label(class="inner-label" for="name") Tên khách hàng
+        input(type="text" id="name" name="name")
+      .inner-group
+        label(class="inner-label" for="phone") Số điện thoại
+        input(type="tel" id="phone" name="phone")
+      .inner-button.inner-two-col
+        button Tạo mới
+    .inner-back
+      a(href=`/${pathAdmin}/manage-customer/list`) Quay lại danh sách khách hàng

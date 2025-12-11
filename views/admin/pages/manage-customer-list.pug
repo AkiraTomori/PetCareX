@@ -17,19 +17,11 @@ block main
 
   .section-5
     .inner-wrap
-        .inner-change-status
-            .inner-item
-                select
-                    option(value="") -- Hành động --
-                    option(value="reset_loyalty") Đặt lại Loyalty
-                    option(value="block_account") Khóa tài khoản
-            .inner-item
-                button Áp dụng
         .inner-search
             <i class="fa-solid fa-magnifying-glass"></i>
             input(type="text" placeholder="Tìm kiếm theo Tên, SĐT..." filter-keyword) 
         .inner-button-create
-            a(href=`/${pathAdmin}/customer/create`) +Thêm khách hàng
+            a(href=`/${pathAdmin}/manage-customer/create`) +Thêm khách hàng
     //- End Section 5
 
     //- Section 6: Bảng hiển thị dữ liệu
@@ -55,12 +47,12 @@ block main
                         td
                             .inner-buttons
                                 a.btn.btn-sm.btn-outline-primary(
-                                    href=`/${pathAdmin}/customer/detail/${item.customer_id}`
+                                    href=`/${pathAdmin}/manage-customer/detail/${item.customer_id}`
                                     title="Xem chi tiết"
                                     )
                                     i.fa-solid.fa-eye
                             
-                                button(class="inner-delete" button-delete data-api=`/${pathAdmin}/customer/delete/${item.customer_id}`) <i class="fa-regular fa-trash-can"></i>
+                                button(class="inner-delete" button-delete data-api=`/${pathAdmin}/manage-customer/delete/${item.customer_id}`) <i class="fa-regular fa-trash-can"></i>
 
 
   .section-7

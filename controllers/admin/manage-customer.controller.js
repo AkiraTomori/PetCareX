@@ -19,9 +19,9 @@ module.exports.renderCustomer = async (req, res) => {
     );
     const totalPages = Math.ceil(data.total / limit);
     const allMembershipLevel = await customerModel.getAllMembershipLevel();
-    res.render("admin/pages/customer-list.pug", {
+    res.render("admin/pages/manage-customer-list.pug", {
       pageTitle: "Danh sách tài khoản khách hàng",
-      customers: data.customerList, 
+      customers: data.customerList,
       currentPage: page,
       totalPages: totalPages,
       membershipLevels: allMembershipLevel,
@@ -97,7 +97,7 @@ module.exports.detailCustomer = async (req, res) => {
         pet.date_of_birth = moment(pet.date_of_birth).format("DD-MM-YYYY");
     }
 
-    res.render("admin/pages/customer-detail.pug", {
+    res.render("admin/pages/manage-customer-detail.pug", {
       pageTitle: "Chi tiết khách hàng",
       infoDetail: infoDetail,
       petDetails: petDetails,
@@ -105,5 +105,35 @@ module.exports.detailCustomer = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.redirect("/admin/dashboard"); // Xử lý lỗi chung
+  }
+};
+
+module.exports.createCustomer = async (req, res) => {
+  res.render("admin/pages/manage-customer-create.pug", {
+    pageTitle: "Tạo tài khoản khách hàng mới",
+  });
+};
+
+module.exports.createCustomerPost = async (req, res) => {
+  try {
+    const newCustomer = await customerModel.createCustomerInfo(req.body);
+    res.json({
+      code: "success",
+      message: "Tạo khách hàng thành công!",
+      data: newCustomer,
+    });
+  } catch (error) {
+
+    if (error.message.includes("Số điện thoại đã tồn tại")) {
+      return res.json({
+        code: "error",
+        message: "Số điện thoại này đã được đăng ký. Vui lòng dùng số khác.",
+      });
+    }
+
+    res.json({
+      code: "error",
+      message: "Lỗi hệ thống, vui lòng thử lại sau.",
+    });
   }
 };

@@ -129,23 +129,66 @@ BEGIN
 END;
 
 go
-CREATE OR ALTER PROCEDURE sp_GetCustomersPagination
+Create PROCEDURE sp_GetCustomersPagination
     @Page INT,
-    @Limit INT
+    @Limit INT,
+    @SearchText NVARCHAR(100) = NULL,
+    @MembershipId Varchar(10) = NULL
 AS
 BEGIN
-    DECLARE @Offset INT;
-    SET @Offset = (@Page - 1) * @Limit;
+    SET NOCOUNT ON;
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
+
+    ;WITH FilteredCustomers AS (
+        SELECT 
+            C.customer_id, 
+            C.full_name, 
+            C.phone_number,
+            A.account_id, 
+            A.email,
+            M.membership_type, 
+            LatestMH.membership_id 
+        FROM Customer C
+        LEFT JOIN Account A ON C.account_id = A.account_id
+        
+        -- KỸ THUẬT LẤY HẠNG THÀNH VIÊN MỚI NHẤT
+        OUTER APPLY (
+            SELECT TOP 1 membership_id, [year]
+            FROM MembershipHistory MH
+            WHERE MH.account_id = A.account_id
+            ORDER BY MH.[year] DESC -- Sắp xếp năm giảm dần để lấy năm mới nhất
+        ) LatestMH
+        
+        -- Join để lấy tên hạng (Vàng, Bạc...) dựa trên ID mới nhất tìm được
+        LEFT JOIN Membership M ON LatestMH.membership_id = M.membership_id
+        
+        WHERE 
+            (@SearchText IS NULL OR C.full_name LIKE N'%' + @SearchText + '%' OR C.phone_number LIKE '%' + @SearchText + '%')
+            AND (@MembershipId IS NULL OR LatestMH.membership_id = @MembershipId)
+    )
 
     SELECT * FROM (
-        SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS RowNum
-        FROM Customer
+        SELECT *, ROW_NUMBER() OVER (ORDER BY customer_id DESC) AS RowNum
+        FROM FilteredCustomers
     ) AS SubQuery
-    WHERE RowNum > @Offset 
-    AND RowNum <= (@Offset + @Limit);
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
 
-    SELECT COUNT(*) as Total FROM Customer;
-END
+    SELECT COUNT(*) AS Total
+    FROM Customer C
+    LEFT JOIN Account A ON C.account_id = A.account_id
+    OUTER APPLY (
+        SELECT TOP 1 membership_id
+        FROM MembershipHistory MH
+        WHERE MH.account_id = A.account_id
+        ORDER BY MH.[year] DESC
+    ) LatestMH
+    WHERE 
+        (@SearchText IS NULL OR C.full_name LIKE N'%' + @SearchText + '%' OR C.phone_number LIKE '%' + @SearchText + '%')
+        AND (@MembershipId IS NULL OR LatestMH.membership_id = @MembershipId);
+END;
+GO
+
+
 
 
 go

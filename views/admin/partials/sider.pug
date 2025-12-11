@@ -2,32 +2,32 @@ nav.sider
   ul.inner-menu
     //- if staffInfo.role_code == "ADMIN"
     li
-      a(href=`/${pathAdmin}/dashboard` ) <i class="fa-solid fa-gauge-high"></i> Tổng quan
+      a(href=`/${pathAdmin}/dashboard` ) <i class="fa-solid fa-chart-pie"></i> Tổng quan
     //-if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li 
-      a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-chart-line"></i> Quản lý doanh thu
+      a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-dollar-sign"></i> Quản lý doanh thu
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li
-      a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-code-branch"></i> Quản lí chi nhánh
+      a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-store"></i> Quản lí chi nhánh
     //- if staffInfo.role_code == "ADMIN"
     li
-      a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-table-cells-large"></i> Quản lý dịch vụ
+      a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-concierge-bell"></i> Quản lý dịch vụ
 
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li.has-submenu
       a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-list-check"></i> Quản lý sản phẩm
+        <i class="fa-solid fa-cube"></i> Quản lý sản phẩm
         <i class="fa-solid fa-chevron-down arrow-icon"></i>
       ul.submenu
         li
           a(href=`/${pathAdmin}/manage/product/food/list`) 
-            <i class="fa-solid fa-bowl-food"></i> Quản lý thức ăn
+            <i class="fa-solid fa-utensils"></i> Quản lý thức ăn
         li
           a(href=`/${pathAdmin}/manage/product/medicine/list`) 
-            <i class="fa-solid fa-capsules"></i> Quản lý thuốc
+            <i class="fa-solid fa-pills"></i> Quản lý thuốc
         li 
           a(href=`/${pathAdmin}/manage/product/accessory/list`) 
-            <i class="fa-solid fa-bone"></i> Quản lý phụ kiện
+            <i class="fa-solid fa-ring"></i> Quản lý phụ kiện
 
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li.has-submenu
@@ -37,20 +37,20 @@ nav.sider
       ul.submenu
         li
           a(href=`/${pathAdmin}/manage-vaccine/single/list`) 
-            <i class="fa-solid fa-syringe"></i> Quản lý tiêm lẻ
+            <i class="fa-solid fa-vial"></i> Quản lý tiêm lẻ
         li
           a(href=`/${pathAdmin}/manage-vaccine/package/list`) 
-            <i class="fa-solid fa-capsules"></i> Quản lý gói tiêm
+            <i class="fa-solid fa-cubes"></i> Quản lý gói tiêm
 
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "VET" || staffInfo.role_code == "SALES"  || staffInfo.role_code == "RECEPTIONIST"
     li.has-submenu
       a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-shopping-cart"></i> Quản lý đơn hàng
+        <i class="fa-solid fa-receipt"></i> Quản lý đơn hàng
         <i class="fa-solid fa-chevron-down arrow-icon"></i>
       ul.submenu
         li
           a(href=`/${pathAdmin}/order/product/list`) 
-            <i class="fa-solid fa-box"></i> Quản lý đơn sản phẩm
+            <i class="fa-solid fa-cart-shopping"></i> Quản lý đơn sản phẩm
         li
           a(href=`/${pathAdmin}/order/examination/list`) 
             <i class="fa-solid fa-stethoscope"></i> Quản lý đơn khám bệnh
@@ -58,11 +58,11 @@ nav.sider
           a(href=`/${pathAdmin}/order/inoculation/list`) 
             <i class="fa-solid fa-syringe"></i> Quản lý đơn tiêm vaccine
     li
-      a(href=`/${pathAdmin}/staff/list`) <i class="fa-solid fa-user"></i> Quản lý nhân viên
+      a(href=`/${pathAdmin}/staff/list`) <i class="fa-solid fa-user-tie"></i> Quản lý nhân viên
     li
-      a(href=`/${pathAdmin}/customer/list`) <i class="fa-solid fa-user"></i> Quản lý khách hàng
+      a(href=`/${pathAdmin}/manage-customer/list`) <i class="fa-solid fa-user-group"></i> Quản lý khách hàng
     li
-      a(href=`/${pathAdmin}/contact/list`) <i class="fa-solid fa-user-group"></i> Thông tin liên hệ
+      a(href=`/${pathAdmin}/contact/list`) <i class="fa-solid fa-address-book"></i> Thông tin liên hệ
   hr
   ul.inner-menu
     //- li

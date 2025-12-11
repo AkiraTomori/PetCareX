@@ -135,3 +135,17 @@ module.exports.getAllMembershipLevel = async () => {
     throw error;
   }
 };
+
+module.exports.createCustomerInfo = async (customerData) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("FullName", sql.NVarChar(50), customerData.full_name)
+      .input("PhoneNumber", sql.Char(10), customerData.phone_number)
+      .execute("sp_CreateCustomerInfo");
+    return result.recordset[0];
+  } catch (error) {
+    throw error;
+  }
+};

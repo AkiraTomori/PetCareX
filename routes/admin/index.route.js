@@ -25,7 +25,7 @@ route.use("/branch", authMiddleware.verifyAdminToken, branchRouters);
 
 route.use("/staff", authMiddleware.verifyAdminToken, staffRouters); 
 
-route.use('/customer', authMiddleware.verifyAdminToken, customerRouters);
+route.use('/manage-customer', authMiddleware.verifyAdminToken, customerRouters);
 
 route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
 
