@@ -3,29 +3,41 @@ const accountModel = require("../../models/account.model");
 const roleModel = require("../../models/role.model");
 const staffModel = require("../../models/staff.model");
 const moment = require("moment");
+const { all } = require("../../routes/admin/dashboard.route");
 
 module.exports.list = async (req, res) => {
-  // 1. Xử lý phân trang
-  let page = parseInt(req.query.page) || 1;
-  if (page < 1) page = 1;
-  const limit = 10; // Số nhân viên mỗi trang
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = 10;
 
-  const data = await staffModel.findStaffPagination(page, limit);
-  const allStaff = data.staffList;
-  const totalPages = Math.ceil(data.total / limit);
+    const filters = {
+      keyword: req.query.keyword,
+      role_id: req.query.role,
+      branch_id: req.query.branch,
+    };
 
-  const allBranch = await branchModel.findAllBranch();
-  for (const staff of allStaff) {
-    staff.role_name = (await roleModel.findRoleById(staff.role_id)).role_name;
+
+    const data = await staffModel.findStaffPagination(page, limit, filters);
+
+    const allStaff = data.staffList;
+    const totalPages = Math.ceil(data.total / limit);
+
+    const allBranch = await branchModel.findAllBranch();
+    const allRoles = await roleModel.findAllRoles();
+
+    res.render("admin/pages/staff-list.pug", {
+      pageTitle: "Quản lý nhân viên",
+      allStaff: allStaff,
+      allBranch: allBranch,
+      allRoles: allRoles,
+      currentPage: page,
+      totalPages: totalPages,
+      queries: req.query,
+    });
+  } catch (error) {
+    console.error("Lỗi lấy danh sách nhân viên:", error);
+    res.redirect("/admin/dashboard");
   }
-
-  res.render("admin/pages/staff-list.pug", {
-    pageTitle: "Quản lí nhân viên",
-    allBranch: allBranch,
-    allStaff: allStaff,
-    currentPage: page,
-    totalPages: totalPages,
-  });
 };
 
 module.exports.create = async (req, res) => {

@@ -248,3 +248,16 @@ BEGIN
     END CATCH
 END;
 GO
+
+
+CREATE PROCEDURE sp_GetAllMembershipLevels
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT 
+        membership_id, 
+        membership_type
+    FROM Membership
+END;
+GO

@@ -1,22 +1,27 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-module.exports.findCustomersPagination = async (page, limit) => {
-  const db = await getDb();
+module.exports.findCustomersPagination = async (page, limit, filters = {}) => {
+  try {
+    const db = await getDb();
 
-  // Gọi Stored Procedure
-  const result = await db
-    .request()
-    .input("Page", page)
-    .input("Limit", limit)
-    .execute("sp_GetCustomersPagination");
+    const request = db.request();
+    request.input("Page", page);
+    request.input("Limit", limit);
+    request.input("SearchText", filters.keyword || null);
+    request.input("MembershipId", filters.membership_id || null);
 
-  return {
-    customers: result.recordsets[0], // Lấy danh sách khách hàng
-    total: result.recordsets[1][0].Total, // Lấy số tổng (dòng đầu tiên của bảng thứ 2)
-  };
+    const result = await request.execute("sp_GetCustomersPagination");
+
+    return {
+      customerList: result.recordsets[0],
+      total: result.recordsets[1][0].Total,
+    };
+  } catch (error) {
+    console.error("Lỗi Model findCustomersPagination:", error);
+    throw error;
+  }
 };
-
 module.exports.findCustomerWithID = async (id) => {
   try {
     const db = await getDb();
@@ -117,5 +122,16 @@ module.exports.updateCustomerProfile = async (account_id, profileData) => {
       success: false,
       message: "Lỗi kết nối cơ sở dữ liệu khi cập nhật hồ sơ.",
     };
+  }
+};
+
+module.exports.getAllMembershipLevel = async () => {
+  try {
+    const db = await getDb();
+    const result = await db.request().execute("sp_GetAllMembershipLevels");
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi khi lấy danh sách cấp độ thành viên:", error);
+    throw error;
   }
 };

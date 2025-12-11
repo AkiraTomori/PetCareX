@@ -1410,7 +1410,9 @@ if (listButtonDelete) {
 // File: public/js/booking-service.js
 
 // --- XỬ LÝ XÓA VẮC XIN (Vaccine Single) ---
-const listButtonDeleteVaccine = document.querySelectorAll(".inner-delete-vaccine");
+const listButtonDeleteVaccine = document.querySelectorAll(
+  ".inner-delete-vaccine"
+);
 
 if (listButtonDeleteVaccine.length > 0) {
   listButtonDeleteVaccine.forEach((button) => {
@@ -1472,38 +1474,38 @@ if (vaccineEditForm) {
   const path = vaccineEditForm.getAttribute("data-path");
 
   const validation = new JustValidate("#form-edit-vaccine", {
-    errorFieldCssClass: 'is-invalid',
-    errorLabelCssClass: 'invalid-feedback',
+    errorFieldCssClass: "is-invalid",
+    errorLabelCssClass: "invalid-feedback",
   });
 
   validation
-    .addField('#vaccine_name', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập tên vắc xin' }
+    .addField("#vaccine_name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên vắc xin" },
     ])
-    .addField('#origin', [
-      { rule: 'required', errorMessage: 'Vui lòng chọn xuất xứ' }
+    .addField("#origin", [
+      { rule: "required", errorMessage: "Vui lòng chọn xuất xứ" },
     ])
-    .addField('#unit_price', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập giá' },
-      { rule: 'minNumber', value: 0, errorMessage: 'Giá không được âm' }
+    .addField("#unit_price", [
+      { rule: "required", errorMessage: "Vui lòng nhập giá" },
+      { rule: "minNumber", value: 0, errorMessage: "Giá không được âm" },
     ])
-    .addField('#vaccine_dosage', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập liều lượng' }
+    .addField("#vaccine_dosage", [
+      { rule: "required", errorMessage: "Vui lòng nhập liều lượng" },
     ])
-    .addField('#entry_date', [
-      { rule: 'required', errorMessage: 'Chọn ngày nhập kho' }
+    .addField("#entry_date", [
+      { rule: "required", errorMessage: "Chọn ngày nhập kho" },
     ])
-    .addField('#expiry_date', [
-      { rule: 'required', errorMessage: 'Chọn hạn sử dụng' },
+    .addField("#expiry_date", [
+      { rule: "required", errorMessage: "Chọn hạn sử dụng" },
       {
         validator: (value, fields) => {
-          const entryVal = fields['#entry_date'].elem.value;
+          const entryVal = fields["#entry_date"].elem.value;
           if (!entryVal) return true; // Chưa nhập ngày nhập thì chưa check
           const entry = new Date(entryVal);
           const expiry = new Date(value);
           return expiry > entry;
         },
-        errorMessage: 'Hạn sử dụng phải sau ngày nhập kho',
+        errorMessage: "Hạn sử dụng phải sau ngày nhập kho",
       },
     ])
     .onSuccess((event) => {
@@ -1516,10 +1518,10 @@ if (vaccineEditForm) {
       fetch(`/${path}/manage-vaccine/single/list/edit/${id}`, {
         method: "POST", // Hoặc PATCH tùy route bạn định nghĩa
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.code == "success") {
             // Dùng hàm thông báo có sẵn của dự án bạn
             setNotificationInSession("success", data.message);
@@ -1528,14 +1530,14 @@ if (vaccineEditForm) {
             window.location.href = `/${path}/manage-vaccine/single/list`;
           } else {
             // Thông báo lỗi
-            if (typeof notify !== 'undefined') {
+            if (typeof notify !== "undefined") {
               notify.error(data.message);
             } else {
               alert(data.message);
             }
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Error:", err);
           alert("Lỗi kết nối server!");
         });
@@ -1549,38 +1551,38 @@ if (vaccineCreateForm) {
   const path = vaccineCreateForm.getAttribute("data-path");
 
   const validation = new JustValidate("#form-create-vaccine", {
-    errorFieldCssClass: 'is-invalid',
-    errorLabelCssClass: 'invalid-feedback',
+    errorFieldCssClass: "is-invalid",
+    errorLabelCssClass: "invalid-feedback",
   });
 
   validation
-    .addField('#vaccine_name', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập tên vắc xin' }
+    .addField("#vaccine_name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên vắc xin" },
     ])
-    .addField('#origin', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập hoặc chọn xuất xứ' }
+    .addField("#origin", [
+      { rule: "required", errorMessage: "Vui lòng nhập hoặc chọn xuất xứ" },
     ])
-    .addField('#unit_price', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập giá' },
-      { rule: 'minNumber', value: 0, errorMessage: 'Giá không được âm' }
+    .addField("#unit_price", [
+      { rule: "required", errorMessage: "Vui lòng nhập giá" },
+      { rule: "minNumber", value: 0, errorMessage: "Giá không được âm" },
     ])
-    .addField('#vaccine_dosage', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập liều lượng' }
+    .addField("#vaccine_dosage", [
+      { rule: "required", errorMessage: "Vui lòng nhập liều lượng" },
     ])
-    .addField('#entry_date', [
-      { rule: 'required', errorMessage: 'Chọn ngày nhập kho' }
+    .addField("#entry_date", [
+      { rule: "required", errorMessage: "Chọn ngày nhập kho" },
     ])
-    .addField('#expiry_date', [
-      { rule: 'required', errorMessage: 'Chọn hạn sử dụng' },
+    .addField("#expiry_date", [
+      { rule: "required", errorMessage: "Chọn hạn sử dụng" },
       {
         validator: (value, fields) => {
-          const entryVal = fields['#entry_date'].elem.value;
+          const entryVal = fields["#entry_date"].elem.value;
           if (!entryVal) return true;
           const entry = new Date(entryVal);
           const expiry = new Date(value);
           return expiry > entry;
         },
-        errorMessage: 'Hạn sử dụng phải sau ngày nhập kho',
+        errorMessage: "Hạn sử dụng phải sau ngày nhập kho",
       },
     ])
     .onSuccess((event) => {
@@ -1593,13 +1595,13 @@ if (vaccineCreateForm) {
       fetch(`/${pathAdmin}/manage-vaccine/single/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.code == "success") {
             // Thông báo thành công
-            if (typeof setNotificationInSession !== 'undefined') {
+            if (typeof setNotificationInSession !== "undefined") {
               setNotificationInSession("success", data.message);
             } else {
               alert(data.message);
@@ -1608,14 +1610,14 @@ if (vaccineCreateForm) {
             window.location.href = `/${pathAdmin}/manage-vaccine/single/list`;
           } else {
             // Thông báo lỗi
-            if (typeof notify !== 'undefined') {
+            if (typeof notify !== "undefined") {
               notify.error(data.message);
             } else {
               alert(data.message);
             }
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Error:", err);
           alert("Lỗi kết nối server!");
         });
@@ -1629,61 +1631,66 @@ if (packageCreateForm) {
   const path = packageCreateForm.getAttribute("data-path");
 
   const validation = new JustValidate("#form-create-package", {
-    errorFieldCssClass: 'is-invalid',
-    errorLabelCssClass: 'invalid-feedback',
+    errorFieldCssClass: "is-invalid",
+    errorLabelCssClass: "invalid-feedback",
   });
 
   validation
-    .addField('#name', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập tên gói' }
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên gói" },
     ])
-    .addField('#discount', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập mức giảm giá' },
-      { rule: 'minNumber', value: 0, errorMessage: 'Giảm giá tối thiểu 0%' },
-      { rule: 'maxNumber', value: 100, errorMessage: 'Giảm giá tối đa 100%' }
+    .addField("#discount", [
+      { rule: "required", errorMessage: "Vui lòng nhập mức giảm giá" },
+      { rule: "minNumber", value: 0, errorMessage: "Giảm giá tối thiểu 0%" },
+      { rule: "maxNumber", value: 100, errorMessage: "Giảm giá tối đa 100%" },
     ])
-    .addRequiredGroup('.inner-checkbox-list', 'Bạn phải chọn ít nhất 1 loại vắc xin') // Checkbox group validation
+    .addRequiredGroup(
+      ".inner-checkbox-list",
+      "Bạn phải chọn ít nhất 1 loại vắc xin"
+    ) // Checkbox group validation
     .onSuccess((event) => {
       event.preventDefault();
 
       // Lấy dữ liệu thủ công để xử lý mảng checkbox
-      const name = document.querySelector('#name').value;
-      const discount = document.querySelector('#discount').value;
+      const name = document.querySelector("#name").value;
+      const discount = document.querySelector("#discount").value;
 
       // Lấy tất cả checkbox đã chọn
-      const checkboxes = document.querySelectorAll('input[name="vaccineIds"]:checked');
-      const vaccineIds = Array.from(checkboxes).map(cb => cb.value);
+      const checkboxes = document.querySelectorAll(
+        'input[name="vaccineIds"]:checked'
+      );
+      const vaccineIds = Array.from(checkboxes).map((cb) => cb.value);
 
       const finalData = {
         name: name,
         discount: discount,
-        vaccineIds: vaccineIds
+        vaccineIds: vaccineIds,
       };
 
       // Gửi POST
       fetch(`/${path}/manage-vaccine/package/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(finalData)
+        body: JSON.stringify(finalData),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.code == "success") {
-            if (typeof setNotificationInSession !== 'undefined') {
+            if (typeof setNotificationInSession !== "undefined") {
               setNotificationInSession("success", data.message);
             } else {
               alert(data.message);
             }
             window.location.href = `/${path}/manage-vaccine/package/list`;
           } else {
-            if (typeof notify !== 'undefined') {
+            if (typeof notify !== "undefined") {
               notify.error(data.message);
             } else {
               alert(data.message);
             }
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Error:", err);
           alert("Lỗi kết nối server!");
         });
@@ -1698,59 +1705,64 @@ if (packageEditForm) {
   const path = packageEditForm.getAttribute("data-path");
 
   const validation = new JustValidate("#form-edit-package", {
-    errorFieldCssClass: 'is-invalid',
-    errorLabelCssClass: 'invalid-feedback',
+    errorFieldCssClass: "is-invalid",
+    errorLabelCssClass: "invalid-feedback",
   });
 
   validation
-    .addField('#name', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập tên gói' }
+    .addField("#name", [
+      { rule: "required", errorMessage: "Vui lòng nhập tên gói" },
     ])
-    .addField('#discount', [
-      { rule: 'required', errorMessage: 'Vui lòng nhập mức giảm giá' },
-      { rule: 'minNumber', value: 0, errorMessage: 'Tối thiểu 0%' },
-      { rule: 'maxNumber', value: 100, errorMessage: 'Tối đa 100%' }
+    .addField("#discount", [
+      { rule: "required", errorMessage: "Vui lòng nhập mức giảm giá" },
+      { rule: "minNumber", value: 0, errorMessage: "Tối thiểu 0%" },
+      { rule: "maxNumber", value: 100, errorMessage: "Tối đa 100%" },
     ])
-    .addRequiredGroup('.inner-checkbox-list', 'Phải chọn ít nhất 1 loại vắc xin')
+    .addRequiredGroup(
+      ".inner-checkbox-list",
+      "Phải chọn ít nhất 1 loại vắc xin"
+    )
     .onSuccess((event) => {
       event.preventDefault();
 
-      const name = document.querySelector('#name').value;
-      const discount = document.querySelector('#discount').value;
+      const name = document.querySelector("#name").value;
+      const discount = document.querySelector("#discount").value;
 
       // Lấy danh sách checkbox đã chọn thủ công
-      const checkboxes = document.querySelectorAll('input[name="vaccineIds"]:checked');
-      const vaccineIds = Array.from(checkboxes).map(cb => cb.value);
+      const checkboxes = document.querySelectorAll(
+        'input[name="vaccineIds"]:checked'
+      );
+      const vaccineIds = Array.from(checkboxes).map((cb) => cb.value);
 
       const finalData = {
         name: name,
         discount: discount,
-        vaccineIds: vaccineIds
+        vaccineIds: vaccineIds,
       };
 
       fetch(`/${path}/manage-vaccine/package/edit/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(finalData)
+        body: JSON.stringify(finalData),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.code == "success") {
-            if (typeof setNotificationInSession !== 'undefined') {
+            if (typeof setNotificationInSession !== "undefined") {
               setNotificationInSession("success", data.message);
             } else {
               alert(data.message);
             }
             window.location.href = `/${path}/manage-vaccine/package/list`;
           } else {
-            if (typeof notify !== 'undefined') {
+            if (typeof notify !== "undefined") {
               notify.error(data.message);
             } else {
               alert(data.message);
             }
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Error:", err);
           alert("Lỗi kết nối server!");
         });
@@ -1759,7 +1771,9 @@ if (packageEditForm) {
 // --- End Vaccine Package Edit Form ---
 
 // --- XỬ LÝ XÓA GÓI VẮC XIN (Vaccine Package) ---
-const listButtonDeletePackage = document.querySelectorAll(".btn-delete-package");
+const listButtonDeletePackage = document.querySelectorAll(
+  ".btn-delete-package"
+);
 
 if (listButtonDeletePackage.length > 0) {
   listButtonDeletePackage.forEach((button) => {
@@ -1777,10 +1791,9 @@ if (listButtonDeletePackage.length > 0) {
         cancelButtonText: "Hủy",
       }).then((result) => {
         if (result.isConfirmed) {
-
           fetch(`/${pathAdmin}/manage-vaccine/package/delete/${id}`, {
             method: "DELETE",
-            headers: { "Content-Type": "application/json" }
+            headers: { "Content-Type": "application/json" },
           })
             .then((res) => res.json())
             .then((data) => {
@@ -1788,7 +1801,7 @@ if (listButtonDeletePackage.length > 0) {
                 setNotificationInSession("success", data.message);
                 window.location.reload();
               } else {
-                if (typeof notify !== 'undefined') {
+                if (typeof notify !== "undefined") {
                   notify.error(data.message);
                 } else {
                   Swal.fire("Không thể xóa!", data.message, "error");
@@ -1803,4 +1816,105 @@ if (listButtonDeletePackage.length > 0) {
       });
     });
   });
+}
+
+// Xử lý Phân trang (Pagination)
+const buttonsPagination = document.querySelectorAll("[button-pagination]");
+if (buttonsPagination.length > 0) {
+  let url = new URL(window.location.href);
+
+  buttonsPagination.forEach((button) => {
+    button.addEventListener("click", () => {
+      const page = button.getAttribute("button-pagination");
+
+      if (page) {
+        url.searchParams.set("page", page);
+      } else {
+        url.searchParams.delete("page");
+      }
+
+      window.location.href = url.href;
+    });
+  });
+}
+
+const buttonResetFilter = document.querySelector("[button-reset]");
+if (buttonResetFilter) {
+  buttonResetFilter.addEventListener("click", () => {
+    const url = new URL(window.location.href);
+    url.search = "";
+    window.location.href = url.href;
+  });
+}
+
+const filterRoleSelect = document.querySelector("[filter-role]");
+if (filterRoleSelect) {
+  const newURL = new URL(window.location.href);
+
+  filterRoleSelect.addEventListener("change", () => {
+    const value = filterRoleSelect.value;
+
+    if (value) {
+      newURL.searchParams.set("role", value);
+    } else {
+      newURL.searchParams.delete("role");
+    }
+
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("role");
+  if (currentValue) filterRoleSelect.value = currentValue;
+}
+
+const filterBranchSelect = document.querySelector("[filter-branch]");
+if (filterBranchSelect) {
+  const newURL = new URL(window.location.href);
+  filterBranchSelect.addEventListener("change", () => {
+    const value = filterBranchSelect.value;
+    if (value) {
+      newURL.searchParams.set("branch", value);
+    } else {
+      newURL.searchParams.delete("branch");
+    }
+
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("branch");
+  if (currentValue) filterBranchSelect.value = currentValue;
+}
+
+const filterKeywordInput = document.querySelector("[filter-keyword]");
+if (filterKeywordInput) {
+  const newURL = new URL(window.location.href);
+  filterKeywordInput.addEventListener("change", () => {
+    const value = filterKeywordInput.value;
+    if (value) {
+      newURL.searchParams.set("keyword", value);
+    } else {
+      newURL.searchParams.delete("keyword");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("keyword");
+  if (currentValue) filterKeywordInput.value = currentValue;
+}
+
+const filterMembershipSelect = document.querySelector("[filter-membership-level]");
+if (filterMembershipSelect) {
+  const newURL = new URL(window.location.href);
+  filterMembershipSelect.addEventListener("change", () => {
+    const value = filterMembershipSelect.value;
+    if (value) {
+      newURL.searchParams.set("membership", value);
+    } else {
+      newURL.searchParams.delete("membership");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("membership");
+  if (currentValue) filterMembershipSelect.value = currentValue;
 }

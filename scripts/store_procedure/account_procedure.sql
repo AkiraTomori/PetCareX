@@ -481,28 +481,50 @@ END;
 GO
 
 
-CREATE OR ALTER PROCEDURE sp_GetStaffPagination
+Create PROCEDURE sp_GetStaffPagination
     @Page INT,
-    @Limit INT
+    @Limit INT,
+    @SearchText NVARCHAR(100) = NULL, 
+    @RoleId VARCHAR(10) = NULL,       
+    @BranchId VARCHAR(10) = NULL    
 AS
 BEGIN
-    DECLARE @Offset INT;
-    SET @Offset = (@Page - 1) * @Limit;
+    SET NOCOUNT ON;
 
-    -- 1. Lấy danh sách nhân viên (kết hợp Account) theo trang
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
+
+    ;WITH FilteredStaff AS (
+        SELECT 
+            S.staff_id, S.full_name, S.phone_number, S.salary, S.start_date, S.manage_id,
+            A.email, A.role_id, 
+            R.role_name, -- Lấy luôn tên chức vụ
+            TH.branch_id -- Lấy chi nhánh hiện tại
+        FROM Staff S
+        JOIN Account A ON S.account_id = A.account_id
+        LEFT JOIN Role R ON A.role_id = R.role_id
+        -- Join để lấy chi nhánh hiện tại (đang làm việc)
+        LEFT JOIN TransferHistory TH ON S.staff_id = TH.staff_id AND TH.end_date IS NULL
+        WHERE 
+            (@SearchText IS NULL OR S.full_name LIKE N'%' + @SearchText + '%' OR S.phone_number LIKE '%' + @SearchText + '%' OR A.email LIKE '%' + @SearchText + '%')
+            AND (@RoleId IS NULL OR A.role_id = @RoleId)
+            AND (@BranchId IS NULL OR TH.branch_id = @BranchId)
+    )
+
     SELECT * FROM (
-        SELECT S.*, A.email, A.role_id,
-               ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS RowNum
-        FROM Staff AS S
-        JOIN Account AS A ON S.account_id = A.account_id
+        SELECT *, ROW_NUMBER() OVER (ORDER BY staff_id DESC) AS RowNum
+        FROM FilteredStaff
     ) AS SubQuery
-    WHERE RowNum > @Offset 
-    AND RowNum <= (@Offset + @Limit);
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
 
     SELECT COUNT(*) AS Total
-    FROM Staff AS S
-    JOIN Account AS A ON S.account_id = A.account_id;
-END
+    FROM Staff S
+    JOIN Account A ON S.account_id = A.account_id
+    LEFT JOIN TransferHistory TH ON S.staff_id = TH.staff_id AND TH.end_date IS NULL
+    WHERE 
+        (@SearchText IS NULL OR S.full_name LIKE N'%' + @SearchText + '%' OR S.phone_number LIKE '%' + @SearchText + '%')
+        AND (@RoleId IS NULL OR A.role_id = @RoleId)
+        AND (@BranchId IS NULL OR TH.branch_id = @BranchId);
+END;
 
 GO
 CREATE OR ALTER PROCEDURE CheckStaffDataChanged_Self

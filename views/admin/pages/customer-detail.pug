@@ -89,7 +89,8 @@ block main
                     .info-item
                       .info-label
                         <i class="fa-solid fa-cake-candles"></i> Ngày sinh
-                      .info-value #{infoDetail.date_of_birth}
+                      if infoDetail.date_of_birth
+                        .info-value #{infoDetail.date_of_birth}
 
 
               //- Thông tin tài khoản

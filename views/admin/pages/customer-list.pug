@@ -8,12 +8,11 @@ block main
         .inner-item.inner-label
             <i class="fa-solid fa-filter"></i> Bộ lọc
         .inner-item
-            select
+            select(filter-membership-level)
                 option(value="") Hạng thành viên
-                option(value="VIP") VIP
-                option(value="Friendly") Thân thiết
-                option(value="Basic") Cơ bản
-        .inner-item.inner-reset
+                each level in membershipLevels
+                    option(value=level.membership_id) #{level.membership_type}
+        .inner-item.inner-reset(button-reset) 
             <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
 
   .section-5
@@ -28,7 +27,7 @@ block main
                 button Áp dụng
         .inner-search
             <i class="fa-solid fa-magnifying-glass"></i>
-            input(type="text" placeholder="Tìm kiếm theo Tên, SĐT...")
+            input(type="text" placeholder="Tìm kiếm theo Tên, SĐT..." filter-keyword) 
         .inner-button-create
             a(href=`/${pathAdmin}/customer/create`) +Thêm khách hàng
     //- End Section 5
@@ -65,35 +64,30 @@ block main
 
 
   .section-7
-    .inner-pagination-controls
-      //- Nút TRƯỚC
-      if currentPage > 1
-        a(href=`?page=${currentPage - 1}`).pagination-btn.prev-btn
-          i.fa-solid.fa-chevron-left
-          span Trước
-      else
-        button.pagination-btn.prev-btn(disabled)
-          i.fa-solid.fa-chevron-left
-          span Trước
-
-      //- Số trang
-      .pagination-numbers
-        - for (var i = 1; i <= totalPages; i++)
-          //- Logic hiển thị dấu ... (Optional: chỉ hiện trang gần hiện tại)
-          if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
-            if i == currentPage
-              button.page-number.active #{i}
-            else
-              a(href=`?page=${i}`).page-number #{i}
-          else if i == currentPage - 2 || i == currentPage + 2
-            span.pagination-dots ...
-
-      //- Nút SAU
-      if currentPage < totalPages
-        a(href=`?page=${currentPage + 1}`).pagination-btn.next-btn
-          span Sau
-          i.fa-solid.fa-chevron-right
-      else
-        button.pagination-btn.next-btn(disabled)
-          span Sau
-          i.fa-solid.fa-chevron-right
+      .inner-pagination-controls
+        if currentPage > 1
+          button(class="pagination-btn prev-btn" button-pagination=currentPage-1)
+            i.fa-solid.fa-chevron-left
+            span Trước
+        else
+          button(class="pagination-btn prev-btn" disabled)
+            i.fa-solid.fa-chevron-left
+            span Trước
+        .pagination-numbers
+          - for (var i = 1; i <= totalPages; i++)
+            if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
+              button(
+                class=`page-number ${currentPage == i ? 'active' : ''}`
+                button-pagination=i
+              ) #{i}
+            
+            else if i == currentPage - 2 || i == currentPage + 2
+              span.pagination-dots ...
+        if currentPage < totalPages
+          button(class="pagination-btn next-btn" button-pagination=currentPage+1)
+            span Sau
+            i.fa-solid.fa-chevron-right
+        else
+          button(class="pagination-btn next-btn" disabled)
+            span Sau
+            i.fa-solid.fa-chevron-right

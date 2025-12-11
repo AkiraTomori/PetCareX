@@ -1,18 +1,24 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-module.exports.findStaffPagination = async (page, limit) => {
+module.exports.findStaffPagination = async (page, limit, filters = {}) => {
   const db = await getDb();
 
-  const result = await db
-    .request()
-    .input("Page", page)
-    .input("Limit", limit)
-    .execute("sp_GetStaffPagination");
+  const request = db.request();
+
+  // Tham số phân trang bắt buộc
+  request.input("Page", page);
+  request.input("Limit", limit);
+
+  request.input("SearchText", filters.keyword || null);
+  request.input("RoleId", filters.role_id || null);
+  request.input("BranchId", filters.branch_id || null);
+
+  const result = await request.execute("sp_GetStaffPagination");
 
   return {
     staffList: result.recordsets[0], // Danh sách nhân viên
-    total: result.recordsets[1][0].Total, // Tổng số lượng
+    total: result.recordsets[1][0].Total, // Tổng số lượng sau khi lọc
   };
 };
 
