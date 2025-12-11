@@ -83,10 +83,15 @@ SET IDENTITY_INSERT Account ON;
 INSERT INTO Account
     (account_id, email, citizen_id_card, gender, date_of_birth, password, role_id)
 VALUES
-    (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2000-10-20', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2000-07-14', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
-    (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2000-01-01', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01');
+    (1, 'nttien232@clc.fitus.edu.vn', '080205012120', N'Nam', '2000-10-20',
+     '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (2, 'ntqdat23@clc.fitus.edu.vn', '080205012121', N'Nam', '2000-01-01',
+     '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (3, 'tmhuy23@clc.fitus.edu.vn', '080205012122', N'Nam', '2000-07-14',
+     '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01'),
+    (4, 'lpcuong23@clc.fitus.edu.vn', '080205012123', N'Nam', '2000-01-01',
+     '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R01');
+SET IDENTITY_INSERT Account OFF;
 
 
 -- Account
