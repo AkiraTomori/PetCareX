@@ -1,20 +1,69 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-module.exports.reportStaffPerformance = async (startDate, endDate, staff_id, branch_id) => {
+module.exports.getStaffPerformanceStatistics = async (
+  scope,
+  branch_id,
+  year,
+  period,
+  period_option
+) => {
   try {
     const db = await getDb();
-    
-    const result = await db.request()
-      .input("StartDate", sql.Date, startDate)
-      .input("EndDate", sql.Date, endDate)
-      .input("StaffId", sql.Int, staff_id)
-      .input("BranchId", sql.VarChar(10), branch_id)
+
+    // Chuyển đổi period sang PeriodType cho SP
+    let periodType;
+    if (period === "all") {
+      periodType = "year";
+    } else if (period === "quarter") {
+      periodType = "quarter";
+    } else if (period === "month") {
+      periodType = "month";
+    }
+
+    const result = await db
+      .request()
+      .input("BranchId", sql.VarChar(10), scope === "branch" ? branch_id : null)
+      .input("Year", sql.Int, year)
+      .input("PeriodType", sql.VarChar(20), periodType)
+      .input("PeriodValue", sql.Int, period_option)
+      .input("StaffId", sql.Int, null)
       .execute("sp_GetStaffPerformance");
-    
-    return result.recordset;
+
+    const staffList = result.recordset;
+
+    // Tính thống kê
+    const statistics = {
+      totalStaff: staffList.length,
+      totalInvoices: staffList.reduce((sum, s) => sum + (s.total_invoices || 0), 0),
+      totalExams: staffList.reduce((sum, s) => sum + (s.total_exams || 0), 0),
+      totalInoculations: staffList.reduce((sum, s) => sum + (s.total_inoculations || 0), 0),
+    };
+
+    // Top 5 nhân viên
+    const topStaff = [...staffList]
+      .sort((a, b) => {
+        const scoreA =
+          (a.total_invoices || 0) +
+          (a.total_exams || 0) +
+          (a.total_inoculations || 0) +
+          (a.avg_score || 0) * 10;
+        const scoreB =
+          (b.total_invoices || 0) +
+          (b.total_exams || 0) +
+          (b.total_inoculations || 0) +
+          (b.avg_score || 0) * 10;
+        return scoreB - scoreA;
+      })
+      .slice(0, 5);
+
+    return {
+      statistics,
+      staffList,
+      topStaff,
+    };
   } catch (error) {
-    console.error("Lỗi khi gọi sp_GetStaffPerformance:", error);
+    console.error("Lỗi khi lấy thống kê hiệu suất nhân viên:", error);
     throw error;
   }
 };

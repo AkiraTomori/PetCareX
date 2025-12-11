@@ -121,3 +121,4 @@ module.exports.deleteBranchService = async (id) => {
       WHERE branch_id = @branch_id
     `);
 };
+

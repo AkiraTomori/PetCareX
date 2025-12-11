@@ -159,7 +159,7 @@ module.exports.getStatisticsAPI = async (req, res) => {
     const selectedPeriod = period || "all";
     const selectedPeriodValue = period_option ? parseInt(period_option) : null;
 
-    const data = await customerModel.getCustomerStatistics(
+    const data = await customerModel.getCustomerMembershipStatistics(
       selectedYear,
       selectedPeriod,
       selectedPeriodValue
