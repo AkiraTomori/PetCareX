@@ -1962,3 +1962,182 @@ if (filterMembershipSelect) {
   const currentValue = newURL.searchParams.get("membership");
   if (currentValue) filterMembershipSelect.value = currentValue;
 }
+
+// 1. Hàm ẩn/hiện dropdown Chi nhánh
+function toggleScope() {
+  const scopeBranch = document.getElementById("scopeBranch");
+  const group = document.getElementById("branchSelectGroup");
+  if (!scopeBranch || !group) return;
+
+  const isBranch = scopeBranch.checked;
+  group.style.display = isBranch ? "flex" : "none";
+}
+
+// 2. Hàm ẩn/hiện và tạo options cho Quý/Tháng
+function togglePeriodOption() {
+  const periodSelect = document.getElementById("periodSelect");
+  const group = document.getElementById("periodOptionGroup");
+  const select = document.getElementById("periodOptionSelect");
+
+  if (!periodSelect || !group || !select) return;
+
+  const period = periodSelect.value;
+
+  if (period === "quarter") {
+    group.style.display = "flex";
+    select.innerHTML = "";
+    for (let i = 1; i <= 4; i++) {
+      select.innerHTML += `<option value="${i}">Quý ${i}</option>`;
+    }
+  } else if (period === "month") {
+    group.style.display = "flex";
+    select.innerHTML = "";
+    for (let i = 1; i <= 12; i++) {
+      select.innerHTML += `<option value="${i}">Tháng ${i}</option>`;
+    }
+  } else {
+    group.style.display = "none";
+    select.innerHTML = "";
+  }
+}
+
+// 3. Gán event cho các control filter
+function initFilterEvents() {
+  const scopeRadios = document.querySelectorAll('input[name="scope"]');
+  const branchSelect = document.getElementById("branchSelect");
+  const yearInput = document.getElementById("yearInput");
+  const periodSelect = document.getElementById("periodSelect");
+  const periodOptionSelect = document.getElementById("periodOptionSelect");
+
+  const url = new URL(window.location.href);
+
+  // ===== 1. ĐỌC GIÁ TRỊ TỪ URL GÁN NGƯỢC LÊN FILTER =====
+  const urlScope = url.searchParams.get("scope");
+  if (urlScope === "company" || urlScope === "branch") {
+    const radio = document.querySelector(
+      `input[name="scope"][value="${urlScope}"]`
+    );
+    if (radio) radio.checked = true;
+  }
+
+  const urlYear = url.searchParams.get("year");
+  if (urlYear && yearInput) {
+    yearInput.value = urlYear;
+  }
+
+  const urlPeriod = url.searchParams.get("period");
+  if (urlPeriod && periodSelect) {
+    periodSelect.value = urlPeriod;
+  }
+
+  // gọi để tạo option cho quý / tháng trước rồi mới set value
+  toggleScope();
+  togglePeriodOption();
+
+  const urlBranchId = url.searchParams.get("branch_id");
+  if (urlBranchId && branchSelect) {
+    branchSelect.value = urlBranchId;
+  }
+
+  const urlPeriodOption = url.searchParams.get("period_option");
+  if (urlPeriodOption && periodOptionSelect) {
+    periodOptionSelect.value = urlPeriodOption;
+  }
+
+  // ===== helper: CẬP NHẬT URL THEO GIÁ TRỊ FILTER HIỆN TẠI =====
+  function updateURLFromFilters() {
+    const newURL = new URL(window.location.href);
+
+    // scope
+    const currentScope = document.querySelector(
+      'input[name="scope"]:checked'
+    )?.value;
+    if (currentScope) {
+      newURL.searchParams.set("scope", currentScope);
+    } else {
+      newURL.searchParams.delete("scope");
+    }
+
+    // branch_id: chỉ set khi đang chọn scope = branch
+    if (currentScope === "branch" && branchSelect && branchSelect.value) {
+      newURL.searchParams.set("branch_id", branchSelect.value);
+    } else {
+      newURL.searchParams.delete("branch_id");
+    }
+
+    // year
+    if (yearInput && yearInput.value) {
+      newURL.searchParams.set("year", yearInput.value);
+    } else {
+      newURL.searchParams.delete("year");
+    }
+
+    // period + period_option
+    if (periodSelect && periodSelect.value && periodSelect.value !== "all") {
+      newURL.searchParams.set("period", periodSelect.value);
+
+      if (periodOptionSelect && periodOptionSelect.value) {
+        newURL.searchParams.set("period_option", periodOptionSelect.value);
+      } else {
+        newURL.searchParams.delete("period_option");
+      }
+    } else {
+      newURL.searchParams.delete("period");
+      newURL.searchParams.delete("period_option");
+    }
+
+    // Cập nhật URL mà không reload trang
+    window.history.replaceState(null, "", newURL.toString());
+  }
+
+  // ===== 2. GẮN EVENT VÀ GỌI updateURLFromFilters + processData =====
+
+  // Phạm vi: toàn công ty / chi nhánh
+  scopeRadios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      toggleScope();
+      updateURLFromFilters();
+      if (typeof processData === "function") processData();
+    });
+  });
+
+  // Chi nhánh
+  if (branchSelect) {
+    branchSelect.addEventListener("change", () => {
+      updateURLFromFilters();
+      if (typeof processData === "function") processData();
+    });
+  }
+
+  // Năm
+  if (yearInput) {
+    yearInput.addEventListener("change", () => {
+      updateURLFromFilters();
+      if (typeof processData === "function") processData();
+    });
+  }
+
+  // Kỳ (tất cả / quý / tháng)
+  if (periodSelect) {
+    periodSelect.addEventListener("change", () => {
+      togglePeriodOption();
+      updateURLFromFilters();
+      if (typeof processData === "function") processData();
+    });
+  }
+
+  // Quý / Tháng cụ thể
+  if (periodOptionSelect) {
+    periodOptionSelect.addEventListener("change", () => {
+      updateURLFromFilters();
+      if (typeof processData === "function") processData();
+    });
+  }
+}
+
+// 4. Khởi tạo sau khi DOM sẵn sàng
+document.addEventListener("DOMContentLoaded", () => {
+  toggleScope(); // cập nhật UI chi nhánh ban đầu
+  togglePeriodOption(); // cập nhật UI kỳ ban đầu
+  initFilterEvents(); // gán event cho filter
+});

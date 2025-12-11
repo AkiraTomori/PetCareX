@@ -16,10 +16,9 @@ block main
         .filter-group
           label.inner-label Phạm vi:
           .btn-group-toggle
-            //- Chỉ giữ onchange="toggleScope()" để ẩn hiện UI, không gọi processData
-            input(type="radio" name="scope" id="scopeCompany" value="company" checked onchange="toggleScope()")
+            input(type="radio" name="scope" id="scopeCompany" value="company" checked)
             label.btn-option(for="scopeCompany") Toàn công ty
-            input(type="radio" name="scope" id="scopeBranch" value="branch" onchange="toggleScope()")
+            input(type="radio" name="scope" id="scopeBranch" value="branch")
             label.btn-option(for="scopeBranch") Theo chi nhánh
 
         //- B. Chọn chi nhánh (Ẩn mặc định)
@@ -29,29 +28,32 @@ block main
             each branch in branches
               option(value=branch.branch_id) #{branch.branch_name}
 
-        //- C. Khoảng thời gian (Lọc dữ liệu)
+        //- C. Nhập năm (BẮT BUỘC)
         .filter-group
-          label.inner-label Thời gian:
-          select.form-select#timeSelect
-            option(value="all" selected) Tất cả
-            option(value="this_month") Tháng này
-            option(value="last_month") Tháng trước
-            option(value="this_quarter") Quý này
-            option(value="this_year") Năm nay
+          label.inner-label Năm: 
+            span(style="color: red;") *
+          input.form-control(type="number" id="yearInput" value="2025" min="2000" max="2030")
 
-        //- D. Nhóm theo (Trục X biểu đồ)
+        //- D. Chọn kỳ (Quý/Tháng - Tùy chọn)
         .filter-group
-          label.inner-label Nhóm theo:
-          select.form-select#groupSelect
-            option(value="day") Ngày
-            option(value="month" selected) Tháng
+          label.inner-label Kỳ:
+          select.form-select#periodSelect
+            option(value="all" selected) Tất cả (Toàn năm)
             option(value="quarter") Quý
-            option(value="year") Năm
+            option(value="month") Tháng
 
-        //- E. Nút Cập nhật (Trigger chính)
+        //- E. Chọn quý/tháng nếu cần (Ẩn mặc định)
+        .filter-group#periodOptionGroup(style="display: none;")
+          label.inner-label &nbsp;
+          select.form-select#periodOptionSelect
+            //- JS sẽ populate options
+
+        //- Nút Xóa bộ lọc
         .filter-group
           label.inner-label &nbsp;
-          button.btn-filter(onclick="processData()") <i class="fa-solid fa-rotate"></i> Cập nhật
+          button.btn-filter(type="button" button-reset)
+            i.fa-solid.fa-rotate-left
+            |  Xóa bộ lọc
 
   //- 2. CÁC THẺ KPI
   .row-summary

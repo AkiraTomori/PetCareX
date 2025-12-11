@@ -1,4 +1,5 @@
 const customerModel = require("../../models/customer.model");
+const branchModel = require("../../models/branch.model");
 const moment = require("moment");
 
 module.exports.renderCustomer = async (req, res) => {
@@ -123,7 +124,6 @@ module.exports.createCustomerPost = async (req, res) => {
       data: newCustomer,
     });
   } catch (error) {
-
     if (error.message.includes("Số điện thoại đã tồn tại")) {
       return res.json({
         code: "error",
@@ -135,5 +135,24 @@ module.exports.createCustomerPost = async (req, res) => {
       code: "error",
       message: "Lỗi hệ thống, vui lòng thử lại sau.",
     });
+  }
+};
+
+module.exports.statisticsMembership = async (req, res) => {
+  try {
+    const allBranches = await branchModel.findAllBranch();
+    const allCustomers = await customerModel.findCustomersPagination(
+      1,
+      10000,
+      {}
+    ); // Lấy tất cả khách hàng
+    res.render("admin/pages/manage-customer-statistics.pug", {
+      pageTitle: "Thống kê hạng thành viên khách hàng",
+      branches: allBranches,
+      rawCustomers: JSON.stringify(allCustomers.customerList), // Truyền dữ liệu khách hàng dưới dạng JSON string
+    });
+  } catch (error) {
+    console.error("Lỗi Statistics Membership:", error);
+    res.redirect("/admin/dashboard");
   }
 };

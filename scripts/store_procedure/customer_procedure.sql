@@ -304,3 +304,26 @@ BEGIN
     FROM Membership
 END;
 GO
+
+CREATE PROCEDURE sp_CreateCustomerInfo
+    @FullName NVARCHAR(50),
+    @PhoneNumber CHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        IF EXISTS (SELECT 1 FROM Customer WHERE phone_number = @PhoneNumber)
+        BEGIN
+            THROW 51000, N'Số điện thoại đã tồn tại.', 1;
+        END
+        INSERT INTO Customer (full_name, phone_number)
+        VALUES (@FullName, @PhoneNumber);
+        SELECT 
+            N'Thêm thành công' AS message;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMessage, 16, 1);
+    END CATCH
+END;
+GO
