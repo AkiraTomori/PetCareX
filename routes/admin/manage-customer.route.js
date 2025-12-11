@@ -13,4 +13,6 @@ route.post('/create', customerController.createCustomerPost);
 
 route.get('/statistics', customerController.statisticsMembership);
 
+route.get('/statistics/api', customerController.getStatisticsAPI);
+
 module.exports = route;

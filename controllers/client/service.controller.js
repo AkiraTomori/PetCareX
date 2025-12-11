@@ -6,7 +6,6 @@ const vaccineModel = require("../../models/vaccine.model");
 const bookingModel = require("../../models/booking.model");
 const moment = require("moment");
 
-
 module.exports.product = async (req, res) => {
   try {
     const limit = 4;
@@ -68,15 +67,17 @@ module.exports.postExamine = async (req, res) => {
     } else {
       return res
         .status(400)
-        .json({ code: "error", message: result.message || "Đặt lịch khám thất bại!" });
+        .json({
+          code: "error",
+          message: result.message || "Đặt lịch khám thất bại!",
+        });
     }
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Lỗi khi đặt lịch khám:", error);
-    return res.status(500).json({ code: "error", message: "Đặt lịch khám thất bại!" });
+    return res
+      .status(500)
+      .json({ code: "error", message: "Đặt lịch khám thất bại!" });
   }
-
-
 };
 
 module.exports.inoculate = async (req, res) => {
@@ -86,6 +87,18 @@ module.exports.inoculate = async (req, res) => {
     v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
   }
 
+  // Pagination for vaccines
+  const vaccinePage = parseInt(req.query.vaccinePage) || 1;
+  const limitVaccines = 10;
+  const totalVaccines = vaccines.length;
+  const totalPagesVaccines = Math.ceil(totalVaccines / limitVaccines);
+  const startVaccines = (vaccinePage - 1) * limitVaccines;
+  const endVaccines = startVaccines + limitVaccines;
+  const paginatedVaccines = vaccines.slice(startVaccines, endVaccines);
+
+  // Pagination for packages
+  const packagePage = parseInt(req.query.packagePage) || 1;
+  const limitPackages = 10;
   const detailedPackages = [];
   for (const p of packages) {
     const vaccinesInPackage = await vaccineModel.getVaccineByPackageId(
@@ -93,12 +106,22 @@ module.exports.inoculate = async (req, res) => {
     );
     detailedPackages.push({ ...p, vaccines: vaccinesInPackage });
   }
+  const totalPackages = detailedPackages.length;
+  const totalPagesPackages = Math.ceil(totalPackages / limitPackages);
+  const startPackages = (packagePage - 1) * limitPackages;
+  const endPackages = startPackages + limitPackages;
+  const paginatedPackages = detailedPackages.slice(startPackages, endPackages);
+
   const allBranches = await branchModel.findAllBranch();
   const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {
     pageTitle: "Tiêm phòng",
-    packages: detailedPackages,
-    vaccines: vaccines,
+    packages: paginatedPackages,
+    vaccines: paginatedVaccines,
+    currentPageVaccines: vaccinePage,
+    totalPagesVaccines: totalPagesVaccines,
+    currentPagePackages: packagePage,
+    totalPagesPackages: totalPagesPackages,
     allBranches: allBranches,
     allSpecies: allSpecies,
   });

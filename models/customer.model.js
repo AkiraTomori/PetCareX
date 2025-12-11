@@ -149,3 +149,33 @@ module.exports.createCustomerInfo = async (customerData) => {
     throw error;
   }
 };
+
+
+module.exports.getCustomerStatistics = async (
+  year,
+  periodType,
+  periodValue
+) => {
+  try {
+    const db = await getDb();
+
+    const result = await db
+      .request()
+      .input("Year", sql.Int, year)
+      .input("PeriodType", sql.VarChar(20), periodType) // 'all', 'quarter', 'month'
+      // Nếu periodValue là null/undefined thì truyền null vào SQL
+      .input("PeriodValue", sql.Int, periodValue || null)
+      .execute("sp_GetCustomerStatistics");
+
+    // SQL trả về nhiều bảng, ta lấy theo thứ tự index
+    return {
+      kpi: result.recordsets[0][0], // Bảng 1: KPI (Chỉ lấy dòng đầu tiên)
+      distribution: result.recordsets[1], // Bảng 2: Dữ liệu biểu đồ tròn
+      trend: result.recordsets[2], // Bảng 3: Dữ liệu biểu đồ đường
+      customers: result.recordsets[3], // Bảng 4: Danh sách chi tiết
+    };
+  } catch (error) {
+    console.error("Lỗi Model getCustomerStatistics:", error);
+    throw error;
+  }
+};

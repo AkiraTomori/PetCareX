@@ -121,8 +121,34 @@ block main
                         | Đặt lịch
             
             //- THANH PHÂN TRANG CHO VACCINE
-            nav.mt-4(aria-label='Vaccine navigation')
-              ul.pagination.justify-content-center#pagination-vaccines
+            .section-7
+              .inner-pagination-controls
+                if currentPageVaccines > 1
+                  button(class="pagination-btn prev-btn" button-pagination=currentPageVaccines-1)
+                    i.fa-solid.fa-chevron-left
+                    span Trước
+                else
+                  button(class="pagination-btn prev-btn" disabled)
+                    i.fa-solid.fa-chevron-left
+                    span Trước
+                .pagination-numbers
+                  - for (var i = 1; i <= totalPagesVaccines; i++)
+                    if i == 1 || i == totalPagesVaccines || (i >= currentPageVaccines - 1 && i <= currentPageVaccines + 1)
+                      button(
+                        class=`page-number ${currentPageVaccines == i ? 'active' : ''}`
+                        button-pagination=i
+                      ) #{i}
+                    
+                    else if i == currentPageVaccines - 2 || i == currentPageVaccines + 2
+                      span.pagination-dots ...
+                if currentPageVaccines < totalPagesVaccines
+                  button(class="pagination-btn next-btn" button-pagination=currentPageVaccines+1)
+                    span Sau
+                    i.fa-solid.fa-chevron-right
+                else
+                  button(class="pagination-btn next-btn" disabled)
+                    span Sau
+                    i.fa-solid.fa-chevron-right
 
           else
             .text-center.py-5
@@ -173,8 +199,34 @@ block main
                         | Đặt lịch
             
             //- THANH PHÂN TRANG CHO PACKAGES
-            nav.mt-4(aria-label='Package navigation')
-              ul.pagination.justify-content-center#pagination-packages
+            .section-7
+              .inner-pagination-controls
+                if currentPagePackages > 1
+                  button(class="pagination-btn prev-btn" button-pagination=currentPagePackages-1)
+                    i.fa-solid.fa-chevron-left
+                    span Trước
+                else
+                  button(class="pagination-btn prev-btn" disabled)
+                    i.fa-solid.fa-chevron-left
+                    span Trước
+                .pagination-numbers
+                  - for (var i = 1; i <= totalPagesPackages; i++)
+                    if i == 1 || i == totalPagesPackages || (i >= currentPagePackages - 1 && i <= currentPagePackages + 1)
+                      button(
+                        class=`page-number ${currentPagePackages == i ? 'active' : ''}`
+                        button-pagination=i
+                      ) #{i}
+                    
+                    else if i == currentPagePackages - 2 || i == currentPagePackages + 2
+                      span.pagination-dots ...
+                if currentPagePackages < totalPagesPackages
+                  button(class="pagination-btn next-btn" button-pagination=currentPagePackages+1)
+                    span Sau
+                    i.fa-solid.fa-chevron-right
+                else
+                  button(class="pagination-btn next-btn" disabled)
+                    span Sau
+                    i.fa-solid.fa-chevron-right
 
           else
              .text-center.py-5
@@ -361,31 +413,88 @@ block main
     .btn-outline-primary:hover { background-color: #4502c7; border-color: #4502c7; color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(69, 2, 199, 0.3); }
 
     /* CSS Pagination */
-    .pagination .page-link {
-        color: #4502c7;
-        border-color: #dee2e6;
-        margin: 0 3px;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
+    .section-7 {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
     }
-    .pagination .page-item.active .page-link {
-        background-color: #4502c7;
-        border-color: #4502c7;
-        color: white;
+
+    .inner-pagination-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
-    .pagination .page-link:hover {
-        background-color: #f8f4ff;
+
+    .pagination-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid #ddd;
+      background: white;
+      color: #667eea;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
     }
-    .pagination .page-item.disabled .page-link {
-        color: #6c757d;
-        pointer-events: none;
-        background-color: #fff;
-        border-color: #dee2e6;
+
+    .pagination-btn:hover:not(:disabled) {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .pagination-numbers {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .page-number {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ddd;
+      background: white;
+      color: #495057;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .page-number:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .page-number.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .pagination-dots {
+      color: #adb5bd;
+      padding: 0 4px;
     }
 
     /* CSS cho vaccine detail cards trong modal */
@@ -421,77 +530,33 @@ block main
       }
     }
 
-    const ITEMS_PER_PAGE = 5; // Số item hiển thị mỗi trang
-
-    function setupPagination(itemClass, paginationId) {
-        const items = document.querySelectorAll(`.${itemClass}`);
-        const paginationContainer = document.getElementById(paginationId);
-        
-        // Nếu ít item hơn số lượng trang quy định -> Ẩn thanh phân trang, hiện tất cả
-        if (items.length <= ITEMS_PER_PAGE) {
-            paginationContainer.style.display = 'none';
-            items.forEach(item => item.style.display = 'block');
-            return;
-        }
-
-        const totalPages = Math.ceil(items.length / ITEMS_PER_PAGE);
-        let currentPage = 1;
-
-        // Hàm hiển thị item của trang hiện tại
-        function showPage(page) {
-            currentPage = page;
-            const start = (page - 1) * ITEMS_PER_PAGE;
-            const end = start + ITEMS_PER_PAGE;
-
-            const parentId = itemClass === 'vaccineItem' ? '#list-single-vaccines' : '#list-packages';
-            const parent = document.querySelector(parentId);
-
-            items.forEach((item, index) => {
-                if (parent && parent.style.display === 'none') {
-                    item.style.display = 'none';
-                } else {
-                    item.style.display = (index >= start && index < end) ? 'block' : 'none';
-                }
-            });
-
-            renderButtons();
-        }
-
-        // Hàm vẽ nút phân trang
-        function renderButtons() {
-            let html = '';
-
-            // Nút Previous
-            html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${currentPage - 1})"><i class="bi bi-chevron-left"></i></a></li>`;
-
-            // Các nút số trang
-            for (let i = 1; i <= totalPages; i++) {
-                html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${i})">${i}</a></li>`;
-            }
-
-            // Nút Next
-            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="event.preventDefault(); changePage_${itemClass}(${currentPage + 1})"><i class="bi bi-chevron-right"></i></a></li>`;
-
-            paginationContainer.innerHTML = html;
-        }
-
-        // Tạo hàm global động để gọi từ onclick
-        window[`changePage_${itemClass}`] = function(page) {
-            if (page < 1 || page > totalPages) return;
-            showPage(page);
-            // Scroll nhẹ lên đầu danh sách
-            const filterBox = document.querySelector('.filter-box');
-            if(filterBox) filterBox.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // Khởi tạo trang 1
-        showPage(1);
-    }
-
     // Chạy phân trang khi DOM load xong
     document.addEventListener('DOMContentLoaded', function() {
-        setupPagination('vaccineItem', 'pagination-vaccines');
-        setupPagination('packageItem', 'pagination-packages');
+        // Vaccine pagination
+        const vaccineButtons = document.querySelectorAll('#list-single-vaccines [button-pagination]');
+        vaccineButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const page = this.getAttribute('button-pagination');
+                if (page) {
+                    const url = new URL(window.location);
+                    url.searchParams.set('vaccinePage', page);
+                    window.location.href = url;
+                }
+            });
+        });
+
+        // Package pagination
+        const packageButtons = document.querySelectorAll('#list-packages [button-pagination]');
+        packageButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const page = this.getAttribute('button-pagination');
+                if (page) {
+                    const url = new URL(window.location);
+                    url.searchParams.set('packagePage', page);
+                    window.location.href = url;
+                }
+            });
+        });
     });
 
     // --- Thay đổi: Cập nhật hàm showDetail để nhận thêm param vaccines và populate danh sách ---

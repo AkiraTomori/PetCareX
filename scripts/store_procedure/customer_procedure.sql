@@ -327,3 +327,99 @@ BEGIN
     END CATCH
 END;
 GO
+
+
+Create PROCEDURE sp_GetCustomerStatistics
+    @Year           INT,
+    @PeriodType     VARCHAR(20) = 'all',
+    @PeriodValue    INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- 1. XÁC ĐỊNH MỐC THỜI GIAN CỦA KỲ BÁO CÁO
+    DECLARE @StartDate DATE, @EndDate DATE;
+    SET @StartDate = DATEFROMPARTS(@Year, 1, 1);
+    SET @EndDate = DATEFROMPARTS(@Year, 12, 31);
+
+    IF @PeriodType = 'quarter' AND @PeriodValue IS NOT NULL
+    BEGIN
+        SET @StartDate = DATEFROMPARTS(@Year, (@PeriodValue - 1) * 3 + 1, 1);
+        SET @EndDate = EOMONTH(DATEFROMPARTS(@Year, @PeriodValue * 3, 1));
+    END
+    ELSE IF @PeriodType = 'month' AND @PeriodValue IS NOT NULL
+    BEGIN
+        SET @StartDate = DATEFROMPARTS(@Year, @PeriodValue, 1);
+        SET @EndDate = EOMONTH(@StartDate);
+    END
+
+    -- 2. LỌC DỮ LIỆU (QUAN TRỌNG NHẤT)
+    SELECT 
+        C.customer_id,
+        A.account_id,
+        A.created_at,
+        
+        -- Logic hiển thị tên hạng
+        CASE 
+            WHEN A.account_id IS NULL THEN N'Chưa có tài khoản'
+            WHEN M.membership_type IS NULL THEN N'Chưa có hạng'
+            ELSE M.membership_type 
+        END AS membership_type
+
+    INTO #FilteredData
+    FROM Customer C
+    LEFT JOIN Account A ON C.account_id = A.account_id
+    
+    -- [LOGIC JOIN]: Chỉ so sánh và lấy hạng của ĐÚNG NĂM BÁO CÁO
+    -- (Giúp năm 2030 sẽ ra NULL chứ không lấy nhầm của 2025)
+    LEFT JOIN MembershipHistory MH ON A.account_id = MH.account_id 
+                                   AND YEAR(MH.[year]) = @Year 
+    LEFT JOIN Membership M ON MH.membership_id = M.membership_id
+
+    WHERE 
+        -- [LOGIC SO SÁNH THỜI GIAN]
+        
+        -- Trường hợp 1: Tài khoản được tạo TRƯỚC khi kết thúc kỳ báo cáo
+        (A.created_at <= @EndDate) 
+        
+        -- Trường hợp 2 (Fix lỗi data tương lai): 
+        -- Nếu tài khoản tạo sau (vd: 2025) nhưng lại có hạng trong kỳ báo cáo (vd: 2024) thì VẪN LẤY.
+        OR (MH.membership_id IS NOT NULL) 
+        
+        -- Trường hợp 3: Khách chưa có tài khoản
+        OR (A.account_id IS NULL);
+
+    -- ======================================================
+    -- RESULT 1: KPI TỔNG QUAN
+    -- (Đếm tất cả mọi người có liên quan đến năm này)
+    -- ======================================================
+    SELECT 
+        COUNT(*) AS TotalCustomers,
+        SUM(CASE WHEN account_id IS NULL THEN 1 ELSE 0 END) AS UnregisteredCount,
+        (SELECT TOP 1 membership_type FROM #FilteredData WHERE account_id IS NOT NULL GROUP BY membership_type ORDER BY COUNT(*) DESC) AS TopMembership
+    FROM #FilteredData;
+
+    -- ======================================================
+    -- RESULT 2: PHÂN BỐ (Biểu đồ tròn)
+    -- ======================================================
+    SELECT membership_type AS MembershipType, COUNT(*) AS Quantity
+    FROM #FilteredData
+    GROUP BY membership_type;
+
+    -- ======================================================
+    -- RESULT 3: XU HƯỚNG ĐĂNG KÝ MỚI (Biểu đồ đường)
+    -- (Ở đây phải so sánh chặt chẽ: Chỉ vẽ những ai ĐÚNG LÀ ĐĂNG KÝ trong kỳ này)
+    -- ======================================================
+    SELECT 
+        FORMAT(created_at, 'MM/yyyy') AS TimeLabel,
+        COUNT(*) AS NewRegisters
+    FROM #FilteredData
+    WHERE created_at IS NOT NULL 
+      -- [SO SÁNH CHẶT]: Ngày tạo phải nằm TRONG kỳ báo cáo
+      -- Ví dụ: Xem 2024 thì ông tạo 2025 sẽ KHÔNG hiện lên biểu đồ này (dù ông ấy có trong Tổng số KPI)
+      AND created_at BETWEEN @StartDate AND @EndDate
+    GROUP BY FORMAT(created_at, 'MM/yyyy')
+    ORDER BY TimeLabel;
+
+    DROP TABLE #FilteredData;
+END;

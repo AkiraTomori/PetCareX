@@ -1,10 +1,9 @@
 extends ../layouts/default.pug
 
 block main
-  //- Chart.js có thể để ở đây hoặc cuối trang, tùy bạn
   script(src="https://cdn.jsdelivr.net/npm/chart.js")
 
-  h1.box-title Báo Cáo Membership Khách Hàng
+  h1.box-title Báo Cáo Phân Bố Hạng Thành Viên
 
   //- 1. BỘ LỌC DỮ LIỆU
   .card-control.mb-30
@@ -13,29 +12,20 @@ block main
     
     .inner-body
       .filter-wrapper
-        //- A. Phạm vi: Toàn công ty / Chi nhánh
+        //- A. Phạm vi
         .filter-group
           label.inner-label Phạm vi:
           .btn-group-toggle
             input(type="radio" name="scope" id="scopeCompany" value="company" checked)
             label.btn-option(for="scopeCompany") Toàn công ty
-            input(type="radio" name="scope" id="scopeBranch" value="branch")
-            label.btn-option(for="scopeBranch") Theo chi nhánh
 
-        //- B. Chọn chi nhánh (Ẩn mặc định)
-        .filter-group#branchSelectGroup(style="display: none;")
-          label.inner-label Chi Nhánh:
-          select.form-select#branchSelect
-            each branch in branches
-              option(value=branch.branch_id) #{branch.branch_name}
-
-        //- C. Nhập năm (BẮT BUỘC)
+        //- C. Nhập năm
         .filter-group
           label.inner-label Năm: 
             span(style="color: red;") *
           input.form-control(type="number" id="yearInput" value="2025" min="2000" max="2030")
 
-        //- D. Chọn kỳ (Quý/Tháng - Tùy chọn)
+        //- D. Chọn kỳ
         .filter-group
           label.inner-label Kỳ:
           select.form-select#periodSelect
@@ -43,68 +33,149 @@ block main
             option(value="quarter") Quý
             option(value="month") Tháng
 
-        //- E. Chọn quý/tháng nếu cần (Ẩn mặc định)
+        //- E. Chọn option con (Ẩn mặc định)
         .filter-group#periodOptionGroup(style="display: none;")
           label.inner-label &nbsp;
           select.form-select#periodOptionSelect
-            //- JS sẽ populate options
-
         //- Nút Xóa bộ lọc
         .filter-group
           label.inner-label &nbsp;
-          button.btn-filter(type="button" button-reset-specific)
+          button.btn-filter(button-reset-specific type="button" style="background-color: #6c757d; color: white;")
             i.fa-solid.fa-rotate-left
             |  Xóa bộ lọc
 
+  //- 2. HIỂN THỊ DỮ LIỆU
+  .row
+    //- CỘT 1: HIỂN THỊ HẠNG CAO NHẤT (KPI)
+    .col-md-4.col-12.mb-4
+      .card.h-100(style="border-left: 5px solid #f6c23e; box-shadow: 0 0 10px rgba(0,0,0,0.1);")
+        .card-body.d-flex.flex-column.justify-content-center.align-items-center.text-center
+          .icon-box.mb-3(style="font-size: 3rem; color: #f6c23e;")
+            <i class="fa-solid fa-crown"></i>
+          
+          h5.text-gray-800.font-weight-bold Hạng Phổ Biến Nhất
+          
+          //- Nơi hiển thị kết quả
+          h2#topMembership.font-weight-bold.text-primary.mt-2(style="font-size: 2rem;") ---
+          
+          p.text-muted.mt-2(style="font-size: 0.9rem;") (Có số lượng thành viên đông nhất)
 
-  //- 2. CÁC THẺ KPI
-  .row-summary
-    //- Card 1
-    .summary-card.purple
-      .inner-icon <i class="fa-solid fa-users"></i>
-      .inner-content
-        .inner-label Tổng Khách Hàng
-        .inner-value#totalCustomers 0
-        .inner-trend.up <i class="fa-solid fa-chart-line"></i> Đã đăng ký
+    //- CỘT 2: BIỂU ĐỒ TRÒN
+    .col-md-8.col-12.mb-4
+      .card.h-100
+        .card-header.bg-white.py-3
+          h6.m-0.font-weight-bold.text-primary Phân Bố Tỷ Lệ
+        .card-body
+          div(style="position: relative; height: 350px; width: 100%;")
+            canvas#membershipDistributionChart
 
-
-
-    //- Card 3
-    .summary-card.orange
-      .inner-icon <i class="fa-solid fa-crown"></i>
-      .inner-content
-        .inner-label Membership Phổ Biến Nhất
-        .inner-value#topMembership ---
-        .inner-trend.up <i class="fa-solid fa-star"></i> Số lượng cao nhất
-
-  //- 3. BIỂU ĐỒ
-  .chart-grid
-    //- Biểu đồ Xu hướng
-    .chart-box.main-chart
-      .chart-header
-        h3.chart-title <i class="fa-solid fa-chart-line"></i> Xu hướng đăng ký membership
-      .chart-body
-        canvas#membershipTrendChart
-
-    //- Biểu đồ Phân bố
-    .chart-box.side-chart
-      .chart-header
-        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Phân bố membership levels
-      .chart-body
-        canvas#membershipDistributionChart
-
-  //- 4. BẢNG CHI TIẾT
-  .table-section
-    .table-header
-      h3.table-title Chi tiết khách hàng
-    table.table-data
-      thead#tableHead
-      tbody#tableBody
-        //- JS sẽ render vào đây
-
-  //- SCRIPT CORE: xử lý dữ liệu, bảng, biểu đồ
+  //- 3. SCRIPT LOGIC
   script.
-    //- // 1. Dữ liệu thô từ Server (Không đổi)
-    //- const rawData = !{rawCustomers}; 
-    //- let trendChart = null;
-    //- let distributionChart = null;
+    let distributionChartInstance = null;
+    const fetchDataAndRenderForMembership = async () => {
+      // 1. Lấy tham số trực tiếp từ URL (Vì code cũ của bạn đã update URL rồi)
+      const urlParams = new URLSearchParams(window.location.search);
+      // Fallback giá trị mặc định nếu URL chưa có
+      const year = urlParams.get('year') || document.getElementById('yearInput')?.value || 2025;
+      const period = urlParams.get('period') || 'all';
+      const periodOption = urlParams.get('period_option') || '';
+
+      // 2. Xây dựng URL API
+      let apiUrl = `/admin/manage-customer/statistics/api?year=${year}&period=${period}`;
+      if (period !== 'all' && periodOption) {
+        apiUrl += `&period_option=${periodOption}`;
+      }
+      
+
+      try {
+        // 3. Gọi API
+        const res = await fetch(apiUrl);
+        const result = await res.json();
+        if (result.code === 'success') {
+          // 4. Render dữ liệu ra giao diện
+          renderTopMembership(result.data.kpi);
+          renderPieChart(result.data.distribution);
+        } else {
+          console.error("Lỗi API:", result.message);
+          // Có thể reset biểu đồ về rỗng nếu muốn
+          renderTopMembership(null);
+          renderPieChart([]);
+        }
+      } catch (err) {
+        console.error("Lỗi Fetch:", err);
+      }
+    };
+
+
+    const renderTopMembership = (kpiData) => {
+      const el = document.getElementById('topMembership');
+      if (!el) return;
+
+      if (!kpiData || !kpiData.TopMembership) {
+        el.innerText = "Chưa có";
+        el.style.color = "#858796"; // Màu xám
+      } else {
+        el.innerText = kpiData.TopMembership;
+        el.style.color = "#4e73df"; // Màu xanh primary
+      }
+    };
+
+    const renderPieChart = (distData) => {
+      const distCtx = document.getElementById('membershipDistributionChart');
+      
+      // Nếu không tìm thấy canvas hoặc dữ liệu rỗng
+      if (!distCtx) return;
+      if (!distData || distData.length === 0) {
+          if (distributionChartInstance) distributionChartInstance.destroy();
+          return;
+      }
+
+      // Hủy biểu đồ cũ trước khi vẽ mới
+      if (distributionChartInstance) distributionChartInstance.destroy();
+
+      // Vẽ biểu đồ mới
+      distributionChartInstance = new Chart(distCtx.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: distData.map(d => d.MembershipType),
+          datasets: [{
+            data: distData.map(d => d.Quantity),
+            backgroundColor: [
+              '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right', // Chú thích nằm bên phải
+              labels: {
+                boxWidth: 15,
+                padding: 15
+              }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        let label = context.label || '';
+                        if (label) {
+                            label += ': ';
+                        }
+                        let value = context.parsed;
+                        let total = context.chart._metasets[context.datasetIndex].total;
+                        let percentage = ((value / total) * 100).toFixed(1) + "%";
+                        return label + value + " (" + percentage + ")";
+                    }
+                }
+            }
+          },
+          layout: {
+              padding: { left: 0, right: 0, top: 0, bottom: 0 }
+          }
+        }
+      });
+    };
+

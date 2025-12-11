@@ -2021,6 +2021,8 @@ function togglePeriodOption() {
   }
 }
 
+
+
 // 3. Gán event cho các control filter
 function initFilterEvents() {
   const scopeRadios = document.querySelectorAll('input[name="scope"]');
@@ -2067,8 +2069,6 @@ function initFilterEvents() {
   // ===== helper: CẬP NHẬT URL THEO GIÁ TRỊ FILTER HIỆN TẠI =====
   function updateURLFromFilters() {
     const newURL = new URL(window.location.href);
-
-    // scope
     const currentScope = document.querySelector(
       'input[name="scope"]:checked'
     )?.value;
@@ -2108,13 +2108,19 @@ function initFilterEvents() {
 
     // Cập nhật URL mà không reload trang
     window.history.replaceState(null, "", newURL.toString());
+    // Lưu vị trí scroll hiện tại
+    const currentScrollY = window.scrollY;
+    // Thay vì reload, gọi lại fetchDataAndRender để update data
+    fetchDataAndRenderForMembership().then(() => {
+      // Restore scroll position sau khi render xong
+      window.scrollTo(0, currentScrollY);
+    });
   }
 
   scopeRadios.forEach((radio) => {
     radio.addEventListener("change", () => {
       toggleScope();
       updateURLFromFilters();
-      if (typeof processData === "function") processData();
     });
   });
 
@@ -2122,7 +2128,6 @@ function initFilterEvents() {
   if (branchSelect) {
     branchSelect.addEventListener("change", () => {
       updateURLFromFilters();
-      if (typeof processData === "function") processData();
     });
   }
 
@@ -2130,7 +2135,6 @@ function initFilterEvents() {
   if (yearInput) {
     yearInput.addEventListener("change", () => {
       updateURLFromFilters();
-      if (typeof processData === "function") processData();
     });
   }
 
@@ -2138,21 +2142,27 @@ function initFilterEvents() {
     periodSelect.addEventListener("change", () => {
       togglePeriodOption();
       updateURLFromFilters();
-      if (typeof processData === "function") processData();
     });
   }
 
   if (periodOptionSelect) {
     periodOptionSelect.addEventListener("change", () => {
       updateURLFromFilters();
-      if (typeof processData === "function") processData();
     });
   }
 }
 
+
+
 // 4. Khởi tạo sau khi DOM sẵn sàng
 document.addEventListener("DOMContentLoaded", () => {
+  // Ngăn browser tự động scroll về top khi reload
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+
   toggleScope(); // cập nhật UI chi nhánh ban đầu
   togglePeriodOption(); // cập nhật UI kỳ ban đầu
   initFilterEvents(); // gán event cho filter
+  fetchDataAndRenderForMembership();
 });
