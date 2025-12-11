@@ -637,6 +637,7 @@ write_multi_insert(
 )
 # Danh sách staff_id dùng cho các phần sau (khám, tiêm, hóa đơn, feedback, ...)
 staff_ids = [s['staff_id'] for s in staff_list]
+staff_by_id = {s['staff_id']: s for s in staff_list}
 
 
 # Veterinarian
@@ -928,73 +929,139 @@ write_multi_insert(
 
 # TransferHistory
 # Ràng buộc:
-# - Trong 1 thời điểm, mỗi nhân viên chỉ ở 1 chi nhánh (các khoảng không chồng nhau)
-# - Mỗi nhân viên có 1 bản ghi hiện tại: end_date = NULL
-# - Không lưu current_branch_id / role_id trong bảng Staff; chỉ dùng Account.role_id (staff_account_role)
-# - Quản lý (role R02) cố gắng phân bổ 1–2 người / chi nhánh
+# - Một thời điểm mỗi nhân viên chỉ ở 1 chi nhánh (1 dòng end_date IS NULL)
+# - Mỗi chi nhánh:
+#     + Ít nhất 1 manager (R02)
+#     + Ít nhất 1 lễ tân (R04)
+#     + Nếu có SV03 (Bán hàng) -> ít nhất 1 SALES (R05)
+#     + Nếu có SV01 (Khám) hoặc SV02 (Tiêm phòng) -> ít nhất 1 VET (R03)
 
 transfer_rows = []
 
 if NUM_TRANSFER_HISTORY < len(staff_list):
     raise ValueError("NUM_TRANSFER_HISTORY phải >= NUM_STAFF để mỗi nhân viên có ít nhất 1 dòng TransferHistory")
 
-# Mapping nội bộ: staff_id -> chi nhánh hiện tại
+# 1) Xây map dịch vụ theo chi nhánh từ BranchService
+branch_services = {bid: set() for bid in branch_ids}
+for r in branchservice_rows:
+    branch_services[r['branch_id']].add(r['service_id'])
+
+# 2) Chia staff theo role dựa trên Account.role_id
+manager_ids = []
+reception_ids = []
+sales_ids = []
+vet_ids = []
+other_ids = []
+
+for s in staff_list:
+    role = staff_account_role.get(s['account_id'])
+    sid = s['staff_id']
+    if role == 'R02':
+        manager_ids.append(sid)
+    elif role == 'R04':
+        reception_ids.append(sid)
+    elif role == 'R05':
+        sales_ids.append(sid)
+    elif role == 'R03':
+        vet_ids.append(sid)
+    else:
+        other_ids.append(sid)
+
+# 3) Gán chi nhánh hiện tại sao cho thỏa ràng buộc
 staff_current_branch = {}
+branch_staff_ids = {bid: [] for bid in branch_ids}
+unused_staff = set(staff_ids)
 
-# Tách staff thành nhóm QUẢN LÝ (R02) và nhóm còn lại dựa trên Account.role_id
-manager_staff = [s for s in staff_list if staff_account_role.get(s['account_id']) == 'R02']
-other_staff   = [s for s in staff_list if staff_account_role.get(s['account_id']) != 'R02']
+# helper lấy 1 staff_id từ pool còn chưa dùng
+def take_from_pool(pool, unused_set):
+    for sid in pool:
+        if sid in unused_set:
+            unused_set.remove(sid)
+            return sid
+    return None
 
-random.shuffle(manager_staff)
-
+# Đếm manager theo chi nhánh (để sau này dàn đều thêm manager)
 branch_manager_count = {bid: 0 for bid in branch_ids}
 
-# B1: vòng 1 – mỗi chi nhánh cố gắng có ít nhất 1 manager
+# Bước 1: mỗi chi nhánh ít nhất 1 manager + 1 lễ tân
 for bid in branch_ids:
-    if not manager_staff:
-        break
-    s = manager_staff.pop()
-    staff_current_branch[s['staff_id']] = bid
-    branch_manager_count[bid] = 1
+    sid_mgr = take_from_pool(manager_ids, unused_staff)
+    if sid_mgr is not None:
+        staff_current_branch[sid_mgr] = bid
+        branch_staff_ids[bid].append(sid_mgr)
+        branch_manager_count[bid] += 1
 
-# B2: vòng 2 – thêm manager thứ 2 cho một số chi nhánh (tối đa 2/chi nhánh)
+    sid_rcp = take_from_pool(reception_ids, unused_staff)
+    if sid_rcp is not None:
+        staff_current_branch[sid_rcp] = bid
+        branch_staff_ids[bid].append(sid_rcp)
+
+# Bước 2: nếu chi nhánh có bán hàng -> cần ít nhất 1 SALES
 for bid in branch_ids:
-    if not manager_staff:
-        break
-    if branch_manager_count[bid] >= 2:
-        continue
-    s = manager_staff.pop()
-    staff_current_branch[s['staff_id']] = bid
-    branch_manager_count[bid] += 1
+    if 'SV03' in branch_services[bid]:
+        # kiểm tra đã có ai role SALES ở chi nhánh này chưa
+        already_sales = False
+        for sid in branch_staff_ids[bid]:
+            role = staff_account_role.get(staff_by_id[sid]['account_id'])
+            if role == 'R05':
+                already_sales = True
+                break
+        if not already_sales:
+            sid_sales = take_from_pool(sales_ids, unused_staff)
+            if sid_sales is not None:
+                staff_current_branch[sid_sales] = bid
+                branch_staff_ids[bid].append(sid_sales)
 
-# B3: nếu (hiếm) vẫn còn manager dư -> nhét vào các chi nhánh còn < 2, nếu không thì random
-for s in manager_staff:
-    candidates = [bid for bid, c in branch_manager_count.items() if c < 2] or branch_ids
-    bid = random.choice(candidates)
-    staff_current_branch[s['staff_id']] = bid
-    branch_manager_count[bid] = branch_manager_count.get(bid, 0) + 1
+# Bước 3: nếu chi nhánh có khám (SV01) hoặc tiêm (SV02) -> cần ít nhất 1 VET
+for bid in branch_ids:
+    if 'SV01' in branch_services[bid] or 'SV02' in branch_services[bid]:
+        # kiểm tra đã có ai role VET ở chi nhánh này chưa
+        already_vet = False
+        for sid in branch_staff_ids[bid]:
+            role = staff_account_role.get(staff_by_id[sid]['account_id'])
+            if role == 'R03':
+                already_vet = True
+                break
+        if not already_vet:
+            sid_vet = take_from_pool(vet_ids, unused_staff)
+            if sid_vet is not None:
+                staff_current_branch[sid_vet] = bid
+                branch_staff_ids[bid].append(sid_vet)
 
-# B4: gán chi nhánh cho các staff còn lại (bác sĩ, lễ tân, bán hàng, ...)
-for s in other_staff:
-    bid = random.choice(branch_ids)
-    staff_current_branch[s['staff_id']] = bid
+# Bước 4: rải các staff còn lại (unused) vào chi nhánh
+# - Manager: ưu tiên chi nhánh đang có ít manager nhất (để không chi nhánh nào quá nhiều)
+# - Role khác: random chi nhánh
 
-# B5: Tạo bản ghi HIỆN TẠI cho từng nhân viên (end_date = NULL)
-for s in staff_list:
-    sid = s['staff_id']
-    current_branch = staff_current_branch[sid]
+unused_list = list(unused_staff)
+random.shuffle(unused_list)
+
+for sid in unused_list:
+    role = staff_account_role.get(staff_by_id[sid]['account_id'])
+    if role == 'R02':  # manager -> dàn đều
+        min_mgr = min(branch_manager_count.values())
+        candidates = [bid for bid, c in branch_manager_count.items() if c == min_mgr]
+        bid = random.choice(candidates)
+        branch_manager_count[bid] += 1
+    else:
+        bid = random.choice(branch_ids)
+
+    staff_current_branch[sid] = bid
+    branch_staff_ids[bid].append(sid)
+
+# Bước 5: tạo bản ghi HIỆN TẠI cho từng nhân viên (end_date = NULL)
+for sid, bid in staff_current_branch.items():
+    start_date = staff_by_id[sid]['start_date']
     transfer_rows.append({
         'staff_id': sid,
-        'branch_id': current_branch,
-        'start_date': s['start_date'],
-        'end_date': None  # đang làm nên để NULL
+        'branch_id': bid,
+        'start_date': start_date,
+        'end_date': None
     })
 
-# B6: Thêm lịch sử cũ (nếu còn quota)
+# Bước 6: thêm lịch sử cũ (nếu còn quota)
 remaining = NUM_TRANSFER_HISTORY - len(transfer_rows)
 
 if remaining > 0:
-    # map staff_id -> start_date của khoảng hiện tại (để tạo khoảng trước đó, không overlap)
     current_start_map = {
         r['staff_id']: r['start_date']
         for r in transfer_rows
@@ -1008,12 +1075,10 @@ if remaining > 0:
         sid = s['staff_id']
         current_start = current_start_map[sid]
 
-        # muốn khoảng cũ kết thúc ÍT NHẤT 30 ngày trước current_start
         latest_prev_end = current_start - datetime.timedelta(days=30)
         if latest_prev_end <= base_min_date:
             continue
 
-        # prev_start trong [base_min_date, latest_prev_end - 30]
         prev_start_min = base_min_date
         prev_start_max = latest_prev_end - datetime.timedelta(days=30)
         if prev_start_max <= prev_start_min:
@@ -1022,7 +1087,6 @@ if remaining > 0:
         total_days = (prev_start_max - prev_start_min).days
         prev_start = prev_start_min + datetime.timedelta(days=random.randint(0, total_days))
 
-        # prev_end trong [prev_start + 30, current_start - 1]
         min_prev_end = prev_start + datetime.timedelta(days=30)
         max_prev_end = current_start - datetime.timedelta(days=1)
         if max_prev_end <= min_prev_end:
@@ -1031,7 +1095,6 @@ if remaining > 0:
         total_days2 = (max_prev_end - min_prev_end).days
         prev_end = min_prev_end + datetime.timedelta(days=random.randint(0, total_days2))
 
-        # chi nhánh cũ khác chi nhánh hiện tại
         current_branch = staff_current_branch[sid]
         old_branches = [b for b in branch_ids if b != current_branch] or branch_ids
         old_branch = random.choice(old_branches)
@@ -1043,7 +1106,7 @@ if remaining > 0:
             'end_date': prev_end
         })
 
-# B7: Ghi ra SQL
+# Ghi ra SQL
 add('-- TransferHistory')
 th_values = []
 for r in transfer_rows:
@@ -1057,6 +1120,7 @@ write_multi_insert(
     ["staff_id", "branch_id", "start_date", "end_date"],
     th_values
 )
+
 
 
 
