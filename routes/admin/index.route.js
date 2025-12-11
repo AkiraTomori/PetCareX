@@ -5,6 +5,8 @@ const serviceRouters = require("./service.route");
 const branchRouters = require("./branch.route");
 const staffRouters = require("./staff.route.js");
 const settingRouters = require("./setting.route");
+const staffPerformanceRouters = require("./staff-performance.route.js");
+const customerStatisticsRouters = require("./customer-statistics.route.js");
 const revenueRouters = require("./revenue.route.js");
 const orderRouters = require("./order.route");
 const profileRouters = require("./profile.route");
@@ -19,7 +21,8 @@ route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 
 route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 
-route.use('/revenue', authMiddleware.verifyAdminToken, revenueRouters);
+route.use("/staff-performance", authMiddleware.verifyAdminToken, staffPerformanceRouters);
+route.use('/revenue', revenueRouters);
 
 route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
 
@@ -29,9 +32,11 @@ route.use('/manage-customer', authMiddleware.verifyAdminToken, customerRouters);
 
 route.use("/setting", authMiddleware.verifyAdminToken, settingRouters); 
 
+route.use("/customer-statistics", authMiddleware.verifyAdminToken, customerStatisticsRouters);
+
 route.use("/order", authMiddleware.verifyAdminToken, orderRouters);
 
-route.use("/manage/product", authMiddleware.verifyAdminToken, manageProductRouters);
+route.use("/manage-product", authMiddleware.verifyAdminToken, manageProductRouters);
 
 route.use("/manage-vaccine", authMiddleware.verifyAdminToken, manageVaccineRouters);
 

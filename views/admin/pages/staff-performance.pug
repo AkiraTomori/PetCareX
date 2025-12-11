@@ -1,0 +1,312 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Hiệu suất nhân viên
+
+  //- Section: Lọc theo thời gian và chi nhánh
+  .section-5
+    .inner-wrap
+      form.inner-filter-form(method="GET")
+        .filter-group
+          label(for="startDate") Từ ngày:
+          input#startDate(type="date" name="startDate" value=startDate)
+        
+        .filter-group
+          label(for="endDate") Đến ngày:
+          input#endDate(type="date" name="endDate" value=endDate)
+        
+        .filter-group
+          label(for="branch_id") Chi nhánh:
+          select#branch_id(name="branch_id")
+            option(value="" selected=!selectedBranchId) Tất cả chi nhánh
+            if allBranches && allBranches.length
+              each branch in allBranches
+                option(value=branch.branch_id selected=(selectedBranchId == branch.branch_id))= branch.branch_name
+        
+        .filter-group
+          label(for="staffId") Nhân viên:
+          select#staffId(name="staffId")
+            option(value="" selected=!selectedStaffId) Tất cả nhân viên
+            if allStaff && allStaff.length
+              each staff in allStaff
+                option(value=staff.staff_id selected=(selectedStaffId == staff.staff_id))= staff.full_name
+        
+        button.btn-filter(type="submit")
+          <i class="fa-solid fa-filter"></i> Lọc
+
+  //- Section: Thống kê tổng quan
+  .section-1
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-users"></i>
+      .inner-content
+        .inner-title Tổng nhân viên
+        .inner-number= totalStaff || 0
+    
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-file-invoice"></i>
+      .inner-content
+        .inner-title Tổng hóa đơn
+        .inner-number= totalInvoices || 0
+    
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-stethoscope"></i>
+      .inner-content
+        .inner-title Tổng ca khám
+        .inner-number= totalExams || 0
+    
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-syringe"></i>
+      .inner-content
+        .inner-title Tổng ca tiêm chủng
+        .inner-number= totalInoculations || 0
+
+  //- Section: Bảng hiệu suất nhân viên
+  .section-6
+    h2.inner-title Chi tiết hiệu suất nhân viên
+    .table-2
+      table
+        thead
+          tr
+            th STT
+            th Mã NV
+            th Tên nhân viên
+            th Chức vụ
+            th Số hóa đơn
+            th Số ca khám bệnh
+            th Số ca tiêm chủng
+            th Điểm đánh giá TB
+            th Xếp loại
+        tbody
+          if staffPerformance && staffPerformance.length
+            each staff, index in staffPerformance
+              tr
+                td #{index + 1}
+                td ##{staff.staff_id}
+                td
+                  .staff-info
+                    .staff-name #{staff.full_name}
+                td.text-center #{staff.role_name || 'N/A'}
+                td.text-center #{staff.total_invoices || 0}
+                td.text-center #{staff.total_exams || 0}
+                td.text-center #{staff.total_inoculations || 0}
+                td.text-center
+                  if staff.avg_score
+                    span.fw-bold #{staff.avg_score}/5.0
+                  else
+                    span.text-muted Chưa có
+                td.text-center
+                  - var score = staff.avg_score || 0
+                  if score >= 4.5
+                    span.badge.bg-success Xuất sắc
+                  else if score >= 4.0
+                    span.badge.bg-primary Tốt
+                  else if score >= 3.0
+                    span.badge.bg-warning Trung bình
+                  else if score > 0
+                    span.badge.bg-danger Cần cải thiện
+                  else
+                    span.badge.bg-secondary Chưa đánh giá
+          else
+            tr
+              td(colspan="9").text-center.text-muted Không có dữ liệu hiệu suất trong kỳ này
+
+  //- Section: Biểu đồ so sánh
+  .section-2
+    .inner-head
+      h2.inner-title Biểu đồ so sánh hiệu suất
+      .inner-legend
+        span.legend-item
+          span.legend-color(style="background: #4e73df")
+          | Hóa đơn
+        span.legend-item
+          span.legend-color(style="background: #1cc88a")
+          | Ca khám bệnh
+        span.legend-item
+          span.legend-color(style="background: #36b9cc")
+          | Ca tiêm chủng
+        span.legend-item
+          span.legend-color(style="background: #f6c23e")
+          | Điểm đánh giá
+    .inner-chart
+      canvas(id="performance-chart")
+
+  //- Section: Top nhân viên xuất sắc
+  .section-3
+    h2.inner-title Top 5 nhân viên xuất sắc
+    .top-staff-grid
+      if topStaff && topStaff.length
+        each staff, index in topStaff.slice(0, 5)
+          .top-staff-card
+            .rank-badge(class=`rank-${index + 1}`)
+              if index === 0
+                <i class="fa-solid fa-crown"></i>
+              else
+                | #{index + 1}
+            .staff-avatar
+              if staff.avatar
+                img(src=staff.avatar alt=staff.full_name)
+              else
+                .avatar-placeholder
+                  | #{staff.full_name.charAt(0).toUpperCase()}
+            .staff-details
+              h4.staff-name #{staff.full_name}
+              p.staff-role.text-muted #{staff.role_name || 'Nhân viên'}
+              .staff-stats
+                .stat-item
+                  <i class="fa-solid fa-file-invoice"></i>
+                  span #{staff.total_invoices || 0} hóa đơn
+                .stat-item
+                  <i class="fa-solid fa-stethoscope"></i>
+                  span #{staff.total_exams || 0} ca khám
+                .stat-item
+                  <i class="fa-solid fa-syringe"></i>
+                  span #{staff.total_inoculations || 0} tiêm chủng
+                .stat-item.score
+                  <i class="fa-solid fa-star"></i>
+                  span #{staff.avg_score ? staff.avg_score + '/5.0' : 'N/A'}
+      else
+        .text-center.text-muted Chưa có dữ liệu đánh giá
+
+block script
+  script.
+    // Tự động submit khi thay đổi bộ lọc
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const branchSelect = document.getElementById('branch_id');
+    const staffIdSelect = document.getElementById('staffId');
+    const filterForm = document.querySelector('.inner-filter-form');
+    
+    if (startDateInput) {
+      startDateInput.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    if (endDateInput) {
+      endDateInput.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    if (branchSelect) {
+      branchSelect.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    if (staffIdSelect) {
+      staffIdSelect.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    // Vẽ biểu đồ hiệu suất
+    const ctx = document.getElementById('performance-chart');
+    if (ctx) {
+      const staffData = !{JSON.stringify(staffPerformance || [])};
+      
+      const labels = staffData.map(s => s.full_name);
+      const invoiceData = staffData.map(s => s.total_invoices || 0);
+      const examData = staffData.map(s => s.total_exams || 0);
+      const inoculationData = staffData.map(s => s.total_inoculations || 0);
+      const scoreData = staffData.map(s => s.avg_score || 0);
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Hóa đơn',
+              data: invoiceData,
+              backgroundColor: 'rgba(78, 115, 223, 0.8)',
+              borderColor: 'rgba(78, 115, 223, 1)',
+              borderWidth: 1,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Ca khám bệnh',
+              data: examData,
+              backgroundColor: 'rgba(28, 200, 138, 0.8)',
+              borderColor: 'rgba(28, 200, 138, 1)',
+              borderWidth: 1,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Ca tiêm chủng',
+              data: inoculationData,
+              backgroundColor: 'rgba(54, 185, 204, 0.8)',
+              borderColor: 'rgba(54, 185, 204, 1)',
+              borderWidth: 1,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Điểm đánh giá',
+              data: scoreData,
+              type: 'line',
+              backgroundColor: 'rgba(246, 194, 62, 0.2)',
+              borderColor: 'rgba(246, 194, 62, 1)',
+              borderWidth: 2,
+              yAxisID: 'y1',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            y: {
+              type: 'linear',
+              display: true,
+              position: 'left',
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Số lượng'
+              }
+            },
+            y1: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              beginAtZero: true,
+              max: 5,
+              title: {
+                display: true,
+                text: 'Điểm đánh giá'
+              },
+              grid: {
+                drawOnChartArea: false
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  let label = context.dataset.label || '';
+                  if (label) {
+                    label += ': ';
+                  }
+                  if (context.dataset.yAxisID === 'y1') {
+                    label += context.parsed.y.toFixed(2) + '/5.0';
+                  } else {
+                    label += context.parsed.y;
+                  }
+                  return label;
+                }
+              }
+            }
+          }
+        }
+      });
+    }

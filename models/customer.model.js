@@ -1,6 +1,20 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
+
+module.exports.getCustomerStatistics = async (branch_id = null, days_inactive = 90) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input('branch_id', sql.VarChar, branch_id)
+      .input('days_inactive', sql.Int, days_inactive)
+      .execute('sp_getCustomerStatistics');
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Lỗi khi lấy thống kê khách hàng:", error);
+    throw error;
+  }
+};  
 module.exports.findCustomersPagination = async (page, limit, filters = {}) => {
   try {
     const db = await getDb();

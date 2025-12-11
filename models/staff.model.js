@@ -1,6 +1,39 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
+module.exports.reportStaffPerformance = async (startDate, endDate, staff_id, branch_id) => {
+  try {
+    const db = await getDb();
+    
+    const result = await db.request()
+      .input("StartDate", sql.Date, startDate)
+      .input("EndDate", sql.Date, endDate)
+      .input("StaffId", sql.Int, staff_id)
+      .input("BranchId", sql.VarChar(10), branch_id)
+      .execute("sp_GetStaffPerformance");
+    
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi khi gọi sp_GetStaffPerformance:", error);
+    throw error;
+  }
+};
+
+module.exports.getAllStaff = async () => {
+  try {
+    const db = await getDb();
+    const result = await db.request().query(`
+      SELECT s.staff_id, s.full_name
+      FROM Staff s
+      ORDER BY s.full_name
+    `);
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi khi lấy danh sách nhân viên:", error);
+    throw error;
+  }
+};
+
 module.exports.findStaffPagination = async (page, limit, filters = {}) => {
   const db = await getDb();
 

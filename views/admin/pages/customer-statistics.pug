@@ -1,0 +1,134 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Thống kê khách hàng
+
+  //- Section: Bộ lọc
+  .section-5
+    .inner-wrap
+      form.inner-filter-form(method="GET")
+        .filter-group
+          label(for="branch_id") Chi nhánh:
+          select#branch_id(name="branch_id")
+            option(value="" selected=!selectedBranchId) Tất cả chi nhánh
+            if allBranches && allBranches.length
+              each branch in allBranches
+                option(value=branch.branch_id selected=(selectedBranchId == branch.branch_id))= branch.branch_name
+        
+        .filter-group
+          label(for="days_inactive") Ngưỡng không hoạt động (ngày):
+          input#days_inactive(type="number" name="days_inactive" value=daysInactive || 90 min="1" placeholder="90")
+        
+        button.btn-filter(type="submit")
+          <i class="fa-solid fa-filter"></i> Lọc
+
+  //- Section: Thống kê tổng quan
+  .section-1
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-users"></i>
+      .inner-content
+        .inner-title Tổng khách hàng
+        .inner-number= customerStatistics.TotalCustomers || 0
+    
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-user-slash"></i>
+      .inner-content
+        .inner-title Khách hàng không hoạt động
+        .inner-number= customerStatistics.InactiveCustomers || 0
+    
+    .inner-item
+      .inner-icon
+        <i class="fa-solid fa-chart-line"></i>
+      .inner-content
+        .inner-title Tỷ lệ rời bỏ
+        .inner-number= (customerStatistics.ChurnRatePercent || 0) + '%'
+
+  //- Section: Biểu đồ phân tích
+  .section-2
+    .inner-head
+      h2.inner-title Biểu đồ phân tích khách hàng
+      .inner-legend
+        span.legend-item
+          span.legend-color(style="background: #1cc88a")
+          | Khách hàng hoạt động
+        span.legend-item
+          span.legend-color(style="background: #e74a3b")
+          | Khách hàng không hoạt động
+    .inner-chart
+      canvas(id="customer-chart")
+
+block script
+  script.
+    // Tự động submit khi thay đổi bộ lọc
+    const branchSelect = document.getElementById('branch_id');
+    const daysInput = document.getElementById('days_inactive');
+    const filterForm = document.querySelector('.inner-filter-form');
+    
+    if (branchSelect) {
+      branchSelect.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    if (daysInput) {
+      daysInput.addEventListener('change', () => {
+        filterForm.submit();
+      });
+    }
+    
+    // Vẽ biểu đồ thống kê khách hàng
+    const ctx = document.getElementById('customer-chart');
+    if (ctx) {
+      const stats = !{JSON.stringify(customerStatistics || {})};
+      
+      const activeCustomers = (stats.TotalCustomers || 0) - (stats.InactiveCustomers || 0);
+      const inactiveCustomers = stats.InactiveCustomers || 0;
+      
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Khách hàng hoạt động', 'Khách hàng không hoạt động'],
+          datasets: [{
+            data: [activeCustomers, inactiveCustomers],
+            backgroundColor: [
+              'rgba(28, 200, 138, 0.8)',
+              'rgba(231, 74, 59, 0.8)'
+            ],
+            borderColor: [
+              'rgba(28, 200, 138, 1)',
+              'rgba(231, 74, 59, 1)'
+            ],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                font: {
+                  size: 14
+                }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed || 0;
+                  const total = stats.TotalCustomers || 0;
+                  const percentage = total > 0 ? ((value / total) * 100).toFixed(2) : 0;
+                  return label + ': ' + value + ' (' + percentage + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
