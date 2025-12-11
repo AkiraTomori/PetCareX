@@ -62,7 +62,6 @@ module.exports.postExamine = async (req, res) => {
     console.log("Booking Result:", result);
     if (result) {
       return res
-        .status(200)
         .json({ code: "success", message: "Đặt lịch khám thành công!" });
     } else {
       return res.status(400).json({
