@@ -29,7 +29,6 @@ module.exports.registerPost = async (req, res) => {
 
     req.body.password = hashedPassword;
     req.body.gender = gender;
-    console.log("Register Data:", req.body);
     await accountModel.registerUser(req.body);
 
     res.json({

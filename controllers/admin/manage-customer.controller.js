@@ -140,19 +140,39 @@ module.exports.createCustomerPost = async (req, res) => {
 
 module.exports.statisticsMembership = async (req, res) => {
   try {
-    const allBranches = await branchModel.findAllBranch();
-    const allCustomers = await customerModel.findCustomersPagination(
-      1,
-      10000,
-      {}
-    ); // Lấy tất cả khách hàng
+    // Render file Pug giao diện (chưa có dữ liệu, JS sẽ fetch sau)
     res.render("admin/pages/manage-customer-statistics.pug", {
-      pageTitle: "Thống kê hạng thành viên khách hàng",
-      branches: allBranches,
-      rawCustomers: JSON.stringify(allCustomers.customerList), // Truyền dữ liệu khách hàng dưới dạng JSON string
+      pageTitle: "Báo Cáo Membership & Khách Hàng",
     });
   } catch (error) {
-    console.error("Lỗi Statistics Membership:", error);
+    console.error("Lỗi Render Statistics:", error);
     res.redirect("/admin/dashboard");
+  }
+};
+
+module.exports.getStatisticsAPI = async (req, res) => {
+  try {
+    let { year, period, period_option } = req.query;
+
+    const currentYear = new Date().getFullYear();
+    const selectedYear = parseInt(year) || currentYear;
+    const selectedPeriod = period || "all";
+    const selectedPeriodValue = period_option ? parseInt(period_option) : null;
+
+    const data = await customerModel.getCustomerStatistics(
+      selectedYear,
+      selectedPeriod,
+      selectedPeriodValue
+    );
+    res.json({
+      code: "success",
+      data: data,
+    });
+  } catch (error) {
+    console.error("Lỗi API Statistics:", error);
+    res.json({
+      code: "error",
+      message: "Lỗi hệ thống khi tải dữ liệu báo cáo.",
+    });
   }
 };
