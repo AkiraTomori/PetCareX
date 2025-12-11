@@ -50,7 +50,7 @@ BEGIN
 END;
 
 go
-Create PROCEDURE sp_GetDetailCustomerAccount
+Create OR ALTER PROCEDURE sp_GetDetailCustomerAccount
     @customer_id INT
 AS
 BEGIN
@@ -328,8 +328,8 @@ BEGIN
 END;
 GO
 
-
-Create PROCEDURE sp_GetCustomerStatistics
+GO
+Create OR ALTER PROCEDURE sp_GetCustomerStatistics
     @Year           INT,
     @PeriodType     VARCHAR(20) = 'all',
     @PeriodValue    INT = NULL

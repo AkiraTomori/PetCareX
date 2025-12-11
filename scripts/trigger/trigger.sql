@@ -289,7 +289,7 @@ BEGIN
     END
 END;
 GO
-CREATE TRIGGER trg_Invoice_DeductStock_OnPaid
+CREATE OR ALTER TRIGGER trg_Invoice_DeductStock_OnPaid
 ON Invoice
 AFTER UPDATE
 AS
@@ -303,7 +303,7 @@ BEGIN
         -- 1. TRỪ KHO SẢN PHẨM (Product)
         -- =======================================================
         UPDATE pb
-        SET pb.stock_quantity = pb.stock_quantity - pid.quantity
+        SET pb.stock = pb.stock - pid.quantity
         FROM ProductBranch pb
         JOIN ProductInvoiceDetail pid ON pb.product_id = pid.product_id
         JOIN inserted i ON pid.invoice_id = i.invoice_id
@@ -544,5 +544,76 @@ BEGIN
         CLOSE cur_customer;
         DEALLOCATE cur_customer;
     END
+END;
+GO
+
+CREATE OR ALTER TRIGGER trg_Booking_Confirm_Exam_Only
+ON Booking
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Khai báo biến
+    DECLARE @booking_id INT, @customer_id INT, @branch_id VARCHAR(10);
+    DECLARE @new_invoice_id INT;
+    DECLARE @new_status VARCHAR(20), @old_status VARCHAR(20);
+
+    -- CURSOR: Chỉ lọc những Booking loại 'exam' vừa được xác nhận
+    DECLARE cur_exam CURSOR FOR 
+        SELECT i.booking_id, p.customer_id, i.branch_id, i.booking_status, d.booking_status
+        FROM inserted i
+        JOIN deleted d ON i.booking_id = d.booking_id
+        JOIN Pet p ON i.pet_id = p.pet_id
+        WHERE i.booking_type = 'exam' -- <--- CHỈ XỬ LÝ KHÁM BỆNH
+          AND i.booking_status <> d.booking_status;
+
+    OPEN cur_exam;
+    FETCH NEXT FROM cur_exam INTO @booking_id, @customer_id, @branch_id, @new_status, @old_status;
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        -- TRƯỜNG HỢP 1: Xác nhận lịch (Pending -> Confirmed)
+        IF @new_status = 'confirmed' AND @old_status <> 'confirmed'
+        BEGIN
+            -- Bước A: Tạo Hóa đơn (Header)
+            INSERT INTO Invoice (created_at, invoice_status, total_price, invoice_type, customer_id, branch_id)
+            VALUES (GETDATE(), 'pending', 0, 'exam', @customer_id, @branch_id);
+
+            -- Lấy ID hóa đơn vừa tạo
+            SET @new_invoice_id = SCOPE_IDENTITY();
+
+            -- Bước B: Tự động chép dịch vụ từ Booking sang Hóa đơn
+            -- Logic: Lấy từ bảng MedicalExaminationType (Nơi lưu dịch vụ lúc đặt lịch)
+            INSERT INTO MedicalExaminationInvoiceDetail (invoice_id, no, exam_type_id)
+            SELECT 
+                @new_invoice_id, 
+                ROW_NUMBER() OVER (ORDER BY exam_type_id), -- Tự đánh số thứ tự 1, 2, 3...
+                exam_type_id
+            FROM MedicalExaminationType
+            WHERE booking_id = @booking_id;
+
+            -- Bước C: Tính lại tổng tiền ngay lập tức
+            -- Procedure này sẽ cộng giá của các dịch vụ vừa insert ở trên
+            EXEC sp_UpdateInvoiceTotal @new_invoice_id;
+        END
+
+        -- TRƯỜNG HỢP 2: Hủy lịch (Confirmed -> Cancelled)
+        ELSE IF @new_status = 'cancelled' AND @old_status = 'confirmed'
+        BEGIN
+            -- Tìm hóa đơn PENDING loại 'exam' của khách trong ngày để hủy
+            UPDATE Invoice
+            SET invoice_status = 'cancelled'
+            WHERE customer_id = @customer_id 
+              AND invoice_status = 'pending'
+              AND invoice_type = 'exam'
+              AND CAST(created_at AS DATE) = CAST(GETDATE() AS DATE);
+        END
+
+        FETCH NEXT FROM cur_exam INTO @booking_id, @customer_id, @branch_id, @new_status, @old_status;
+    END
+
+    CLOSE cur_exam;
+    DEALLOCATE cur_exam;
 END;
 GO

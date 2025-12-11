@@ -60,7 +60,7 @@ BEGIN
         );
 END;
 
-
+go
 CREATE OR ALTER PROCEDURE sp_GetVaccineList
     @Offset INT,
     @Limit INT
