@@ -5,7 +5,7 @@ block main
   h1.box-title Tạo mới thức ăn
 
   .section-8
-    form(method="POST" action=`/${pathAdmin}/manage/product/food/create`)
+    form(method="POST" action=`/${pathAdmin}/manage-product/food/create`)
       .inner-group
         label(class="inner-label" for="product_name") Tên thức ăn
         input(type="text" id="product_name" name="product_name" required)
@@ -36,4 +36,4 @@ block main
       .inner-button.inner-two-col
         button Tạo mới
     .inner-back
-      a(href=`/${pathAdmin}/manage/product/food/list`) Quay lại danh sách thức ăn 
+      a(href=`/${pathAdmin}/manage-product/food/list`) Quay lại danh sách thức ăn 

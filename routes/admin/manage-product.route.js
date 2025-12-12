@@ -1,8 +1,6 @@
 const route = require("express").Router();
 const manageProductController = require("../../controllers/admin/manage-product.controller");
 
-// Main product list page
-route.get("/", manageProductController.productList);
 
 // FOOD routes
 route.get("/food/list", manageProductController.foodList);

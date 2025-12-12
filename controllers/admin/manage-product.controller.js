@@ -1,11 +1,5 @@
 const productModel = require("../../models/product.model");
 
-module.exports.productList = async (req, res) => {
-    res.render("admin/pages/manage-product-list.pug", {
-        pageTitle: "Quản lý sản phẩm",
-    });
-}
-
 module.exports.foodList = async (req, res) => {
     try {
         const keyword = req.query.keyword || '';
