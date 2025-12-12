@@ -1,0 +1,237 @@
+extends ../layouts/default.pug
+
+block main
+  h1.box-title Báo Cáo Thống Kê Khách Hàng
+
+  //- 1. BỘ LỌC DỮ LIỆU
+  .card-control.mb-30
+    .inner-header
+      h3.inner-title <i class="fa-solid fa-filter"></i> Bộ Lọc & Tùy Chọn
+    
+    .inner-body
+      .filter-wrapper
+        //- A. Phạm vi
+        .filter-group
+          label.inner-label Phạm vi:
+          .btn-group-toggle
+            input(type="radio" name="scope" id="scopeCompany" value="company" checked)
+            label.btn-option(for="scopeCompany") Toàn công ty
+            input(type="radio" name="scope" id="scopeBranch" value="branch")
+            label.btn-option(for="scopeBranch") Theo chi nhánh
+
+        //- B. Chọn chi nhánh (ẩn mặc định)
+        .filter-group#branchGroup(style="display: none;")
+          label.inner-label Chi nhánh:
+          select.form-select#branchSelect
+            option(value="" selected) -- Chọn chi nhánh --
+
+        //- C. Ngưỡng không hoạt động
+        .filter-group
+          label.inner-label Ngưỡng không hoạt động (ngày):
+          input.form-control(type="number" id="daysInput" value="90" min="1" max="365")
+        
+        //- Nút Xóa bộ lọc
+        .filter-group
+          label.inner-label &nbsp;
+          button.btn-filter(button-reset-specific type="button" style="background-color: #6c757d; color: white;")
+            i.fa-solid.fa-rotate-left
+            |  Xóa bộ lọc
+
+  //- 2. THỐNG KÊ TỔNG QUAN
+  .row.mb-4
+    .col-md-4.col-12.mb-3
+      .card(style="border-left: 5px solid #4e73df;")
+        .card-body
+          .d-flex.justify-content-between.align-items-center
+            div
+              .text-xs.font-weight-bold.text-primary.text-uppercase.mb-1 Tổng Khách Hàng
+              #totalCustomers.h5.mb-0.font-weight-bold.text-gray-800 0
+            .icon-box(style="font-size: 2rem; color: #4e73df;")
+              <i class="fa-solid fa-users"></i>
+    
+    .col-md-4.col-12.mb-3
+      .card(style="border-left: 5px solid #e74a3b;")
+        .card-body
+          .d-flex.justify-content-between.align-items-center
+            div
+              .text-xs.font-weight-bold.text-danger.text-uppercase.mb-1 Khách Hàng Không Hoạt Động
+              #inactiveCustomers.h5.mb-0.font-weight-bold.text-gray-800 0
+            .icon-box(style="font-size: 2rem; color: #e74a3b;")
+              <i class="fa-solid fa-user-slash"></i>
+    
+    .col-md-4.col-12.mb-3
+      .card(style="border-left: 5px solid #f6c23e;")
+        .card-body
+          .d-flex.justify-content-between.align-items-center
+            div
+              .text-xs.font-weight-bold.text-warning.text-uppercase.mb-1 Tỷ Lệ Rời Bỏ
+              #churnRate.h5.mb-0.font-weight-bold.text-gray-800 0%
+            .icon-box(style="font-size: 2rem; color: #f6c23e;")
+              <i class="fa-solid fa-chart-line"></i>
+
+  //- 3. BIỂU ĐỒ
+  .card.mb-4
+    .card-header.bg-white.py-3
+      h6.m-0.font-weight-bold.text-primary Biểu Đồ Phân Tích Khách Hàng
+    .card-body
+      div(style="position: relative; height: 350px; width: 100%;")
+        canvas#customerChart
+
+  //- 4. SCRIPT LOGIC
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+  script.
+    let customerChartInstance = null;
+    
+    // Load danh sách chi nhánh từ server-side data
+    const loadBranches = () => {
+      const branchSelect = document.getElementById('branchSelect');
+      const allBranches = !{JSON.stringify(allBranches || [])};
+      
+      branchSelect.innerHTML = '<option value="">-- Chọn chi nhánh --</option>';
+      allBranches.forEach(branch => {
+        const option = document.createElement('option');
+        option.value = branch.branch_id;
+        option.textContent = branch.branch_name;
+        branchSelect.appendChild(option);
+      });
+    };
+    
+    // Fetch data và render
+    const fetchDataAndRender = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const scope = urlParams.get('scope') || 'company';
+      const branch_id = urlParams.get('branch_id') || '';
+      const days_inactive = urlParams.get('days_inactive') || document.getElementById('daysInput')?.value || 90;
+      
+      let apiUrl = `/admin/customer-statistics/api?scope=${scope}&days_inactive=${days_inactive}`;
+      if (scope === 'branch' && branch_id) {
+        apiUrl += `&branch_id=${branch_id}`;
+      }
+      
+      console.log('Fetching from:', apiUrl);
+      
+      try {
+        const res = await fetch(apiUrl);
+        const result = await res.json();
+        
+        console.log('API Response:', result);
+        
+        if (result.code === 'success') {
+          console.log('Statistics data:', result.data.statistics);
+          renderStatistics(result.data.statistics);
+          renderChart(result.data.statistics);
+        } else {
+          console.error('Lỗi API:', result.message);
+          if (result.error) console.error('Error detail:', result.error);
+        }
+      } catch (err) {
+        console.error('Lỗi Fetch:', err);
+      }
+    };
+    
+    // Render thống kê
+    const renderStatistics = (stats) => {
+      document.getElementById('totalCustomers').textContent = stats.TotalCustomers || 0;
+      document.getElementById('inactiveCustomers').textContent = stats.InactiveCustomers || 0;
+      document.getElementById('churnRate').textContent = (stats.ChurnRatePercent || 0) + '%';
+    };
+    
+    // Render biểu đồ
+    const renderChart = (stats) => {
+      const ctx = document.getElementById('customerChart');
+      if (!ctx) return;
+      
+      if (customerChartInstance) customerChartInstance.destroy();
+      
+      const activeCustomers = (stats.TotalCustomers || 0) - (stats.InactiveCustomers || 0);
+      const inactiveCustomers = stats.InactiveCustomers || 0;
+      
+      customerChartInstance = new Chart(ctx.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Khách hàng hoạt động', 'Khách hàng không hoạt động'],
+          datasets: [{
+            data: [activeCustomers, inactiveCustomers],
+            backgroundColor: [
+              'rgba(28, 200, 138, 0.8)',
+              'rgba(231, 74, 59, 0.8)'
+            ],
+            borderColor: [
+              'rgba(28, 200, 138, 1)',
+              'rgba(231, 74, 59, 1)'
+            ],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'right',
+              labels: {
+                padding: 15,
+                boxWidth: 15
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed || 0;
+                  const total = stats.TotalCustomers || 0;
+                  const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                  return label + ': ' + value + ' (' + percentage + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+    };
+    
+    // Xử lý bộ lọc
+    const updateURL = () => {
+      const scope = document.querySelector('input[name="scope"]:checked').value;
+      const branch_id = document.getElementById('branchSelect').value;
+      const days_inactive = document.getElementById('daysInput').value;
+      
+      const params = new URLSearchParams();
+      params.set('scope', scope);
+      if (scope === 'branch' && branch_id) params.set('branch_id', branch_id);
+      params.set('days_inactive', days_inactive);
+      
+      window.history.pushState({}, '', `?${params.toString()}`);
+      fetchDataAndRender();
+    };
+    
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBranches();
+      fetchDataAndRender();
+      
+      // Scope change
+      document.querySelectorAll('input[name="scope"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          const branchGroup = document.getElementById('branchGroup');
+          if (radio.value === 'branch') {
+            branchGroup.style.display = 'block';
+          } else {
+            branchGroup.style.display = 'none';
+          }
+          updateURL();
+        });
+      });
+      
+      // Branch change
+      document.getElementById('branchSelect').addEventListener('change', updateURL);
+      
+      // Days change
+      document.getElementById('daysInput').addEventListener('change', updateURL);
+      
+      // Reset button
+      document.querySelector('[button-reset-specific]').addEventListener('click', () => {
+        window.location.href = window.location.pathname;
+      });
+    });

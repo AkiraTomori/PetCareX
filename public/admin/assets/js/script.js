@@ -336,6 +336,34 @@ const serviceEditForm = document.querySelector("#service-edit-form");
 if (serviceEditForm) {
   const validation = new JustValidate("#service-edit-form");
 
+  // Lắng nghe sự thay đổi của select status
+  const statusSelect = serviceEditForm.querySelector("#status");
+  const branchCheckboxes = serviceEditForm.querySelectorAll(
+    'input[name="branches"]'
+  );
+
+  // Function để update checkbox theo status
+  const updateBranchCheckboxes = function () {
+    const isActive = statusSelect.value === "active";
+
+    branchCheckboxes.forEach((checkbox) => {
+      if (isActive) {
+        checkbox.disabled = false;
+        checkbox.checked = checkbox.dataset.originalChecked === "true";
+      } else {
+        checkbox.disabled = true;
+        checkbox.checked = false;
+      }
+    });
+  };
+
+  // Chạy lần đầu khi load trang
+  updateBranchCheckboxes();
+
+  if (statusSelect) {
+    statusSelect.addEventListener("change", updateBranchCheckboxes);
+  }
+
   validation
     .addField("#name", [
       {
@@ -560,7 +588,7 @@ if (staffCreateForm) {
       {
         validator: (value) => {
           if (!value) return false;
-          return new Date(value) <= new Date();
+          return new Date(value) >= new Date();
         },
         errorMessage: "Ngày bắt đầu làm việc không hợp lệ!",
       },
@@ -690,12 +718,13 @@ if (staffEditForm) {
       {
         validator: (value) => {
           if (!value) return false;
-          return new Date(value) <= new Date();
+          return new Date(value) >= new Date();
         },
         errorMessage: "Ngày bắt đầu làm việc không hợp lệ!",
       },
     ])
     .onSuccess((event) => {
+      const staff_id = event.target.staff_id.value;
       const name = event.target.name.value;
       const id_card = event.target.id_card.value;
       const dob = event.target.dob.value;
@@ -1289,90 +1318,6 @@ if (sider) {
   });
 }
 
-const listButtonDeleteService = document.querySelectorAll(
-  ".inner-delete-service"
-);
-
-if (listButtonDeleteService.length > 0) {
-  listButtonDeleteService.forEach((button) => {
-    button.addEventListener("click", () => {
-      // Lấy ID dịch vụ từ thuộc tính data-id
-      const id = button.getAttribute("data-id");
-
-      // Hỏi xác nhận từ người dùng
-      const isConfirmed = confirm(
-        "Bạn có chắc chắn muốn xóa dịch vụ này không?"
-      );
-
-      if (isConfirmed) {
-        fetch(`/${pathAdmin}/service/delete/${id}`, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.code == "success") {
-              // Thông báo thành công và load lại trang
-              setNotificationInSession(data.code, data.message);
-              window.location.reload();
-            } else if (data.code == "error") {
-              // Thông báo lỗi
-              notify.error(data.message);
-            }
-          })
-          .catch((error) => {
-            console.error("Lỗi khi xóa dịch vụ:", error);
-            notify.error("Đã xảy ra lỗi trong quá trình xóa.");
-          });
-      }
-    });
-  });
-}
-
-const listButtonDeleteBranch = document.querySelectorAll(
-  ".inner-delete-branch"
-);
-
-if (listButtonDeleteBranch.length > 0) {
-  listButtonDeleteBranch.forEach((button) => {
-    button.addEventListener("click", () => {
-      // Lấy ID dịch vụ từ thuộc tính data-id
-      const id = button.getAttribute("data-id");
-
-      // Hỏi xác nhận từ người dùng
-      const isConfirmed = confirm(
-        "Bạn có chắc chắn muốn xóa chi nhánh này không?"
-      );
-
-      if (isConfirmed) {
-        fetch(`/${pathAdmin}/branch/delete/${id}`, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.code == "success") {
-              // Thông báo thành công và load lại trang
-              setNotificationInSession(data.code, data.message);
-              window.location.reload();
-            } else if (data.code == "error") {
-              // Thông báo lỗi
-              notify.error(data.message);
-            }
-          })
-          .catch((error) => {
-            console.error("Lỗi khi xóa chi nhánh:", error);
-            notify.error("Đã xảy ra lỗi trong quá trình xóa.");
-          });
-      }
-    });
-  });
-}
-
 const listButtonDeleteCustomer = document.querySelectorAll(
   ".inner-delete-customer"
 );
@@ -1449,71 +1394,10 @@ if (listButtonDelete) {
   });
 }
 
-// File: public/js/booking-service.js
-
-// --- XỬ LÝ XÓA VẮC XIN (Vaccine Single) ---
-const listButtonDeleteVaccine = document.querySelectorAll(
-  ".inner-delete-vaccine"
-);
-
-if (listButtonDeleteVaccine.length > 0) {
-  listButtonDeleteVaccine.forEach((button) => {
-    button.addEventListener("click", () => {
-      // 1. Lấy ID từ thuộc tính data-id
-      const id = button.getAttribute("data-id");
-
-      // 2. Hiện popup xác nhận (SweetAlert2)
-      Swal.fire({
-        title: "Bạn có chắc chắn muốn xóa?",
-        text: "Vắc xin này sẽ bị xóa khỏi danh sách!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#d33", // Màu đỏ cho nút xóa
-        cancelButtonColor: "#3085d6", // Màu xanh cho nút hủy
-        confirmButtonText: "Vẫn xóa",
-        cancelButtonText: "Hủy",
-      }).then((result) => {
-        // 3. Nếu người dùng bấm "Vẫn xóa"
-        if (result.isConfirmed) {
-          // Gọi API xóa xuống Backend
-          fetch(`/${pathAdmin}/manage-vaccine/single/list/delete/${id}`, {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          })
-            .then((res) => res.json())
-            .then((data) => {
-              if (data.code == "success") {
-                // Xóa thành công -> Lưu thông báo vào session & Reload trang
-                setNotificationInSession("success", data.message);
-                window.location.reload();
-              } else {
-                // Xóa thất bại (Vd: Vắc xin đã được sử dụng trong hóa đơn)
-                // Dùng hàm notify.error có sẵn của bạn hoặc Swal
-                if (typeof notify !== "undefined") {
-                  notify.error(data.message);
-                } else {
-                  Swal.fire("Lỗi!", data.message, "error");
-                }
-              }
-            })
-            .catch((error) => {
-              console.error("Lỗi khi xóa vắc xin:", error);
-              Swal.fire("Lỗi!", "Đã xảy ra lỗi hệ thống.", "error");
-            });
-        }
-      });
-    });
-  });
-}
 
 // --- Vaccine Edit Form ---
 const vaccineEditForm = document.querySelector("#form-edit-vaccine");
 if (vaccineEditForm) {
-  // Lấy ID và Path từ data-attribute trong HTML
-  const id = vaccineEditForm.getAttribute("data-id");
-  const path = vaccineEditForm.getAttribute("data-path");
 
   const validation = new JustValidate("#form-edit-vaccine", {
     errorFieldCssClass: "is-invalid",
@@ -1557,7 +1441,7 @@ if (vaccineEditForm) {
       const data = Object.fromEntries(formData.entries());
 
       // Gọi API cập nhật
-      fetch(`/${path}/manage-vaccine/single/list/edit/${id}`, {
+      fetch(`/${pathAdmin}/manage-vaccine/single/edit/${id}`, {
         method: "POST", // Hoặc PATCH tùy route bạn định nghĩa
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -1795,7 +1679,7 @@ if (packageEditForm) {
             } else {
               alert(data.message);
             }
-            window.location.href = `/${path}/manage-vaccine/package/list`;
+            window.location.reload();
           } else {
             if (typeof notify !== "undefined") {
               notify.error(data.message);
@@ -1812,53 +1696,6 @@ if (packageEditForm) {
 }
 // --- End Vaccine Package Edit Form ---
 
-// --- XỬ LÝ XÓA GÓI VẮC XIN (Vaccine Package) ---
-const listButtonDeletePackage = document.querySelectorAll(
-  ".btn-delete-package"
-);
-
-if (listButtonDeletePackage.length > 0) {
-  listButtonDeletePackage.forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.getAttribute("data-id");
-
-      Swal.fire({
-        title: "Bạn có chắc chắn muốn xóa?",
-        text: "Gói vắc xin này sẽ bị xóa vĩnh viễn!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#d33",
-        cancelButtonColor: "#3085d6",
-        confirmButtonText: "Vẫn xóa",
-        cancelButtonText: "Hủy",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          fetch(`/${pathAdmin}/manage-vaccine/package/delete/${id}`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-          })
-            .then((res) => res.json())
-            .then((data) => {
-              if (data.code == "success") {
-                setNotificationInSession("success", data.message);
-                window.location.reload();
-              } else {
-                if (typeof notify !== "undefined") {
-                  notify.error(data.message);
-                } else {
-                  Swal.fire("Không thể xóa!", data.message, "error");
-                }
-              }
-            })
-            .catch((error) => {
-              console.error("Lỗi:", error);
-              Swal.fire("Lỗi!", "Đã xảy ra lỗi hệ thống.", "error");
-            });
-        }
-      });
-    });
-  });
-}
 
 // Xử lý Phân trang (Pagination)
 const buttonsPagination = document.querySelectorAll("[button-pagination]");
@@ -1964,6 +1801,59 @@ if (filterKeywordInput) {
   if (currentValue) filterKeywordInput.value = currentValue;
 }
 
+const filterOriginSelect = document.querySelector("[filter-origin]");
+if (filterOriginSelect) {
+  const newURL = new URL(window.location.href);
+  filterOriginSelect.addEventListener("change", () => {
+    const value = filterOriginSelect.value;
+    if (value) {
+      newURL.searchParams.set("origin", value);
+    } else {
+      newURL.searchParams.delete("origin");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("origin");
+  if (currentValue) filterOriginSelect.value = currentValue;
+}
+
+const filterExpirationDateSelect = document.querySelector(
+  "[filter-expiration-date]"
+);
+if (filterExpirationDateSelect) {
+  const newURL = new URL(window.location.href);
+  filterExpirationDateSelect.addEventListener("change", () => {
+    const value = filterExpirationDateSelect.value;
+    if (value) {
+      newURL.searchParams.set("expiration_date", value);
+    } else {
+      newURL.searchParams.delete("expiration_date");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("expiration_date");
+  if (currentValue) filterExpirationDateSelect.value = currentValue;
+}
+
+const filterDiscountSelect = document.querySelector("[filter-discount]");
+if (filterDiscountSelect) {
+  const newURL = new URL(window.location.href);
+  filterDiscountSelect.addEventListener("change", () => {
+    const value = filterDiscountSelect.value;
+    if (value) {
+      newURL.searchParams.set("discount", value);
+    } else {
+      newURL.searchParams.delete("discount");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("discount");
+  if (currentValue) filterDiscountSelect.value = currentValue;
+}
+
 const filterMembershipSelect = document.querySelector(
   "[filter-membership-level]"
 );
@@ -2020,8 +1910,6 @@ function togglePeriodOption() {
     select.innerHTML = "";
   }
 }
-
-
 
 // 3. Gán event cho các control filter
 function initFilterEvents() {
@@ -2107,14 +1995,22 @@ function initFilterEvents() {
     }
 
     // Cập nhật URL mà không reload trang
+    // Cập nhật URL mà không reload trang
     window.history.replaceState(null, "", newURL.toString());
+
     // Lưu vị trí scroll hiện tại
     const currentScrollY = window.scrollY;
-    // Thay vì reload, gọi lại fetchDataAndRender để update data
-    fetchDataAndRenderForMembership().then(() => {
-      // Restore scroll position sau khi render xong
+
+    // [QUAN TRỌNG] Kiểm tra hàm nào tồn tại thì gọi hàm đó
+    if (typeof fetchDataAndRenderForMembership === "function") {
+      fetchDataAndRenderForMembership().then(() => {
+        window.scrollTo(0, currentScrollY);
+      });
+    } else if (typeof processData === "function") {
+      // Dành cho trang Báo cáo Doanh thu
+      processData();
       window.scrollTo(0, currentScrollY);
-    });
+    }
   }
 
   scopeRadios.forEach((radio) => {
@@ -2152,8 +2048,6 @@ function initFilterEvents() {
   }
 }
 
-
-
 // 4. Khởi tạo sau khi DOM sẵn sàng
 document.addEventListener("DOMContentLoaded", () => {
   // Ngăn browser tự động scroll về top khi reload
@@ -2164,5 +2058,11 @@ document.addEventListener("DOMContentLoaded", () => {
   toggleScope(); // cập nhật UI chi nhánh ban đầu
   togglePeriodOption(); // cập nhật UI kỳ ban đầu
   initFilterEvents(); // gán event cho filter
-  fetchDataAndRenderForMembership();
+
+  // [QUAN TRỌNG] Chỉ gọi hàm nếu nó tồn tại
+  if (typeof fetchDataAndRenderForMembership === "function") {
+    fetchDataAndRenderForMembership(); // Dành cho trang Quản lý Thành viên
+  } else if (typeof processData === "function") {
+    processData(); // Dành cho trang Báo cáo Doanh thu
+  }
 });

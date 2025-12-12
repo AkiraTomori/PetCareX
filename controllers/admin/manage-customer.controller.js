@@ -68,24 +68,29 @@ module.exports.handleDelete = async (req, res) => {
 module.exports.detailCustomer = async (req, res) => {
   try {
     const customerID = req.params.id;
+    let infoDetail = await customerModel.getDetailCustomerAccount(customerID);
 
-    const infoDetail = await customerModel.getDetailCustomerAccount(customerID);
-
+    // KIỂM TRA: Nếu không tìm thấy khách hàng (infoDetail là undefined)
     if (!infoDetail) {
-      return res.redirect("/admin/customers");
+      console.log("Không tìm thấy khách hàng ID:", customerID);
+      return res.json({
+        code: "error",
+        message: "Không tìm thấy khách hàng với ID đã cho.",
+      });
     }
 
-    // Format ngày sinh (Account)
+    // --- ĐOẠN CODE BÊN DƯỚI CHỈ CHẠY KHI infoDetail ĐÃ TỒN TẠI ---
+
+    // Format ngày sinh (nếu có)
     if (infoDetail.date_of_birth) {
       infoDetail.date_of_birth = moment(infoDetail.date_of_birth).format(
         "DD-MM-YYYY"
       );
     } else {
-      // [Tùy chọn] Gán giá trị mặc định nếu chưa có thông tin
       infoDetail.date_of_birth = "Chưa cập nhật";
     }
 
-    // Format ngày tạo (Account)
+    // Format ngày tạo (nếu có)
     if (infoDetail.created_at) {
       infoDetail.created_at = moment(infoDetail.created_at).format(
         "DD-MM-YYYY HH:mm:ss"
@@ -159,7 +164,7 @@ module.exports.getStatisticsAPI = async (req, res) => {
     const selectedPeriod = period || "all";
     const selectedPeriodValue = period_option ? parseInt(period_option) : null;
 
-    const data = await customerModel.getCustomerStatistics(
+    const data = await customerModel.getCustomerMembershipStatistics(
       selectedYear,
       selectedPeriod,
       selectedPeriodValue

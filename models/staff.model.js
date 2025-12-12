@@ -1,6 +1,88 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
+module.exports.getStaffPerformanceStatistics = async (
+  scope,
+  branch_id,
+  year,
+  period,
+  period_option
+) => {
+  try {
+    const db = await getDb();
+
+    // Chuyển đổi period sang PeriodType cho SP
+    let periodType;
+    if (period === "all") {
+      periodType = "year";
+    } else if (period === "quarter") {
+      periodType = "quarter";
+    } else if (period === "month") {
+      periodType = "month";
+    }
+
+    const result = await db
+      .request()
+      .input("BranchId", sql.VarChar(10), scope === "branch" ? branch_id : null)
+      .input("Year", sql.Int, year)
+      .input("PeriodType", sql.VarChar(20), periodType)
+      .input("PeriodValue", sql.Int, period_option)
+      .input("StaffId", sql.Int, null)
+      .execute("sp_GetStaffPerformance");
+
+    const staffList = result.recordset;
+
+    // Tính thống kê
+    const statistics = {
+      totalStaff: staffList.length,
+      totalInvoices: staffList.reduce((sum, s) => sum + (s.total_invoices || 0), 0),
+      totalExams: staffList.reduce((sum, s) => sum + (s.total_exams || 0), 0),
+      totalInoculations: staffList.reduce((sum, s) => sum + (s.total_inoculations || 0), 0),
+    };
+
+    // Top 5 nhân viên
+    const topStaff = [...staffList]
+      .sort((a, b) => {
+        const scoreA =
+          (a.total_invoices || 0) +
+          (a.total_exams || 0) +
+          (a.total_inoculations || 0) +
+          (a.avg_score || 0) * 10;
+        const scoreB =
+          (b.total_invoices || 0) +
+          (b.total_exams || 0) +
+          (b.total_inoculations || 0) +
+          (b.avg_score || 0) * 10;
+        return scoreB - scoreA;
+      })
+      .slice(0, 5);
+
+    return {
+      statistics,
+      staffList,
+      topStaff,
+    };
+  } catch (error) {
+    console.error("Lỗi khi lấy thống kê hiệu suất nhân viên:", error);
+    throw error;
+  }
+};
+
+module.exports.getAllStaff = async () => {
+  try {
+    const db = await getDb();
+    const result = await db.request().query(`
+      SELECT s.staff_id, s.full_name
+      FROM Staff s
+      ORDER BY s.full_name
+    `);
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi khi lấy danh sách nhân viên:", error);
+    throw error;
+  }
+};
+
 module.exports.findStaffPagination = async (page, limit, filters = {}) => {
   const db = await getDb();
 

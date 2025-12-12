@@ -43,15 +43,28 @@ module.exports.product = async (req, res) => {
 };
 
 module.exports.examine = async (req, res) => {
-  const allBranches = await branchModel.findAllBranch();
-  const allSpecies = await petModel.getAllSpecies();
-  const allExamsTypes = await petModel.getAllExamTypes();
-  res.render("client/pages/examine", {
-    pageTitle: "Đặt khám",
-    allBranches: allBranches,
-    allSpecies: allSpecies,
-    allExamsTypes: allExamsTypes,
-  });
+  try {
+    const allBranches = await branchModel.findActiveBranchesByService("SV01");
+    const allSpecies = await petModel.getAllSpecies();
+    const allExamsTypes = await petModel.getAllExamTypes();
+
+    // Lấy danh sách thú cưng của user hiện tại
+    let userPets = [];
+    if (req.infoUser && req.infoUser.customer_id) {
+      userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
+    }
+
+    res.render("client/pages/examine", {
+      pageTitle: "Đặt khám",
+      allBranches: allBranches,
+      allSpecies: allSpecies,
+      allExamsTypes: allExamsTypes,
+      userPets: userPets,
+    });
+  } catch (error) {
+    console.error("Error in examine:", error);
+    res.status(500).send("Lỗi khi tải trang đặt khám");
+  }
 };
 
 module.exports.postExamine = async (req, res) => {
@@ -61,8 +74,10 @@ module.exports.postExamine = async (req, res) => {
     const result = await bookingModel.createBookingExam(req.body, req.infoUser);
     console.log("Booking Result:", result);
     if (result) {
-      return res
-        .json({ code: "success", message: "Đặt lịch khám thành công!" });
+      return res.json({
+        code: "success",
+        message: "Đặt lịch khám thành công!",
+      });
     } else {
       return res.status(400).json({
         code: "error",

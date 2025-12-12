@@ -1,32 +1,25 @@
 module.exports.pathAdmin = "admin";
 
-module.exports.roles = [
+// EU, JP, KR, US, VN
+module.exports.origin = [
   {
-    label: "Quản lí dịch vụ",
-    value: "service_manager",
+    code: "EU",
+    name: "Châu Âu",
   },
   {
-    label: "Quản lí chi nhánh",
-    value: "branch_manager",
+    code: "JP",
+    name: "Nhật Bản",
   },
   {
-    label: "Bác sĩ thú y",
-    value: "vet",
+    code: "KR",
+    name: "Hàn Quốc",
   },
   {
-    label: "Thu ngân",
-    value: "cashier",
+    code: "US",
+    name: "Mỹ",
   },
   {
-    label: "Xóa danh mục",
-    value: "category-delete",
-  },
-  {
-    label: "Nhân viên bán hàng",
-    value: "sales_staff",
-  },
-  {
-    label: "Tiếp tân",
-    value: "receptionist",
+    code: "VN",
+    name: "Việt Nam",
   },
 ];

@@ -276,117 +276,6 @@ if (boxImages) {
 }
 // End Swiper Box Images
 
-// Zoom Box Images Main
-const boxImagesMain = document.querySelector(".box-images .inner-images-main");
-if (boxImagesMain) {
-  new Viewer(boxImagesMain);
-}
-// End Zoom Box Images Main
-
-// Box Tour Schedule
-const boxTourSchedule = document.querySelector(".box-tour-schedule");
-if (boxTourSchedule) {
-  new Viewer(boxTourSchedule);
-}
-// End Box Tour Schedule
-
-// Email Form
-const emailForm = document.querySelector("#email-form");
-if (emailForm) {
-  const validation = new JustValidate("#email-form");
-
-  validation
-    .addField("#email-input", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập email của bạn!",
-      },
-      {
-        rule: "email",
-        errorMessage: "Email không đúng định dạng!",
-      },
-    ])
-    .onSuccess((event) => {
-      const email = event.target.email.value;
-      console.log(email);
-    });
-}
-// End Email Form
-
-// Coupon Form
-const couponForm = document.querySelector("#coupon-form");
-if (couponForm) {
-  const validation = new JustValidate("#coupon-form");
-
-  validation.onSuccess((event) => {
-    const coupon = event.target.coupon.value;
-    console.log(coupon);
-  });
-}
-// End Email Form
-
-// Order Form
-const orderForm = document.querySelector("#order-form");
-if (orderForm) {
-  const validation = new JustValidate("#order-form");
-
-  validation
-    .addField("#full-name-input", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập họ tên!",
-      },
-      {
-        rule: "minLength",
-        value: 5,
-        errorMessage: "Họ tên phải có ít nhất 5 ký tự!",
-      },
-      {
-        rule: "maxLength",
-        value: 50,
-        errorMessage: "Họ tên không được vượt quá 50 ký tự!",
-      },
-    ])
-    .addField("#phone-input", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập số điện thoại!",
-      },
-      {
-        rule: "customRegexp",
-        value: /(84|0[3|5|7|8|9])+([0-9]{8})\b/g,
-        errorMessage: "Số điện thoại không đúng định dạng!",
-      },
-    ])
-    .onSuccess((event) => {
-      const fullName = event.target.fullName.value;
-      const phone = event.target.phone.value;
-      const note = event.target.note.value;
-      const method = event.target.method.value;
-
-      console.log(fullName);
-      console.log(phone);
-      console.log(note);
-      console.log(method);
-    });
-
-  // List Input Method
-  const listInputMethod = orderForm.querySelectorAll("input[name='method']");
-  const elementInfoBank = orderForm.querySelector(".inner-info-bank");
-
-  listInputMethod.forEach((inputMethod) => {
-    inputMethod.addEventListener("change", () => {
-      if (inputMethod.value == "bank") {
-        elementInfoBank.classList.add("active");
-      } else {
-        elementInfoBank.classList.remove("active");
-      }
-    });
-  });
-  // End List Input Method
-}
-// End Order Form
-
 document.addEventListener("DOMContentLoaded", function () {
   const elementIds = {
     branch: "branch-service-booking",
@@ -595,12 +484,7 @@ if (formExamine) {
         errorMessage: "Vui lòng chọn loại khám!",
       },
     ])
-    .addField("#petSpeciesSelect", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng chọn loài!",
-      },
-    ])
+
     .onSuccess((event) => {
       const branch = event.target["branch-service-booking"].value;
       const appointmentDate = event.target["date-service-booking"].value;
@@ -608,10 +492,9 @@ if (formExamine) {
       const doctorId = event.target["doctorId"].value;
       const fullName = event.target["fullName"].value;
       const phone = event.target["phone"].value;
-      const petName = event.target["petName"].value;
-      const petSpecies = event.target["petSpecies"].value;
       const symptoms = event.target["symptoms"].value;
       const serviceType = event.target["examType"].value;
+      const petId = event.target["petId"].value;
 
       const finalData = {
         branch: branch,
@@ -620,11 +503,10 @@ if (formExamine) {
         doctorId: doctorId,
         fullName: fullName,
         phone: phone,
-        petName: petName,
-        petSpecies: petSpecies,
         symptoms: symptoms,
         serviceType: serviceType,
         bookingType: "exam",
+        petId: petId,
       };
 
       console.log(finalData);
@@ -639,7 +521,6 @@ if (formExamine) {
         .then((response) => response.json())
         .then((data) => {
           if (data.code == "success") {
-            console.log("Đặt lịch khám thành công");
             setNotificationInSession("success", data.message);
             window.location.reload();
           } else {
@@ -687,6 +568,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const errorLabels = form.querySelectorAll(".just-validate-error-label");
         errorLabels.forEach((label) => label.remove());
+      }
+    });
+  }
+
+  const addPetModalEl = document.getElementById("addPetModal");
+  if (addPetModalEl) {
+    addPetModalEl.addEventListener("hidden.bs.modal", function () {
+      const form = document.getElementById("addPetForm"); // <-- đúng
+      if (form) {
+        form.reset();
+        form
+          .querySelectorAll(".just-validate-error-field")
+          .forEach((input) =>
+            input.classList.remove("just-validate-error-field")
+          );
+        form
+          .querySelectorAll(".just-validate-error-label")
+          .forEach((label) => label.remove());
+      }
+    });
+  }
+  const editPetModalEl = document.getElementById("editPetModal");
+  if (editPetModalEl) {
+    editPetModalEl.addEventListener("hidden.bs.modal", function () {
+      const form = document.getElementById("editPetForm"); // <-- đúng
+      if (form) {
+        form.reset();
+        form
+          .querySelectorAll(".just-validate-error-field")
+          .forEach((input) =>
+            input.classList.remove("just-validate-error-field")
+          );
+        form
+          .querySelectorAll(".just-validate-error-label")
+          .forEach((label) => label.remove());
       }
     });
   }
@@ -847,7 +763,6 @@ if (editProfileForm) {
         gender: gender,
       };
 
-
       fetch("/profile/edit", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -863,4 +778,165 @@ if (editProfileForm) {
           }
         });
     });
+}
+
+const addPetForm = document.querySelector("#addPetForm");
+if (addPetForm) {
+  const validation = new JustValidate("#addPetForm");
+
+  validation
+    .addField("#petName", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập tên thú cưng!",
+      },
+      {
+        rule: "minLength",
+        value: 2,
+        errorMessage: "Tên thú cưng phải có ít nhất 2 ký tự!",
+      },
+    ])
+    .addField("#speciesId", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn loài thú cưng!",
+      },
+    ])
+    .addField("#gender", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn giới tính thú cưng!",
+      },
+    ])
+    .onSuccess((event) => {
+      const petName = event.target.petName.value;
+      const species = event.target.speciesId.value;
+      const breed = event.target.breed.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+      const healthCondition = event.target.healthCondition.value;
+      const petData = {
+        pet_name: petName,
+        species_id: species,
+        breed: breed,
+        date_of_birth: dob,
+        gender: gender,
+        health_condition: healthCondition,
+      };
+
+      fetch("/profile/pet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(petData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code === "success") {
+            setNotificationInSession("success", data.message);
+            window.location.href = "/profile/pet";
+          } else {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+
+const editPetForm = document.querySelector("#editPetForm");
+
+if (editPetForm) {
+  console.log("Edit pet form found");
+  const validation = new JustValidate("#editPetForm");
+
+  validation
+    .addField("#editPetName", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng nhập tên thú cưng!",
+      },
+      {
+        rule: "minLength",
+        value: 2,
+        errorMessage: "Tên thú cưng phải có ít nhất 2 ký tự!",
+      },
+    ])
+    .addField("#editSpeciesId", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn loài thú cưng!",
+      },
+    ])
+    .addField("#editGender", [
+      {
+        rule: "required",
+        errorMessage: "Vui lòng chọn giới tính thú cưng!",
+      },
+    ])
+    .onSuccess((event) => {
+      const petId = event.target.petId.value;
+      const petName = event.target.petName.value;
+      const species = event.target.speciesId.value;
+      const breed = event.target.breed.value;
+      const dob = event.target.dob.value;
+      const gender = event.target.gender.value;
+      const healthCondition = event.target.healthCondition.value;
+      const petData = {
+        pet_id: petId,
+        pet_name: petName,
+        species_id: species,
+        breed: breed,
+        date_of_birth: dob,
+        gender: gender,
+        health_condition: healthCondition,
+      };
+      console.log(petData);
+      fetch(`/profile/pet/edit/${petId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(petData),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.code === "success") {
+            setNotificationInSession("success", data.message);
+            window.location.href = "/profile/pet";
+          } else {
+            notify.error(data.message);
+          }
+        });
+    });
+}
+
+const listButtonDelete = document.querySelectorAll("[button-delete]");
+if (listButtonDelete) {
+  listButtonDelete.forEach((button) => {
+    button.addEventListener("click", () => {
+      const dataApi = button.getAttribute("data-api");
+      console.log(dataApi);
+      Swal.fire({
+        title: "Bạn có chắc muốn xóa bản ghi này?",
+        text: "Hành động này sẽ không được khôi phục được",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Vẫn xóa",
+        cancelButtonText: "Không xóa",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(dataApi, {
+            method: "DELETE",
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.code == "success") {
+                setNotificationInSession(data.code, data.message);
+                window.location.reload();
+              } else {
+                notify.error(data.message);
+              }
+            });
+        }
+      });
+    });
+  });
 }

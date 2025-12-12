@@ -6,13 +6,13 @@ block main
   //- Thanh action phía trên
   .section-5
     .inner-wrap
-      form.inner-search(method="GET" action=`/${pathAdmin}/manage/product/medicine/list`)
+      form.inner-search(method="GET" action=`/${pathAdmin}/manage-product/medicine/list`)
         <i class="fa-solid fa-magnifying-glass"></i>
         input(type="text" name="keyword" placeholder="Tìm kiếm theo tên thuốc..." value=keyword)
         button(type="submit" style="display:none")
 
       .inner-button-create
-        a(href=`/${pathAdmin}/manage/product/medicine/create`) +Tạo mới thuốc
+        a(href=`/${pathAdmin}/manage-product/medicine/create`) +Tạo mới thuốc
 
   //- Bảng danh sách thuốc
   .section-6
@@ -47,18 +47,13 @@ block main
                 td #{item.expiry_date ? new Date(item.expiry_date).toLocaleDateString('vi-VN') : 'N/A'}
                 td
                   .inner-buttons
-                    a.inner-edit(href=`/${pathAdmin}/manage/product/medicine/edit/${item.product_id}`)
+                    a.inner-edit(href=`/${pathAdmin}/manage-product/medicine/edit/${item.product_id}`)
                       <i class="fa-regular fa-pen-to-square"></i> Sửa
                     button.inner-delete(type="button" data-id=item.product_id)
                       <i class="fa-regular fa-trash-can"></i> Xóa
           else
             tr
               td(colspan="11") Không có thuốc nào trong hệ thống.
-
-  //- Quay lại trang chọn loại sản phẩm
-  .section-7
-    .inner-back
-      a(href=`/${pathAdmin}/manage/product`) ← Quay lại chọn loại sản phẩm
 
 block script
   script.
@@ -93,7 +88,7 @@ block script
         
         if (result.isConfirmed) {
           try {
-            const response = await fetch(`/#{pathAdmin}/manage/product/delete/${productId}`, {
+            const response = await fetch(`/#{pathAdmin}/manage-product/delete/${productId}`, {
               method: 'DELETE',
               headers: {
                 'Content-Type': 'application/json'

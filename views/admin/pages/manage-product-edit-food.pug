@@ -5,7 +5,7 @@ block main
   h1.box-title Chỉnh sửa thức ăn
 
   .section-8
-    form(method="POST" action=`/${pathAdmin}/manage/product/food/edit/${product.product_id}`)
+    form(method="POST" action=`/${pathAdmin}/manage-product/food/edit/${product.product_id}`)
       .inner-group
         label(class="inner-label" for="product_name") Tên thức ăn
         input(type="text" id="product_name" name="product_name" value=product.product_name required)
@@ -42,4 +42,4 @@ block main
       .inner-button.inner-two-col
         button(type="submit") Cập nhật
     .inner-back
-      a(href=`/${pathAdmin}/manage/product/food/list`) Quay lại danh sách thức ăn
+      a(href=`/${pathAdmin}/manage-product/food/list`) Quay lại danh sách thức ăn

@@ -4,6 +4,63 @@ GO
 ------------------------------------------------------------
 -- 1. Lấy danh sách vắc xin (Phân trang)
 ------------------------------------------------------------
+CREATE OR ALTER PROCEDURE sp_GetVaccinePagination
+    @Page INT,
+    @Limit INT,
+    @SearchText NVARCHAR(100) = NULL,
+    @Origin NVARCHAR(50) = NULL,       -- Lọc theo xuất xứ
+    @ExpirationStatus VARCHAR(20) = NULL -- 'valid' hoặc 'expired'
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
+    DECLARE @CurrentDate DATE = GETDATE(); -- Lấy ngày hiện tại
+
+    ;WITH FilteredVaccines AS (
+        SELECT 
+            vaccine_id, 
+            vaccine_name, 
+            origin, 
+            vaccine_dosage, 
+            entry_date, 
+            expiry_date, 
+            unit_price
+        FROM Vaccine
+        WHERE 
+            -- 1. Lọc theo từ khóa (Tên vắc xin)
+            (@SearchText IS NULL OR vaccine_name LIKE N'%' + @SearchText + '%')
+            
+            -- 2. Lọc theo xuất xứ
+            AND (@Origin IS NULL OR @Origin = '' OR origin = @Origin)
+            
+            -- 3. Lọc theo hạn sử dụng
+            AND (
+                @ExpirationStatus IS NULL OR @ExpirationStatus = ''
+                OR (@ExpirationStatus = 'valid' AND expiry_date >= @CurrentDate) -- Còn hạn
+                OR (@ExpirationStatus = 'expired' AND expiry_date < @CurrentDate) -- Hết hạn
+            )
+    )
+
+    SELECT * FROM (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY entry_date DESC) AS RowNum
+        FROM FilteredVaccines
+    ) AS SubQuery
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
+
+    SELECT COUNT(*) AS Total
+    FROM Vaccine
+    WHERE 
+        (@SearchText IS NULL OR vaccine_name LIKE N'%' + @SearchText + '%')
+        AND (@Origin IS NULL OR @Origin = '' OR origin = @Origin)
+        AND (
+            @ExpirationStatus IS NULL OR @ExpirationStatus = ''
+            OR (@ExpirationStatus = 'valid' AND expiry_date >= @CurrentDate)
+            OR (@ExpirationStatus = 'expired' AND expiry_date < @CurrentDate)
+        );
+END;
+
+go
 CREATE OR ALTER PROCEDURE sp_GetVaccineList
     @Offset INT,
     @Limit INT
@@ -120,35 +177,38 @@ GO
 GO
 CREATE OR ALTER PROCEDURE sp_CreateVaccinePackage
     @PackageName NVARCHAR(50),
-    @Discount DECIMAL(4, 2)
--- VD: 0.10 cho 10%
+    @Discount DECIMAL(4, 2) -- VD: 0.10 cho 10%
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @NewID VARCHAR(10);
-    DECLARE @MaxID INT;
+    DECLARE @LastID VARCHAR(50);
+    DECLARE @NewID VARCHAR(50);
 
-    -- Lấy số lớn nhất từ các ID hiện tại (Giả sử định dạng VP + số)
-    SELECT @MaxID = MAX(CAST(SUBSTRING(vaccine_package_id, 3, LEN(vaccine_package_id)) AS INT))
-    FROM VaccinePackage;
+    SELECT TOP 1 @LastID = vaccine_package_id
+    FROM VaccinePackage
+    ORDER BY LEN(vaccine_package_id) DESC, vaccine_package_id DESC;
 
-    IF @MaxID IS NULL SET @MaxID = 0;
+    IF @LastID IS NULL
+    BEGIN
+        -- Trường hợp bảng chưa có dữ liệu, khởi tạo ID đầu tiên
+        SET @NewID = 'PK001'; 
+    END
+    ELSE
+    BEGIN
+        SET @NewID = dbo.fn_GetNextAutoID(@LastID);
+    END
 
-    -- Tạo ID mới (VP + Số tăng dần)
-    SET @NewID = 'VP0' + CAST(@MaxID + 1 AS VARCHAR(10));
-
-    -- Insert
+    -- 3. Insert dữ liệu
     INSERT INTO VaccinePackage
         (vaccine_package_id, vaccine_package_name, vaccine_package_discount)
     VALUES
         (@NewID, @PackageName, @Discount);
 
-    -- Trả về ID vừa tạo
+    -- 4. Trả về ID vừa tạo
     SELECT @NewID AS new_package_id;
 END;
 GO
-
 
 GO
 CREATE OR ALTER PROCEDURE sp_AddVaccineToPackage
@@ -242,23 +302,52 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetVaccinePackageList
-    @Offset INT,
-    @Limit INT
+    @Page INT,
+    @Limit INT,
+    @SearchText NVARCHAR(100) = NULL,
+    @DiscountRange VARCHAR(20) = NULL -- 'low', 'medium', 'high'
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Bảng 1: Danh sách gói tiêm (Có phân trang)
-    SELECT 
-        vaccine_package_id,
-        vaccine_package_name,
-        vaccine_package_discount
-    FROM VaccinePackage
-    ORDER BY vaccine_package_id ASC
-    OFFSET @Offset ROWS 
-    FETCH NEXT @Limit ROWS ONLY;
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
 
-    -- Bảng 2: Tổng số lượng gói (Để tính total pages)
-    SELECT COUNT(*) AS Total FROM VaccinePackage;
+    ;WITH FilteredPackages AS (
+        SELECT 
+            vaccine_package_id,
+            vaccine_package_name,
+            vaccine_package_discount
+        FROM VaccinePackage
+        WHERE 
+            -- 1. Tìm kiếm theo tên gói
+            (@SearchText IS NULL OR vaccine_package_name LIKE N'%' + @SearchText + '%')
+            
+            -- 2. Lọc theo mức giảm giá
+            AND (
+                @DiscountRange IS NULL OR @DiscountRange = ''
+                OR (@DiscountRange = 'low'    AND vaccine_package_discount < 0.05)           -- Dưới 5%
+                OR (@DiscountRange = 'medium' AND vaccine_package_discount >= 0.05 AND vaccine_package_discount <= 0.10) -- 5% - 10%
+                OR (@DiscountRange = 'high'   AND vaccine_package_discount > 0.10)           -- Trên 10%
+            )
+    )
+
+    -- Result Set 1: Danh sách gói tiêm (Phân trang)
+    SELECT * FROM (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY vaccine_package_id ASC) AS RowNum
+        FROM FilteredPackages
+    ) AS SubQuery
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
+
+    -- Result Set 2: Tổng số lượng (Để tính phân trang)
+    SELECT COUNT(*) AS Total
+    FROM VaccinePackage
+    WHERE 
+        (@SearchText IS NULL OR vaccine_package_name LIKE N'%' + @SearchText + '%')
+        AND (
+            @DiscountRange IS NULL OR @DiscountRange = ''
+            OR (@DiscountRange = 'low'    AND vaccine_package_discount < 0.05)
+            OR (@DiscountRange = 'medium' AND vaccine_package_discount >= 0.05 AND vaccine_package_discount <= 0.10)
+            OR (@DiscountRange = 'high'   AND vaccine_package_discount > 0.10)
+        );
 END;
 GO

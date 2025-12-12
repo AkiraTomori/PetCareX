@@ -46,7 +46,9 @@ module.exports.createPost = async (req, res) => {
 module.exports.edit = async (req, res) => {
   const { id } = req.params;
   const existedBranch = await branchModel.findBranchWithID(id);
-  existedBranch.open_time = moment.utc(existedBranch.open_time).format("HH:mm:ss");
+  existedBranch.open_time = moment
+    .utc(existedBranch.open_time)
+    .format("HH:mm:ss");
   existedBranch.close_time = moment
     .utc(existedBranch.close_time)
     .format("HH:mm:ss");
@@ -59,13 +61,11 @@ module.exports.edit = async (req, res) => {
 module.exports.editPatch = async (req, res) => {
   try {
     const { id } = req.params;
+
     const result = await branchModel.updateBranch(id, req.body);
 
-    if (!result) {
-      return res.json({
-        code: "error",
-        message: "Bản ghi không hợp lệ",
-      });
+    if (result && req.body.branch_status === "inactive") {
+      await branchModel.closeAllTransfers(id);
     }
 
     res.json({
@@ -73,33 +73,7 @@ module.exports.editPatch = async (req, res) => {
       message: "Cập nhật thành công",
     });
   } catch (error) {
-    res.json({
-      code: "error",
-      message: "Bản ghi không hợp lệ",
-    });
-  }
-};
-
-module.exports.handleDelete = async (req, res) => {
-  try {
-    const branchID = req.params.id;
-
-    if (!branchID || isNaN(parseInt(branchID))) {
-      return res.json({
-        code: "error",
-        message: "ID dịch vụ không hợp lệ.",
-      });
-    }
-
-    const id = parseInt(branchID);
-    await branchModel.deleteBranchService(id);
-    await branchModel.deleteBranch(id);
-
-    res.json({
-      code: "success",
-      message: "Xóa dịch vụ thành công!",
-    });
-  } catch (error) {
+    console.error(error);
     res.json({
       code: "error",
       message: "Bản ghi không hợp lệ",

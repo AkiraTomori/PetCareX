@@ -7,6 +7,10 @@ nav.sider
     li 
       a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-dollar-sign"></i> Quản lý doanh thu
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+    li 
+      a(href=`/${pathAdmin}/staff-performance`) <i class="fa-solid fa-chart-line"></i> Quản lí hiệu suất nhân viên
+    li 
+      a(href=`/${pathAdmin}/customer-statistics`) <i class="fa-chart-column"></i> Thống kê khách hàng
     li
       a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-store"></i> Quản lí chi nhánh
     //- if staffInfo.role_code == "ADMIN"
@@ -20,19 +24,19 @@ nav.sider
         <i class="fa-solid fa-chevron-down arrow-icon"></i>
       ul.submenu
         li
-          a(href=`/${pathAdmin}/manage/product/food/list`) 
+          a(href=`/${pathAdmin}/manage-product/food/list`) 
             <i class="fa-solid fa-utensils"></i> Quản lý thức ăn
         li
-          a(href=`/${pathAdmin}/manage/product/medicine/list`) 
+          a(href=`/${pathAdmin}/manage-product/medicine/list`) 
             <i class="fa-solid fa-pills"></i> Quản lý thuốc
         li 
-          a(href=`/${pathAdmin}/manage/product/accessory/list`) 
+          a(href=`/${pathAdmin}/manage-product/accessory/list`) 
             <i class="fa-solid fa-ring"></i> Quản lý phụ kiện
 
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li.has-submenu
       a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-syringe"></i> Quản lý vắc xin 
+        <i class="fa-solid fa-syringe"></i> Quản lý vắc xin
         <i class="fa-solid fa-chevron-down arrow-icon"></i>
       ul.submenu
         li

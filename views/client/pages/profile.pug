@@ -97,38 +97,7 @@ block main
                         <i class="fa-solid fa-cake-candles"></i> Ngày sinh
                       .info-value #{infoUser.date_of_birth || 'Chưa cập nhật'}
               //- Thống kê hoạt động
-              .info-card
-                h5.card-title
-                  <i class="fa-solid fa-chart-line"></i> Thống kê hoạt động
-                .row
-                  .col-md-3
-                    .stat-item
-                      .stat-icon.bg-primary
-                        <i class="fa-solid fa-shopping-cart"></i>
-                      .stat-info
-                        .stat-value #{infoUser.order_count || 0}
-                        .stat-label Đơn hàng
-                  .col-md-3
-                    .stat-item
-                      .stat-icon.bg-success
-                        <i class="fa-solid fa-money-bill-wave"></i>
-                      .stat-info
-                        .stat-value #{(infoUser.total_spent || 0).toLocaleString('vi-VN')}đ
-                        .stat-label Tổng chi tiêu
-                  .col-md-3
-                    .stat-item
-                      .stat-icon.bg-info
-                        <i class="fa-solid fa-paw"></i>
-                      .stat-info
-                        .stat-value #{infoUser.pet_count || 0}
-                        .stat-label Thú cưng
-                  .col-md-3
-                    .stat-item
-                      .stat-icon.bg-warning
-                        <i class="fa-solid fa-star"></i>
-                      .stat-info
-                        .stat-value #{infoUser.rating || 0}/5
-                        .stat-label Đánh giá
+              
 
     else
       .container.mt-5

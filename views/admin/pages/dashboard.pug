@@ -1,93 +1,108 @@
 extends ../layouts/default.pug
 
-
-
 block main
-  h1.box-title Tổng quan
+  .container-fluid
+    .row
+      .col-12
+        h1.mb-4 Tổng quan Quản lý Hệ thống PetCare
 
-  //- Section 1
-  .section-1
-    .inner-item
-      .inner-icon
-        img(src="/admin/assets/images/section-1-icon-1.svg")
-      .inner-content
-        .inner-title Người dùng
-        .inner-number 1.200
-    .inner-item
-      .inner-icon
-        img(src="/admin/assets/images/section-1-icon-2.svg")
-      .inner-content
-        .inner-title Đơn hàng
-        .inner-number 3.600
-    .inner-item
-      .inner-icon
-        img(src="/admin/assets/images/section-1-icon-3.svg")
-      .inner-content
-        .inner-title Doanh thu
-        .inner-number 300.000.000đ
-  //- End Section 1
 
-  //- Section 2
-  .section-2
-    .inner-head
-      h2.inner-title Biểu đồ doanh thu
-      .inner-filter
-        input(
-          type="month"
-          name=""
-        )
-    .inner-chart
-      canvas(id="revenue-chart")
-  //- End Section 2
+          
 
-  //- Section 3
-  .section-3
-    h2.inner-title Đơn hàng mới
-    .table-1
-      table
-        thead
-          tr
-            th Mã
-            th Thông tin khách
-            th Danh sách tour
-            th Thanh toán
-            th Trạng thái
-            th.inner-text-right Ngày đặt
-        tbody
-          tr
-            td
-              .inner-code OD000001
-            td
-              .inner-text Họ tên: Lê Văn A
-              .inner-text SĐT: 0123456789
-              .inner-text Ghi chú: Test...
-            td
-              .inner-item
-                .inner-image
-                  img(src="/admin/assets/images/tour-1.jpg", alt="Tour Hạ Long")
-                .inner-content
-                  .inner-name Tour Hạ Long
-                  .inner-quantity Người lớn: 3 x 1.500.000đ
-                  .inner-quantity Trẻ em: 2 x 1.300.000đ
-                  .inner-quantity Em bé: 2 x 1.000.000đ
-              .inner-item
-                .inner-image
-                  img(src="/admin/assets/images/tour-1.jpg", alt="Tour Hạ Long")
-                .inner-content
-                  .inner-name Tour Hạ Long
-                  .inner-quantity Người lớn: 3 x 1.500.000đ
-                  .inner-quantity Trẻ em: 2 x 1.300.000đ
-                  .inner-quantity Em bé: 2 x 1.000.000đ
-            td
-              .inner-text Tổng tiền: 10.000.000đ
-              .inner-text Giảm: 400.000đ
-              .inner-text Mã giảm: TOURMUAHE2024
-              .inner-text Thanh toán: 9.600.000đ
-              .inner-text PTTT: Ví Momo
-              .inner-text TTTT: Đã thanh toán
-            td
-              .badge.badge-orange Khởi tạo
-            td.inner-text-right
-              .inner-text 16:20
-              .inner-text 01/01/2024
-  //- End Section 3
+    //- Section 3: Các tác vụ Quản lý Chính
+    .row.mb-5
+      .col-12
+        .card.shadow
+          .card-header.bg-info.text-white
+            h3.card-title.mb-0
+              i.fas.fa-tasks.me-2
+              | Các Tác vụ Quản lý Chính
+          .card-body
+            .row
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-user-cog.fa-3x.text-primary
+                    h5.card-title Quản lý Khách hàng
+                    p.card-text Quản lý thông tin khách hàng, lịch sử dịch vụ, phản hồi và chăm sóc khách hàng.
+                    a.btn.btn-primary(href="/admin/manage-customer") Xem chi tiết
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-calendar-check.fa-3x.text-success
+                    h5.card-title Quản lý Đặt lịch
+                    p.card-text Xử lý đặt lịch khám, tiêm phòng, theo dõi và quản lý lịch trình.
+                    a.btn.btn-success(href="/admin/order") Xem chi tiết
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-boxes.fa-3x.text-warning
+                    h5.card-title Quản lý Sản phẩm
+                    p.card-text Quản lý kho hàng, sản phẩm, đơn hàng và nhà cung cấp.
+                    a.btn.btn-warning(href="/admin/manage-product") Xem chi tiết
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-syringe.fa-3x.text-danger
+                    h5.card-title Quản lý Vaccine
+                    p.card-text Quản lý vaccine, gói tiêm, nhập kho và theo dõi hạn sử dụng.
+                    a.btn.btn-danger(href="/admin/manage-vaccine") Xem chi tiết
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-users.fa-3x.text-info
+                    h5.card-title Quản lý Nhân viên
+                    p.card-text Quản lý thông tin nhân viên, phân quyền và hiệu suất làm việc.
+                    a.btn.btn-info(href="/admin/staff") Xem chi tiết
+              .col-md-4.mb-3
+                .card.h-100
+                  .card-body
+                    .text-center.mb-3
+                      i.fas.fa-chart-line.fa-3x.text-secondary
+                    h5.card-title Báo cáo & Thống kê
+                    p.card-text Phân tích dữ liệu, báo cáo doanh thu và hiệu suất hệ thống.
+                    a.btn.btn-secondary(href="/admin/revenue") Xem chi tiết
+
+    //- Section 4: Hướng dẫn Sử dụng
+    .row
+      .col-12
+        .card.shadow
+          .card-header.bg-warning.text-dark
+            h3.card-title.mb-0
+              i.fas.fa-question-circle.me-2
+              | Hướng dẫn Sử dụng
+          .card-body
+            .accordion#accordionExample
+              .accordion-item
+                .accordion-header
+                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseOne')
+                    | Cách thêm khách hàng mới
+                .accordion-collapse.collapse(id='collapseOne')
+                  .accordion-body
+                    | 1. Truy cập menu "Quản lý Khách hàng" > "Thêm mới".<br>
+                    | 2. Điền đầy đủ thông tin: Họ tên, SĐT, Email, Địa chỉ.<br>
+                    | 3. Chọn thú cưng và lưu thông tin.
+              .accordion-item
+                .accordion-header
+                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseTwo')
+                    | Cách xử lý đơn hàng
+                .accordion-collapse.collapse(id='collapseTwo')
+                  .accordion-body
+                    | 1. Kiểm tra đơn hàng mới trong "Quản lý Đặt lịch".<br>
+                    | 2. Xác nhận thông tin và cập nhật trạng thái.<br>
+                    | 3. Theo dõi tiến độ và thông báo cho khách hàng.
+              .accordion-item
+                .accordion-header
+                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseThree')
+                    | Báo cáo doanh thu
+                .accordion-collapse.collapse(id='collapseThree')
+                  .accordion-body
+                    | 1. Vào "Báo cáo & Thống kê" > "Doanh thu".<br>
+                    | 2. Chọn khoảng thời gian và lọc theo chi nhánh.<br>
+                    | 3. Xuất báo cáo PDF hoặc Excel.
+          

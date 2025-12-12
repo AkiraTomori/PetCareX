@@ -11,33 +11,17 @@ block main
       .inner-item
         select
           option(value="") Trạng thái
-          option(value="") Hoạt động
-          option(value="") Tạm dừng
-      .inner-item
-        select
-          option(value="") Người tạo
-          option(value="") Lê Văn A
-          option(value="") Lê Văn B
-      .inner-item.inner-date
-        input(type="date")
-        span -
-        input(type="date")
-      .inner-item.inner-reset
+          option(value="active") Hoạt động
+          option(value="inactive") Tạm dừng
+
+
+      .inner-item.inner-reset(button-reset)
         <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
   //- End Section 4
 
   //- Section 5
   .section-5
     .inner-wrap
-      .inner-change-status
-        .inner-item
-          select
-            option(value="") -- Hành động --
-            option(value="") Hoạt động
-            option(value="") Dừng hoạt động
-            option(value="") Xóa
-        .inner-item
-          button Áp dụng
       .inner-search
         <i class="fa-solid fa-magnifying-glass"></i>
         input(type="text" placeholder="Tìm kiếm")
@@ -76,6 +60,5 @@ block main
                 .inner-buttons
                   a(href=`/${pathAdmin}/branch/edit/${item.branch_id}` class="inner-edit") 
                    <i class="fa-regular fa-pen-to-square"></i>
-                  button(class="inner-delete-branch" data-id=`${item.branch_id}`) <i class="fa-regular fa-trash-can"></i>
            
   //- End Section 6

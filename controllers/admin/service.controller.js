@@ -66,12 +66,15 @@ module.exports.editPatch = async (req, res) => {
 
     await serviceModel.updateService(id, req.body);
 
-    await serviceModel.deleteBranchService(id);
-    if (Array.isArray(branches) && branches.length > 0) {
-      for (const branchId of branches) {
-        await serviceModel.insertBranchService(id, branchId);
+    if(req.body.service_status === 'active'){
+      await serviceModel.deleteBranchService(id);
+      if (Array.isArray(branches) && branches.length > 0) {
+        for (const branchId of branches) {
+          await serviceModel.insertBranchService(id, branchId);
+        }
       }
     }
+
 
     res.json({
       code: "success",

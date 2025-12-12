@@ -11,5 +11,4 @@ route.get("/edit/:id", branchController.edit);
 
 route.patch("/edit/:id", branchController.editPatch);
 
-route.delete("/delete/:id", branchController.handleDelete)
 module.exports = route;

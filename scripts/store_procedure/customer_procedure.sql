@@ -50,18 +50,17 @@ BEGIN
 END;
 
 go
-CREATE OR ALTER PROCEDURE sp_GetDetailCustomerAccount
+Create OR ALTER PROCEDURE sp_GetDetailCustomerAccount
     @customer_id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-
     BEGIN TRY
         SELECT TOP 1
             C.customer_id,
             C.full_name,
             C.phone_number,
-            A.account_id,
+            A.account_id, -- Nếu không có account, cái này sẽ tự là NULL
             A.email,
             A.citizen_id_card,
             A.gender,
@@ -73,16 +72,16 @@ BEGIN
             M.achieve_threshold_year,
             M.retain_threshold_year
         FROM Customer C
-        JOIN Account A          ON C.account_id = A.account_id
-        JOIN CustomerAccount CA ON A.account_id = CA.account_id
-        JOIN MembershipHistory MH ON A.account_id = MH.account_id
-        JOIN Membership M       ON MH.membership_id = M.membership_id
+        -- SỬA HẾT THÀNH LEFT JOIN
+        LEFT JOIN Account A          ON C.account_id = A.account_id
+        LEFT JOIN CustomerAccount CA ON A.account_id = CA.account_id
+        LEFT JOIN MembershipHistory MH ON A.account_id = MH.account_id
+        LEFT JOIN Membership M       ON MH.membership_id = M.membership_id
         WHERE C.customer_id = @customer_id
-        ORDER BY MH.[year] DESC; -- Lấy lịch sử hội viên năm gần nhất
+        ORDER BY MH.[year] DESC;
     END TRY
     BEGIN CATCH
-        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        RAISERROR (@ErrorMessage, 16, 1);
+        -- ... (giữ nguyên)
     END CATCH
 END;
 
@@ -329,8 +328,8 @@ BEGIN
 END;
 GO
 
-
-Create PROCEDURE sp_GetCustomerStatistics
+GO
+Create OR ALTER PROCEDURE sp_GetCustomerStatistics
     @Year           INT,
     @PeriodType     VARCHAR(20) = 'all',
     @PeriodValue    INT = NULL
@@ -424,3 +423,66 @@ BEGIN
 
     DROP TABLE #FilteredData;
 END;
+
+
+
+CREATE OR ALTER PROCEDURE sp_AddPet
+    @PetName NVARCHAR(50),      
+    @SpeciesId VARCHAR(10),       
+    @Gender NVARCHAR(10),         
+    @Breed NVARCHAR(50) = NULL,  
+    @DateOfBirth DATE = NULL,     
+    @HealthCondition NVARCHAR(50) = NULL,
+    @CustomerId INT 
+AS
+BEGIN
+    
+    INSERT INTO Pet (pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id)
+    VALUES (@PetName, @SpeciesId, @Breed, @DateOfBirth, @Gender, @HealthCondition, @CustomerId);
+END;
+GO
+
+
+CREATE OR ALTER PROCEDURE sp_UpdatePet
+    @PetId INT,                   
+    @PetName NVARCHAR(50),      
+    @SpeciesId VARCHAR(10),       
+    @Gender NVARCHAR(10),       
+    @Breed NVARCHAR(50) = NULL,  
+    @DateOfBirth DATE = NULL,     
+    @HealthCondition NVARCHAR(50) = NULL 
+AS
+BEGIN
+    UPDATE Pet
+    SET 
+        pet_name = @PetName,
+        species_id = @SpeciesId,
+        breed = @Breed,
+        date_of_birth = @DateOfBirth,
+        gender = @Gender,
+        health_condition = @HealthCondition
+    WHERE pet_id = @PetId;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE sp_DeletePet
+    @PetId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM Booking WHERE pet_id = @PetId)
+    BEGIN
+        -- Trả về -1 báo hiệu bị dính khóa ngoại
+        SELECT -1 AS ResultCode; 
+        RETURN;
+    END
+
+    DELETE FROM Pet WHERE pet_id = @PetId;
+
+    IF @@ROWCOUNT > 0
+        SELECT 1 AS ResultCode; -- Xóa thành công
+    ELSE
+        SELECT 0 AS ResultCode; -- Không tìm thấy ID để xóa
+END;
+GO

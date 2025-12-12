@@ -45,34 +45,37 @@ block main
         data-aos="fade-up"
         )
         // Dịch vụ 1: Khám bệnh
-        .product-item
-          a(href="/service/examine") 
-            .inner-image 
-              img(src="/assets/images/section5_img1.jpg", alt="Khám bệnh")
-            .inner-content 
-              h3.inner-title Khám bệnh
-              p.inner-desc Dịch vụ khám sức khỏe tổng quát, chẩn đoán và điều trị bệnh lý chuyên sâu.
+        if services.Exam == 'active'
+          .product-item
+            a(href="/service/examine") 
+              .inner-image 
+                img(src="/assets/images/section5_img1.jpg", alt="Khám bệnh")
+              .inner-content 
+                h3.inner-title Khám bệnh
+                p.inner-desc Dịch vụ khám sức khỏe tổng quát, chẩn đoán và điều trị bệnh lý chuyên sâu.
         
         // Dịch vụ 2: Tiêm phòng
-        .product-item
-          a(href="/service/inoculate") 
-            .inner-image 
-              img(src="/assets/images/section5_img2.jpg", alt="Tiêm phòng")
-            .inner-content 
-              h3.inner-title Tiêm phòng
-              p.inner-desc Vaccine đa giá (5 bệnh, 7 bệnh) và vaccine Dại giúp bảo vệ thú cưng trọn đời.
+        if services.Inoculate == 'active'
+          .product-item
+            a(href="/service/inoculate") 
+              .inner-image 
+                img(src="/assets/images/section5_img2.jpg", alt="Tiêm phòng")
+              .inner-content 
+                h3.inner-title Tiêm phòng
+                p.inner-desc Vaccine đa giá (5 bệnh, 7 bệnh) và vaccine Dại giúp bảo vệ thú cưng trọn đời.
         
         // Dịch vụ 3: Mua sắm
-        .product-item      
-          a(href="/service/product") 
-            .inner-image 
-              img(src="/assets/images/section5_img3.jpg", alt="Mua sắm")
-            .inner-content 
-              h3.inner-title Cửa hàng
-              p.inner-desc Thức ăn, phụ kiện và thuốc thú y chính hãng với giá tốt nhất.
+        if services.BuyProduct == 'active'
+          .product-item      
+            a(href="/service/product") 
+              .inner-image 
+                img(src="/assets/images/section5_img3.jpg", alt="Mua sắm")
+              .inner-content 
+                h3.inner-title Cửa hàng
+                p.inner-desc Thức ăn, phụ kiện và thuốc thú y chính hãng với giá tốt nhất.
 
   //- Section 3: Đánh giá khách hàng
-  .section-3
+  .section-3(style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 60px 0;")
     .container
       h2.box-title(
         data-aos-duration="800" 
@@ -84,59 +87,22 @@ block main
         data-aos="fade-up"
         )
         .swiper-wrapper
-          .swiper-slide
-            .inner-item
-              .review
-                .review-header
-                  //- img.avatar(src="/assets/images/avatar.png" alt="Avatar")
-                  .reviewer
-                    h4 Nguyễn Thanh Tiến
-                    span.date 03/12/2025
-                .review-rating
-                  span.star ⭐⭐⭐⭐⭐
-                  span.verified ✔️
-                .review-text
-                  p Dịch vụ tuyệt vời, nhân viên thân thiện, bác sĩ nhiệt tình. Bé Corgi nhà mình rất thích đến đây.
-          .swiper-slide
-            .inner-item
-              .review
-                .review-header
-                  //- img.avatar(src="/assets/images/avatar.png" alt="Avatar")
-                  .reviewer
-                    h4 Thái Minh Huy
-                    span.date 05/09/2025
-                .review-rating
-                  span.star ⭐⭐⭐⭐⭐
-                  span.verified ✔️
-                .review-text
-                  p Bác sĩ mát tay, khám bệnh rất kỹ. Chi phí hợp lý so với chất lượng. Sẽ ủng hộ lâu dài.
-          .swiper-slide
-            .inner-item
-              .review
-                .review-header
-                  //- img.avatar(src="/assets/images/avatar.png" alt="Avatar")
-                  .reviewer
-                    h4 Lê Phú Cường
-                    span.date 08/12/2025
-                .review-rating
-                  span.star ⭐⭐⭐⭐⭐
-                  span.verified ✔️
-                .review-text
-                  p Đặt lịch online tiện lợi, đến nơi không phải chờ đợi lâu. Rất chuyên nghiệp!
-                  .swiper-slide
-          .swiper-slide
-            .inner-item
-              .review
-                .review-header
-                  //- img.avatar(src="/assets/images/avatar.png" alt="Avatar")
-                  .reviewer
-                    h4 Ngô Trần Quang Đạt
-                    span.date 16/12/2025
-                .review-rating
-                  span.star ⭐⭐⭐⭐⭐
-                  span.verified ✔️
-                .review-text
-                  p Đặt lịch online tiện lợi, đến nơi không phải chờ đợi lâu. Rất chuyên nghiệp!
+          each feedback in feedbacks
+            .swiper-slide
+              .inner-item
+                .review(style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);")
+                  .review-header
+                    //- img.avatar(src="/assets/images/avatar.png" alt="Avatar")
+                    .reviewer
+                      h4(style="margin: 0; color: #333; font-weight: 600;")= feedback.customer_name
+                      span.date(style="color: #666; font-size: 14px;")= new Date(feedback.created_at).toLocaleDateString('vi-VN')
+                  .review-rating(style="margin: 10px 0;")
+                    span.star(style="color: #ffc107; font-size: 18px;")
+                      - for (var i = 1; i <= feedback.service_quality; i++)
+                        | ⭐
+                    span.verified(style="color: #28a745; margin-left: 10px;") ✔️
+                  .review-text
+                    p(style="margin: 0; color: #555; font-style: italic;")= feedback.comment || 'Không có bình luận'
         .swiper-pagination
 
   //- Section 4: Tại sao chọn
@@ -197,8 +163,8 @@ block main
               h3.inner-title Hướng dẫn huấn luyện chó đi vệ sinh đúng giờ
         .blog-item-2
           a(href="/blog2")
-            .inner-image
-              img(src="/assets/images/section8_img2.jpg" alt="")
+            .inner-image(style="position: relative; overflow: hidden; height: 200px;")
+              img(src="/assets/images/section8_img2.jpg" alt="" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;")
             .inner-content
               .inner-date 24/11/2025
               h3.inner-title Mèo có biết khi nào chúng dễ thương không? 
@@ -225,6 +191,7 @@ block main
             .inner-content
               .inner-date 27/11/2025  
               h3.inner-title Chó đi lại khập khiễng vì nguyên nhân gì?
+
   style.
     .section-5 a, .section-4 a, .section-8 a {
       text-decoration: none !important;

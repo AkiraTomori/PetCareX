@@ -5,11 +5,11 @@ route.get("/single/list", vaccineController.getSingleVaccineList);
 
 route.get("/package/list", vaccineController.getPackageVaccineList);
 
-route.delete("/single/list/delete/:id", vaccineController.deleteSingleVaccine);
+route.delete("/single/delete/:id", vaccineController.deleteSingleVaccine);
 
-route.get("/single/list/edit/:id", vaccineController.getSingleVaccineById);
+route.get("/single/edit/:id", vaccineController.getSingleVaccineById);
 
-route.post("/single/list/edit/:id", vaccineController.updateSingleVaccineById);
+route.post("/single/edit/:id", vaccineController.updateSingleVaccineById);
 
 route.get("/single/create", vaccineController.renderSingleVaccine);
 

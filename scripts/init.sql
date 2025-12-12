@@ -92,7 +92,7 @@ CREATE TABLE Species
 CREATE TABLE Service
 (
 	service_id VARCHAR(10) PRIMARY KEY,
-	service_name NVARCHAR(50) NOT NULL,
+	service_name NVARCHAR(50) NOT NULL UNIQUE,
 	service_status VARCHAR(8) DEFAULT 'active' CHECK(service_status in ('active', 'inactive')),
 	service_description NVARCHAR(255)
 );
@@ -100,7 +100,7 @@ CREATE TABLE Service
 CREATE TABLE Branch
 (
 	branch_id VARCHAR(10) PRIMARY KEY,
-	branch_name NVARCHAR(50),
+	branch_name NVARCHAR(50) NOT NULL UNIQUE,
 	address NVARCHAR(100) NOT NULL UNIQUE,
 	phone_number VARCHAR(11) NOT NULL,
 	branch_status VARCHAR(8) CHECK(branch_status in ('active', 'inactive')),

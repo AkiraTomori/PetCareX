@@ -9,40 +9,25 @@ block main
       .inner-item.inner-label
         <i class="fa-solid fa-filter"></i> Bộ lọc
       .inner-item
-        select
+        select(filter-origin)
           option(value="") Xuất xứ
-          option(value="Mỹ") Mỹ
-          option(value="Pháp") Pháp
-          option(value="Hà Lan") Hà Lan
-          option(value="Việt Nam") Việt Nam
+            each origin in vaccineOrigin
+              option(value=origin.code) #{origin.name}
       .inner-item
-        select
+        select(filter-expiration-date)
           option(value="") Tình trạng HSD
           option(value="valid") Còn hạn
           option(value="expired") Hết hạn
-          option(value="near_expiry") Sắp hết hạn
-      .inner-item.inner-date
-        input(type="date" placeholder="Từ ngày")
-        span -
-        input(type="date" placeholder="Đến ngày")
-      .inner-item.inner-reset
+      .inner-item.inner-reset(button-reset)
         <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
   //- End Section 4
 
   //- Section 5
   .section-5
-    .inner-wrap
-      .inner-change-status
-        .inner-item
-          select
-            option(value="") -- Hành động --
-            option(value="delete") Xóa nhiều
-            option(value="export") Xuất Excel
-        .inner-item
-          button Áp dụng
+    .inner-wrap        
       .inner-search
         <i class="fa-solid fa-magnifying-glass"></i>
-        input(type="text" placeholder="Tìm kiếm")
+        input(type="text" placeholder="Tìm kiếm" filter-keyword)
       .inner-button-create
         a(href=`/${pathAdmin}/manage-vaccine/single/create`) +Nhập vắc xin mới
   //- End Section 5
@@ -84,9 +69,10 @@ block main
                 td #{item.unit_price.toLocaleString()} đ
                 td
                   .inner-buttons
-                    a(href=`/${pathAdmin}/manage-vaccine/single/list/edit/${item.vaccine_id}` class="inner-edit") 
+                    a(href=`/${pathAdmin}/manage-vaccine/single/edit/${item.vaccine_id}` class="inner-edit") 
                       <i class="fa-regular fa-pen-to-square"></i>
-                    button(class="inner-delete-vaccine" data-id=`${item.vaccine_id}`) <i class="fa-regular fa-trash-can"></i>
+                    button(class="inner-delete" button-delete data-api=`/${pathAdmin}/manage-vaccine/single/delete/${item.vaccine_id}`) <i class="fa-regular fa-trash-can"></i>
+
           else
             tr
               td(colspan="8" class="inner-center") Không có dữ liệu

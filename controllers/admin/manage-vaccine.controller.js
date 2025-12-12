@@ -1,21 +1,42 @@
 const vaccineModel = require("../../models/vaccine.model");
+const { origin: vaccineOrigins } = require("../../config/variable.config");
 
 module.exports.getSingleVaccineList = async (req, res) => {
-  let page = parseInt(req.query.page) || 1;
-  const limit = 10;
   try {
-    const data = await vaccineModel.findAllVaccines(page, limit);
+    let page = parseInt(req.query.page) || 1;
+    const limit = 10;
+    const filters = {
+      keyword: req.query.keyword,
+      origin: req.query.origin,
+      expiration_status: req.query.expiration_date,
+    };
+    const data = await vaccineModel.findVaccinePagination(page, limit, filters);
     const totalPages = Math.ceil(data.total / limit);
+    const vaccineOrigin = await vaccineModel.getVaccineOrigin();
+    for (let i = 0; i < vaccineOrigin.length; i++) {
+      const originCode = vaccineOrigin[i];
+
+      const originInfo = vaccineOrigins.find(
+        (item) => item.code === originCode
+      );
+
+      if (originInfo) {
+        vaccineOrigin[i] = originInfo;
+      } else {
+        vaccineOrigin[i] = { code: originCode, name: originCode };
+      }
+    }
     res.render("admin/pages/manage-vaccine-single-list", {
       pageTitle: "Quản lý mũi tiêm lẻ",
       vaccines: data.vaccines,
+      vaccineOrigin: vaccineOrigin,
       currentPage: page,
-      totalPages: totalPages
+      totalPages: totalPages,
+      pathAdmin: "admin",
     });
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Lỗi lấy danh sách vắc xin:", error);
-    return res.status(500).send("Lỗi máy chủ nội bộ");
+    res.redirect("/admin/dashboard");
   }
 };
 
@@ -41,13 +62,13 @@ module.exports.getSingleVaccineById = async (req, res) => {
 
     res.render("admin/pages/manage-vaccine-single-list-edit", {
       pageTitle: "Chỉnh sửa vắc xin",
-      vaccine: vaccine
+      vaccine: vaccine,
     });
   } catch (error) {
     console.error(error);
     return res.status(500).send("Lỗi máy chủ nội bộ");
   }
-}
+};
 
 module.exports.updateSingleVaccineById = async (req, res) => {
   try {
@@ -66,7 +87,7 @@ module.exports.renderSingleVaccine = async (req, res) => {
   res.render("admin/pages/manage-vaccine-single-list-create", {
     pageTitle: "Tạo mới mũi tiêm lẻ",
   });
-}
+};
 
 module.exports.createSingleVaccine = async (req, res) => {
   try {
@@ -77,35 +98,45 @@ module.exports.createSingleVaccine = async (req, res) => {
     console.error(error);
     res.json({ code: "error", message: "Tạo mới thất bại!" });
   }
-}
+};
 
 module.exports.getPackageVaccineList = async (req, res) => {
-  let page = parseInt(req.query.page) || 1;
-  const limit = 10;
-
   try {
-    const data = await vaccineModel.findAllVaccinePackages(page, limit);
+    let page = parseInt(req.query.page) || 1;
+    const limit = 10;
+
+    const filters = {
+      keyword: req.query.keyword,
+      discount: req.query.discount,
+    };
+
+    const data = await vaccineModel.findAllVaccinePackages(
+      page,
+      limit,
+      filters
+    );
     const totalPages = Math.ceil(data.total / limit);
 
     res.render("admin/pages/manage-vaccine-package-list.pug", {
       pageTitle: "Quản lý gói mũi tiêm",
       packages: data.packages,
       currentPage: page,
-      totalPages: totalPages
+      totalPages: totalPages,
+      queries: req.query,
+      pathAdmin: "admin", // Hoặc biến cấu hình prefix của bạn
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).send("Lỗi máy chủ nội bộ");
+    console.error("Lỗi controller getPackageVaccineList:", error);
+    res.redirect("/admin/dashboard");
   }
 };
-
 module.exports.createPackage = async (req, res) => {
   try {
     const data = await vaccineModel.findAllVaccines(1, 100);
 
     res.render("admin/pages/manage-vaccine-package-list-create", {
       pageTitle: "Tạo gói vắc xin mới",
-      vaccines: data.vaccines
+      vaccines: data.vaccines,
     });
   } catch (error) {
     console.error(error);
@@ -123,7 +154,7 @@ module.exports.createPackagePost = async (req, res) => {
 
     const newPackageId = await vaccineModel.createVaccinePackage({
       name: name,
-      discount: discountValue
+      discount: discountValue,
     });
 
     // 2. Thêm các vắc xin lẻ vào gói
@@ -157,13 +188,13 @@ module.exports.editPackage = async (req, res) => {
     // 3. Lấy các vắc xin ĐANG có trong gói này
     const currentVaccines = await vaccineModel.findVaccinesInPackage(id);
     // Chuyển mảng object thành mảng ID cho dễ so sánh: [1, 2, 5]
-    const selectedVaccineIds = currentVaccines.map(item => item.vaccine_id);
+    const selectedVaccineIds = currentVaccines.map((item) => item.vaccine_id);
 
     res.render("admin/pages/manage-vaccine-package-list-edit", {
       pageTitle: "Chỉnh sửa gói vắc xin",
       packageInfo: packageInfo,
       allVaccines: allVaccines,
-      selectedVaccineIds: selectedVaccineIds
+      selectedVaccineIds: selectedVaccineIds,
     });
   } catch (error) {
     console.error(error);
@@ -178,7 +209,10 @@ module.exports.editPackagePost = async (req, res) => {
 
     // 1. Cập nhật thông tin chính (Tên, Giảm giá)
     const discountValue = parseFloat(discount) / 100; // Chuyển 10 -> 0.1
-    await vaccineModel.updateVaccinePackage(id, { name, discount: discountValue });
+    await vaccineModel.updateVaccinePackage(id, {
+      name,
+      discount: discountValue,
+    });
 
     // 2. Cập nhật danh sách vắc xin trong gói
     // B1: Xóa hết cái cũ

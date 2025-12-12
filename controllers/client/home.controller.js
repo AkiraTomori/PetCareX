@@ -1,8 +1,11 @@
 const { infoUser } = require("../../middleware/auth.middleware");
+const feedbackModel = require("../../models/feedback.model");
 
 module.exports.home = async (req, res) => {
+  const feedbacks = await feedbackModel.findAllFeedbacks();
   res.render("client/pages/home", {
     pageTitle: "Trang chủ",
+    feedbacks: feedbacks,
   });
 };
 
@@ -40,4 +43,4 @@ module.exports.renderContract = async (req, res) => {
   res.render("client/pages/contract", {
     pageTitle: "Điều khoản và chính sách",
   });
-}
+};

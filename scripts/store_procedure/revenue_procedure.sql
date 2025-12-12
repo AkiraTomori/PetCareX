@@ -5,17 +5,17 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT
-        i.invoice_id,
-        i.total_price,
-        i.created_at,
-        i.invoice_type,
-        i.branch_id,
-        b.branch_name
-    FROM Invoice i
-        JOIN Branch b ON i.branch_id = b.branch_id
-    WHERE i.invoice_status = 'paid'
-    ORDER BY i.created_at DESC;
+    SELECT 
+        I.invoice_id,
+        I.created_at,
+        I.total_price,
+        I.invoice_type,
+        I.branch_id,
+        B.branch_name 
+    FROM Invoice I
+    JOIN Branch B ON I.branch_id = B.branch_id
+    WHERE I.invoice_status = 'paid'
+    ORDER BY I.created_at DESC;
 END;
 GO
 

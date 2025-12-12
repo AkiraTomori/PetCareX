@@ -1,16 +1,19 @@
 extends ../layouts/default.pug
 
 block main
-  // Section 11
+  // Section 11 - Giỏ hàng
   .section-11(page-cart)
     .container
       .inner-wrap
         .inner-head
-          .inner-title Giỏ Hàng
-          a.inner-back(href="/")
-            | Quay lại mua hàng
+          .inner-title 
+            i.fa-solid.fa-shopping-cart.me-2
+            | Giỏ Hàng
+          a.inner-back(href="/service/product")
+            | Tiếp tục mua sắm
             i.fa-solid.fa-angle-right
-        .inner-tour-list(cart-list)
+        //- Cart items will be rendered here by JavaScript
+        .inner-cart-list(cart-list)
         .inner-coupon
           form#coupon-form(action="")
             input#coupon-input(
@@ -18,7 +21,7 @@ block main
               placeholder="Nhập mã giảm giá" 
               type="text"
               )
-            button(type="submit") Dùng Mã
+            button(type="submit") Áp dụng
         .inner-list-price
           .inner-item
             .inner-label Tạm tính
@@ -26,40 +29,59 @@ block main
               span(cart-sub-total) 0
               span đ
           .inner-item
-            .inner-label Giảm:
-            .inner-price -0đ
-          .inner-item
-            .inner-label Thanh toán:
+            .inner-label Giảm giá:
+            .inner-price 
+              span -0
+              span đ
+          .inner-item.total-row
+            .inner-label Tổng thanh toán:
             .inner-price-highlight  
               span(cart-total) 0
               span đ
   // End Section 11
-  // Section 12
+  
+  // Section 12 - Thông tin đặt hàng
   .section-12
     .container
       .inner-wrap
         form#order-form(action="")
           .inner-info
-            .inner-title-main Thông Tin Khách Hàng
+            .inner-title-main 
+              i.fa-solid.fa-user.me-2
+              | Thông Tin Khách Hàng
             .inner-inputs
               .inner-input
                 input#full-name-input(
                   placeholder="Họ và tên" 
                   name="fullName" 
                   type="text"
+                  required
+                  value=(infoUser ? infoUser.full_name : '')
                   )
               .inner-input
                 input#phone-input(
                   placeholder="Số điện thoại" 
                   name="phone" 
                   type="text"
+                  required
+                  value=(infoUser ? infoUser.phone : '')
+                  )
+              .inner-input
+                input#address-input(
+                  placeholder="Địa chỉ nhận hàng" 
+                  name="address" 
+                  type="text"
+                  required
                   )
             textarea(
-              placeholder="Ghi chú" 
+              placeholder="Ghi chú cho đơn hàng" 
               name="note"
+              rows="3"
               )
           .inner-method
-            .inner-title-main Chọn phương thức thanh toán
+            .inner-title-main 
+              i.fa-solid.fa-credit-card.me-2
+              | Phương thức thanh toán
             .inner-list
               .inner-item
                 input#methodMoney(
@@ -68,26 +90,259 @@ block main
                   name="method" 
                   type="radio"
                   )
-                label(for="methodMoney") Thanh toán tiền mặt khi đi tour
+                label(for="methodMoney") 
+                  i.fa-solid.fa-money-bill-wave.me-2
+                  | Thanh toán tiền mặt khi nhận hàng
               .inner-item
                 input#methodMomo(
                   value="momo" 
                   name="method" 
                   type="radio"
                   )
-                label(for="methodMomo") Ví MoMo
+                label(for="methodMomo") 
+                  i.fa-solid.fa-wallet.me-2
+                  | Ví MoMo
               .inner-item
                 input#methodBank(
                   value="bank" 
                   name="method" 
                   type="radio"
                   )
-                label(for="methodBank") Chuyển khoản ngân hàng
-            .inner-info-bank
+                label(for="methodBank") 
+                  i.fa-solid.fa-building-columns.me-2
+                  | Chuyển khoản ngân hàng
+            .inner-info-bank(style="display: none;")
               .inner-title Thông tin chuyển khoản
-              .inner-text Ngân hàng : Vietcombank
-              .inner-text Tên tài khoản: Le Van A
-              .inner-text STK: 0123456789
+              .inner-text 
+                strong Ngân hàng: 
+                | Vietcombank
+              .inner-text 
+                strong Tên tài khoản: 
+                | PETCAREX COMPANY
+              .inner-text 
+                strong Số tài khoản: 
+                | 0123456789
+              .inner-text.text-warning
+                i.fa-solid.fa-info-circle.me-2
+                | Vui lòng ghi nội dung chuyển khoản: [Họ tên] - [SĐT]
           .inner-button
-            button(type="submit") ĐẶT TOUR
+            button#submit-order(type="submit")
+              i.fa-solid.fa-check.me-2
+              | ĐẶT HÀNG
     // End Section 12
+  
+  //- Cart page specific styles
+  style.
+    .section-11 .inner-cart-list {
+      min-height: 200px;
+      background: #fff;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .section-11 .inner-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .section-11 .inner-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #333;
+    }
+    
+    .section-11 .inner-back {
+      color: var(--color-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-11 .inner-back:hover {
+      text-decoration: underline;
+    }
+    
+    .section-11 .total-row {
+      border-top: 2px solid #333;
+      padding-top: 15px;
+      margin-top: 10px;
+    }
+    
+    .section-11 .total-row .inner-label,
+    .section-11 .total-row .inner-price-highlight {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    
+    .section-12 .inner-title-main {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    
+    .section-12 .inner-input {
+      margin-bottom: 15px;
+    }
+    
+    .section-12 .inner-input input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .section-12 .inner-input input:focus {
+      border-color: var(--color-primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .section-12 textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      resize: vertical;
+    }
+    
+    .section-12 .inner-list .inner-item {
+      margin-bottom: 10px;
+    }
+    
+    .section-12 .inner-list .inner-item label {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-left: 0;
+      transition: all 0.2s;
+    }
+    
+    .section-12 .inner-list .inner-item input[type="radio"] {
+      display: none;
+    }
+    
+    .section-12 .inner-list .inner-item input[type="radio"]:checked + label {
+      border-color: var(--color-primary);
+      background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .section-12 .inner-info-bank {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    
+    .section-12 .inner-button {
+      margin-top: 30px;
+    }
+    
+    .section-12 .inner-button button {
+      width: 100%;
+      padding: 15px 30px;
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .section-12 .inner-button button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+    
+    .section-12 .inner-button button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+  //- Include cart JavaScript
+  script(src='/assets/js/cart.js')
+  
+  //- Cart page specific JavaScript
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      // Hiển thị thông tin ngân hàng khi chọn phương thức chuyển khoản
+      const methodInputs = document.querySelectorAll('input[name="method"]');
+      const bankInfo = document.querySelector('.inner-info-bank');
+      
+      methodInputs.forEach(function(input) {
+        input.addEventListener('change', function() {
+          if (this.value === 'bank') {
+            bankInfo.style.display = 'block';
+          } else {
+            bankInfo.style.display = 'none';
+          }
+        });
+      });
+      
+      // Xử lý submit đơn hàng
+      const orderForm = document.getElementById('order-form');
+      orderForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const cart = window.CartManager.getCart();
+        if (cart.length === 0) {
+          window.CartManager.showToast('Giỏ hàng trống!', 'error');
+          return;
+        }
+        
+        const fullName = document.getElementById('full-name-input').value.trim();
+        const phone = document.getElementById('phone-input').value.trim();
+        const address = document.getElementById('address-input').value.trim();
+        const note = document.querySelector('textarea[name="note"]').value.trim();
+        const method = document.querySelector('input[name="method"]:checked').value;
+        
+        if (!fullName || !phone || !address) {
+          window.CartManager.showToast('Vui lòng điền đầy đủ thông tin!', 'error');
+          return;
+        }
+        
+        const orderData = {
+          customer: { fullName, phone, address, note },
+          paymentMethod: method,
+          items: cart,
+          totalAmount: window.CartManager.getTotalPrice()
+        };
+        
+        // Gửi đơn hàng lên server
+        fetch('/service/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+          if (result.success) {
+            window.CartManager.clearCart();
+            window.CartManager.showToast('Đặt hàng thành công!', 'success');
+            setTimeout(function() {
+              window.location.href = '/account/orders';
+            }, 2000);
+          } else {
+            window.CartManager.showToast(result.message || 'Đặt hàng thất bại!', 'error');
+          }
+        })
+        .catch(function(err) {
+          console.error(err);
+          window.CartManager.showToast('Lỗi kết nối server!', 'error');
+        });
+      });
+    });

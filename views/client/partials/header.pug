@@ -39,7 +39,7 @@
                     i.fa-solid.fa-box
                     span Đơn hàng của tôi
                 li
-                  a(href="/account/pets")
+                  a(href="/profile/pet")
                     i.fa-solid.fa-paw
                     span Thú cưng của tôi
               .dropdown-divider
@@ -287,15 +287,18 @@ header.header
           li
             a.active(href="/") TRANG CHỦ
           li
-            a(href="#") DỊCH VỤ
+            a(href="/") DỊCH VỤ
             i.fa-solid.fa-caret-down
             ul
-              li
-                a(href="/service/examine") Đặt khám
-              li
-                a(href="/service/inoculate") Tiêm phòng vaccine
-              li
-                a(href="/service/product") PET SHOP
+              if services.Exam == 'active'
+                li
+                  a(href="/service/examine") Đặt khám
+              if services.Inoculate == 'active'
+                li
+                  a(href="/service/inoculate") Tiêm phòng vaccine
+              if services.BuyProduct == 'active'
+                li
+                  a(href="/service/product") PET SHOP
           li
             a(href="#") THÔNG TIN
             i.fa-solid.fa-caret-down
@@ -311,10 +314,13 @@ header.header
         .inner-overlay
       // Cart
       .inner-cart
-        a(href="#")
+        a(href="/service/cart")
           img(
             alt="Cart" 
             src="/assets/images/icon-cart.svg"
             )
-          span 1
+          span.cart-badge 0
 // End Header
+
+//- Include cart.js for cart badge updates
+script(src='/assets/js/cart.js')

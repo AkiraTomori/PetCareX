@@ -1,10 +1,14 @@
--- =============================================
--- Product Stored Procedures
--- =============================================
 USE PetCareX
--- 1. Lấy tổng số sản phẩm
 GO
-CREATE OR ALTER PROCEDURE sp_GetTotalProducts
+
+-- =============================================
+-- Product Stored Procedures (FIXED VERSION)
+-- =============================================
+
+-- 1. Lấy tổng số sản phẩm
+IF OBJECT_ID('sp_GetTotalProducts', 'P') IS NOT NULL DROP PROCEDURE sp_GetTotalProducts
+GO
+CREATE PROCEDURE sp_GetTotalProducts
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -13,8 +17,9 @@ END;
 GO
 
 -- 2. Lấy tất cả sản phẩm với phân trang
+IF OBJECT_ID('sp_GetAllProducts', 'P') IS NOT NULL DROP PROCEDURE sp_GetAllProducts
 GO
-CREATE OR ALTER PROCEDURE sp_GetAllProducts
+CREATE PROCEDURE sp_GetAllProducts
     @offset INT,
     @limit INT
 AS
@@ -57,8 +62,9 @@ END;
 GO
 
 -- 3. Lấy sản phẩm theo ID
+IF OBJECT_ID('sp_GetProductById', 'P') IS NOT NULL DROP PROCEDURE sp_GetProductById
 GO
-CREATE OR ALTER PROCEDURE sp_GetProductById
+CREATE PROCEDURE sp_GetProductById
     @product_id INT
 AS
 BEGIN
@@ -98,8 +104,9 @@ END;
 GO
 
 -- 4. Lấy sản phẩm theo loại
+IF OBJECT_ID('sp_GetProductsByType', 'P') IS NOT NULL DROP PROCEDURE sp_GetProductsByType
 GO
-CREATE OR ALTER PROCEDURE sp_GetProductsByType
+CREATE PROCEDURE sp_GetProductsByType
     @product_type NVARCHAR(10)
 AS
 BEGIN
@@ -134,14 +141,15 @@ BEGIN
     LEFT JOIN Food f ON p.product_id = f.product_id
     LEFT JOIN Medicine m ON p.product_id = m.product_id
     LEFT JOIN Accessory a ON p.product_id = a.product_id
-    WHERE p.product_type = @product_type
+    WHERE p.product_type = @product_type 
     ORDER BY p.product_id;
 END;
 GO
 
 -- 5. Tìm kiếm sản phẩm theo tên và loại
+IF OBJECT_ID('sp_SearchProductsByType', 'P') IS NOT NULL DROP PROCEDURE sp_SearchProductsByType
 GO
-CREATE OR ALTER PROCEDURE sp_SearchProductsByType
+CREATE PROCEDURE sp_SearchProductsByType
     @product_type NVARCHAR(10),
     @keyword NVARCHAR(255)
 AS
@@ -184,8 +192,9 @@ END;
 GO
 
 -- 6. Tạo Food
+IF OBJECT_ID('sp_InsertFood', 'P') IS NOT NULL DROP PROCEDURE sp_InsertFood
 GO
-CREATE OR ALTER PROCEDURE sp_InsertFood
+CREATE PROCEDURE sp_InsertFood
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @min_age INT = NULL,
@@ -227,8 +236,9 @@ END;
 GO
 
 -- 7. Tạo Medicine
+IF OBJECT_ID('sp_InsertMedicine', 'P') IS NOT NULL DROP PROCEDURE sp_InsertMedicine
 GO
-CREATE OR ALTER PROCEDURE sp_InsertMedicine
+CREATE PROCEDURE sp_InsertMedicine
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @min_age INT = NULL,
@@ -267,8 +277,9 @@ END;
 GO
 
 -- 8. Tạo Accessory
+IF OBJECT_ID('sp_InsertAccessory', 'P') IS NOT NULL DROP PROCEDURE sp_InsertAccessory
 GO
-CREATE OR ALTER PROCEDURE sp_InsertAccessory
+CREATE PROCEDURE sp_InsertAccessory
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
     @material NVARCHAR(20) = NULL,
@@ -303,8 +314,9 @@ END;
 GO
 
 -- 9. Cập nhật Food
+IF OBJECT_ID('sp_UpdateFood', 'P') IS NOT NULL DROP PROCEDURE sp_UpdateFood
 GO
-CREATE OR ALTER PROCEDURE sp_UpdateFood
+CREATE PROCEDURE sp_UpdateFood
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -350,8 +362,9 @@ END;
 GO
 
 -- 10. Cập nhật Medicine
+IF OBJECT_ID('sp_UpdateMedicine', 'P') IS NOT NULL DROP PROCEDURE sp_UpdateMedicine
 GO
-CREATE OR ALTER PROCEDURE sp_UpdateMedicine
+CREATE PROCEDURE sp_UpdateMedicine
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -395,8 +408,9 @@ END;
 GO
 
 -- 11. Cập nhật Accessory
+IF OBJECT_ID('sp_UpdateAccessory', 'P') IS NOT NULL DROP PROCEDURE sp_UpdateAccessory
 GO
-CREATE OR ALTER PROCEDURE sp_UpdateAccessory
+CREATE PROCEDURE sp_UpdateAccessory
     @product_id INT,
     @product_name NVARCHAR(50),
     @product_price DECIMAL(15, 2),
@@ -432,8 +446,9 @@ END;
 GO
 
 -- 12. Xóa Product
+IF OBJECT_ID('sp_DeleteProduct', 'P') IS NOT NULL DROP PROCEDURE sp_DeleteProduct
 GO
-CREATE OR ALTER PROCEDURE sp_DeleteProduct
+CREATE PROCEDURE sp_DeleteProduct
     @product_id INT
 AS
 BEGIN

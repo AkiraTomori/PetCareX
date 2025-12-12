@@ -5,7 +5,7 @@ block main
   h1.box-title Chỉnh sửa phụ kiện
 
   .section-8
-    form(method="POST" action=`/${pathAdmin}/manage/product/accessory/edit/${product.product_id}`)
+    form(method="POST" action=`/${pathAdmin}/manage-product/accessory/edit/${product.product_id}`)
       .inner-group
         label(class="inner-label" for="product_name") Tên phụ kiện
         input(type="text" id="product_name" name="product_name" value=product.product_name required)
@@ -24,4 +24,4 @@ block main
       .inner-button.inner-two-col
         button(type="submit") Cập nhật
     .inner-back
-      a(href=`/${pathAdmin}/manage/product/accessory/list`) Quay lại danh sách phụ kiện
+      a(href=`/${pathAdmin}/manage-product/accessory/list`) Quay lại danh sách phụ kiện

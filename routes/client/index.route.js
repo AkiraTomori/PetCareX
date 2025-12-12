@@ -6,7 +6,7 @@ const infoRoutes = require("./info.route");
 const profileRoutes = require("./profile.route");
 const authMiddleware = require("../../middleware/auth.middleware");
 
-route.use("/", authMiddleware.infoUser, homeRoutes);
+route.use("/", authMiddleware.infoUser, authMiddleware.checkServiceStatus, homeRoutes);
 
 route.use("/account", accountRoutes);
 

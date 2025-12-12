@@ -23,19 +23,39 @@ module.exports.findAllVaccines = async (page = 1, limit = 10) => {
     const db = await getDb();
     const offset = (page - 1) * limit;
 
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("Offset", sql.Int, offset)
       .input("Limit", sql.Int, limit)
       .execute("sp_GetVaccineList");
 
     return {
       vaccines: result.recordsets[0], // Kết quả bảng 1 (Danh sách)
-      total: result.recordsets[1][0].Total // Kết quả bảng 2 (Tổng số)
+      total: result.recordsets[1][0].Total, // Kết quả bảng 2 (Tổng số)
     };
   } catch (error) {
     console.error("Lỗi lấy danh sách vắc xin:", error);
     throw error;
   }
+};
+
+module.exports.findVaccinePagination = async (page, limit, filters = {}) => {
+  const db = await getDb();
+  const request = db.request();
+
+  request.input("Page", page);
+  request.input("Limit", limit);
+
+  request.input("SearchText", filters.keyword || null);
+  request.input("Origin", filters.origin || null);
+  request.input("ExpirationStatus", filters.expiration_status || null);
+
+  const result = await request.execute("sp_GetVaccinePagination");
+
+  return {
+    vaccines: result.recordsets[0], // Danh sách vắc xin
+    total: result.recordsets[1][0].Total, // Tổng số lượng
+  };
 };
 
 // 2. Xóa vắc xin
@@ -44,7 +64,8 @@ module.exports.deleteVaccine = async (id) => {
     const db = await getDb();
 
     // Gọi SP xóa (Logic kiểm tra ràng buộc đã nằm trong SQL)
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("VaccineId", sql.Int, id)
       .execute("sp_DeleteVaccine");
 
@@ -53,9 +74,8 @@ module.exports.deleteVaccine = async (id) => {
 
     return {
       success: status.Success === 1,
-      message: status.Message
+      message: status.Message,
     };
-
   } catch (error) {
     console.error("Lỗi xóa vắc xin:", error);
     throw error;
@@ -66,7 +86,8 @@ module.exports.deleteVaccine = async (id) => {
 module.exports.findVaccineById = async (id) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("VaccineId", sql.Int, id)
       .execute("sp_GetVaccineById");
 
@@ -81,7 +102,8 @@ module.exports.findVaccineById = async (id) => {
 module.exports.updateVaccine = async (id, data) => {
   try {
     const db = await getDb();
-    await db.request()
+    await db
+      .request()
       .input("VaccineId", sql.Int, id)
       .input("VaccineName", sql.NVarChar(50), data.vaccine_name)
       .input("Origin", sql.NVarChar(15), data.origin)
@@ -102,7 +124,8 @@ module.exports.updateVaccine = async (id, data) => {
 module.exports.createVaccine = async (data) => {
   try {
     const db = await getDb();
-    await db.request()
+    await db
+      .request()
       .input("VaccineName", sql.NVarChar(50), data.vaccine_name)
       .input("Origin", sql.NVarChar(15), data.origin)
       .input("EntryDate", sql.Date, data.entry_date)
@@ -118,19 +141,24 @@ module.exports.createVaccine = async (data) => {
   }
 };
 
-module.exports.findAllVaccinePackages = async (page = 1, limit = 10) => {
+module.exports.findAllVaccinePackages = async (
+  page = 1,
+  limit = 10,
+  filters = {}
+) => {
   try {
     const db = await getDb();
-    const offset = (page - 1) * limit;
 
-    const result = await db.request()
-      .input("Offset", sql.Int, offset)
-      .input("Limit", sql.Int, limit)
-      .execute("sp_GetVaccinePackageList");
+    const request = db.request();
+    request.input("Page", sql.Int, page);
+    request.input("Limit", sql.Int, limit);
+    request.input("SearchText", sql.NVarChar, filters.keyword || null);
+    request.input("DiscountRange", sql.VarChar, filters.discount || null);
 
+    const result = await request.execute("sp_GetVaccinePackageList");
     return {
-      packages: result.recordsets[0],
-      total: result.recordsets[1][0].Total
+      packages: result.recordsets[0], // Danh sách gói
+      total: result.recordsets[1][0].Total, // Tổng số lượng
     };
   } catch (error) {
     console.error("Lỗi lấy danh sách gói tiêm:", error);
@@ -141,7 +169,8 @@ module.exports.findAllVaccinePackages = async (page = 1, limit = 10) => {
 module.exports.createVaccinePackage = async (data) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("PackageName", sql.NVarChar(50), data.name)
       .input("Discount", sql.Decimal(4, 2), data.discount) // Truyền vào số thập phân (vd 0.1)
       .execute("sp_CreateVaccinePackage");
@@ -158,7 +187,8 @@ module.exports.createVaccinePackage = async (data) => {
 module.exports.addVaccineToPackage = async (vaccineId, packageId) => {
   try {
     const db = await getDb();
-    await db.request()
+    await db
+      .request()
       .input("VaccineId", sql.Int, vaccineId)
       .input("PackageId", sql.VarChar(10), packageId)
       .execute("sp_AddVaccineToPackage");
@@ -171,7 +201,8 @@ module.exports.addVaccineToPackage = async (vaccineId, packageId) => {
 // Lấy thông tin gói
 module.exports.findVaccinePackageById = async (id) => {
   const db = await getDb();
-  const result = await db.request()
+  const result = await db
+    .request()
     .input("PackageId", sql.VarChar(10), id)
     .execute("sp_GetVaccinePackageById");
   return result.recordset[0];
@@ -180,7 +211,8 @@ module.exports.findVaccinePackageById = async (id) => {
 // Lấy danh sách ID vắc xin trong gói
 module.exports.findVaccinesInPackage = async (id) => {
   const db = await getDb();
-  const result = await db.request()
+  const result = await db
+    .request()
     .input("PackageId", sql.VarChar(10), id)
     .execute("sp_GetVaccinesInPackage");
   return result.recordset; // Trả về mảng các object [{vaccine_id: 1}, {vaccine_id: 2}]
@@ -189,7 +221,8 @@ module.exports.findVaccinesInPackage = async (id) => {
 // Cập nhật thông tin gói
 module.exports.updateVaccinePackage = async (id, data) => {
   const db = await getDb();
-  await db.request()
+  await db
+    .request()
     .input("PackageId", sql.VarChar(10), id)
     .input("PackageName", sql.NVarChar(50), data.name)
     .input("Discount", sql.Decimal(4, 2), data.discount)
@@ -199,7 +232,8 @@ module.exports.updateVaccinePackage = async (id, data) => {
 // Xóa chi tiết gói cũ
 module.exports.deleteVaccinesInPackage = async (id) => {
   const db = await getDb();
-  await db.request()
+  await db
+    .request()
     .input("PackageId", sql.VarChar(10), id)
     .execute("sp_DeleteVaccinesInPackage");
 };
@@ -207,17 +241,31 @@ module.exports.deleteVaccinesInPackage = async (id) => {
 module.exports.deleteVaccinePackage = async (id) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("PackageId", sql.VarChar(10), id)
       .execute("sp_DeleteVaccinePackage");
 
     const status = result.recordset[0];
     return {
       success: status.Success === 1,
-      message: status.Message
+      message: status.Message,
     };
   } catch (error) {
     console.error("Lỗi xóa gói vắc xin:", error);
+    throw error;
+  }
+};
+
+module.exports.getVaccineOrigin = async () => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .query("SELECT DISTINCT Origin FROM Vaccine");
+    return result.recordset.map((row) => row.Origin);
+  } catch (error) {
+    console.error("Lỗi lấy danh sách xuất xứ vắc xin:", error);
     throw error;
   }
 };

@@ -1,0 +1,218 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid.py-5(style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;")
+    .container
+      .row.justify-content-center
+        .col-lg-10
+          .card.shadow-lg.border-0.rounded-3
+            .card-header.bg-white.border-0.py-4
+              .d-flex.justify-content-between.align-items-center
+                h2.mb-0.text-primary
+                  i.fas.fa-paw.me-2
+                  | Thú cưng của tôi
+                button.btn.btn-primary.rounded-pill.px-4(type="button" data-bs-toggle="modal" data-bs-target="#addPetModal")
+                  i.fas.fa-plus.me-2
+                  | Thêm thú cưng
+
+            .card-body.p-4
+              if pets.length === 0
+                .text-center.py-5
+                  i.fas.fa-heart-broken.fa-3x.text-muted.mb-3
+                  h4.text-muted Chưa có thú cưng nào
+                  p.text-muted Hãy thêm thú cưng đầu tiên của bạn!
+              else
+                .row.g-4
+                  each pet in pets
+                    .col-md-6.col-lg-4
+                      .card.pet-card.h-100.shadow-sm.border-0.rounded-3(style="transition: transform 0.3s ease;")
+                        .card-body.p-3
+                          .d-flex.align-items-center.mb-3
+                            .pet-avatar.me-3
+                              i.fas.fa-paw.fa-2x.text-primary
+                            .flex-grow-1
+                              h5.card-title.mb-1= pet.pet_name
+                              small.text-muted= pet.species_name
+                          .pet-info.mb-3
+                            if pet.breed
+                              p.mb-1
+                                i.fas.fa-dna.me-2.text-success
+                                | Giống: #{pet.breed}
+                            if pet.date_of_birth
+                              p.mb-1
+                                i.fas.fa-birthday-cake.me-2.text-warning
+                                | Ngày sinh: #{new Date(pet.date_of_birth).toLocaleDateString('vi-VN')}
+                            if pet.gender
+                              p.mb-1
+                                i.fas.fa-venus-mars.me-2.text-info
+                                | Giới tính: #{pet.gender}
+                            if pet.health_condition
+                              p.mb-1
+                                i.fas.fa-heartbeat.me-2.text-danger
+                                | Tình trạng: #{pet.health_condition}
+                          .d-flex.justify-content-between
+                            button.btn.btn-outline-primary.btn-sm.rounded-pill(
+                              type="button"
+                              data-bs-toggle="modal"
+                              data-bs-target="#editPetModal"
+                              data-pet-id=pet.pet_id
+                              data-pet-name=pet.pet_name
+                              data-species-id=pet.species_id
+                              data-breed=(pet.breed || '')
+                              data-dob=(pet.date_of_birth ? new Date(pet.date_of_birth).toISOString().slice(0,10) : '')
+                              data-gender=(pet.gender || '')
+                              data-health=(pet.health_condition || '')
+                            )
+                              i.fas.fa-edit.me-1
+                              | Sửa
+
+                            button.btn.btn-outline-danger.btn-sm.rounded-pill(
+                              type="button"
+                              button-delete
+                              data-api=`/profile/pet/delete/${pet.pet_id}`
+                            )
+                              i.fas.fa-trash.me-1
+                              | Xóa
+
+  // Add Pet Modal
+  .modal.fade(id="addPetModal" tabindex="-1")
+    .modal-dialog.modal-lg
+      .modal-content.rounded-3
+        .modal-header.bg-primary.text-white
+          h5.modal-title
+            i.fas.fa-plus.me-2
+            | Thêm thú cưng mới
+          button.btn-close.btn-close-white(type="button" data-bs-dismiss="modal")
+        .modal-body.p-4
+          form(id="addPetForm")
+            .row.g-3
+              .col-md-6
+                label.form-label(for="petName") Tên thú cưng *
+                input.form-control.rounded-pill(type="text" id="petName" name="petName" required)
+              .col-md-6
+                label.form-label(for="speciesId") Loài *
+                select.form-select.rounded-pill(id="speciesId" name="speciesId" required)
+                  option(value="" selected disabled) Chọn loài
+                  each item in species
+                    option(value=item.species_id) #{item.species_name}
+              .col-md-6
+                label.form-label(for="breed") Giống
+                input.form-control.rounded-pill(type="text" id="breed" name="breed")
+              .col-md-6
+                label.form-label(for="dob") Ngày sinh
+                input.form-control.rounded-pill(type="date" id="dob" name="dob")
+              .col-md-6
+                label.form-label(for="gender") Giới tính
+                select.form-select.rounded-pill(id="gender" name="gender")
+                  option(value="" selected disabled) Chọn giới tính
+                  option(value="Đực") Đực
+                  option(value="Cái") Cái
+              .col-md-6
+                label.form-label(for="healthCondition") Tình trạng sức khỏe
+                select.form-select.rounded-pill(id="healthCondition" name="healthCondition")
+                  option(value="" selected disabled) Chọn tình trạng
+                  option(value="Khỏe") Khỏe
+                  option(value="Trung bình") Trung bình
+                  option(value="Yếu") Yếu
+            .modal-footer
+              button.btn.btn-secondary.rounded-pill(type="button" data-bs-dismiss="modal") Hủy
+              button.btn.btn-primary.rounded-pill(type="submit") Thêm thú cưng
+
+  // Edit Pet Modal
+  .modal.fade(id="editPetModal" tabindex="-1")
+    .modal-dialog.modal-lg
+      .modal-content.rounded-3
+        .modal-header.bg-warning.text-dark
+          h5.modal-title
+            i.fas.fa-edit.me-2
+            | Chỉnh sửa thú cưng
+          button.btn-close(type="button" data-bs-dismiss="modal")
+        .modal-body.p-4
+          form(id="editPetForm")
+            input(type="hidden" id="editPetId" name="petId")
+            .row.g-3
+              .col-md-6
+                label.form-label(for="editPetName") Tên thú cưng *
+                input.form-control.rounded-pill(type="text" id="editPetName" name="petName" required)
+              .col-md-6
+                label.form-label(for="editSpeciesId") Loài *
+                select.form-select.rounded-pill(id="editSpeciesId" name="speciesId" required)
+                  option(value="" disabled) Chọn loài
+                  each item  in species
+                    option(value=item.species_id) #{item.species_name}
+              .col-md-6
+                label.form-label(for="editBreed") Giống
+                input.form-control.rounded-pill(type="text" id="editBreed" name="breed")
+              .col-md-6
+                label.form-label(for="editDateOfBirth") Ngày sinh
+                input.form-control.rounded-pill(type="date" id="editDateOfBirth" name="dob")
+              .col-md-6
+                label.form-label(for="editGender") Giới tính
+                select.form-select.rounded-pill(id="editGender" name="gender")
+                  option(value="" disabled) Chọn giới tính
+                  option(value="Đực") Đực
+                  option(value="Cái") Cái
+              .col-md-6
+                label.form-label(for="healthCondition") Tình trạng sức khỏe
+                select.form-select.rounded-pill(id="healthCondition" name="healthCondition")
+                  option(value="" selected disabled) Chọn tình trạng
+                  option(value="Khỏe") Khỏe
+                  option(value="Trung bình") Trung bình
+                  option(value="Yếu") Yếu
+            .modal-footer
+              button.btn.btn-secondary.rounded-pill(type="button" data-bs-dismiss="modal") Hủy
+              button.btn.btn-warning.rounded-pill(type="submit") Cập nhật
+
+  script.
+    // Fill edit form when modal is shown
+    document.getElementById('editPetModal').addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget; // Button that triggered the modal
+      if (button) {
+        const petId = button.getAttribute('data-pet-id');
+        const petName = button.getAttribute('data-pet-name');
+        const speciesId = button.getAttribute('data-species-id');
+        const breed = button.getAttribute('data-breed');
+        const dob = button.getAttribute('data-dob');
+        const gender = button.getAttribute('data-gender');
+        const health = button.getAttribute('data-health');
+
+        // Fill form with pet data
+        document.getElementById('editPetId').value = petId;
+        document.getElementById('editPetName').value = petName;
+        document.getElementById('editSpeciesId').value = speciesId;
+        document.getElementById('editBreed').value = breed;
+        document.getElementById('editDateOfBirth').value = dob;
+        document.getElementById('editGender').value = gender;
+        document.getElementById('editHealthCondition').value = health;
+      }
+    });
+
+    // Hover effect for pet cards
+    document.querySelectorAll('.pet-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transform = 'translateY(-5px)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateY(0)';
+      });
+    });
+
+  style.
+    .pet-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .pet-info p {
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .card {
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+    }

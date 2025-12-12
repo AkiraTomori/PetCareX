@@ -22,7 +22,7 @@ block main
         .inner-checkbox-list
           each item in allBranch
             .inner-checkbox-item
-              input(type="checkbox" name="branches" value=item.branch_id checked=(serviceBelongsBranches.includes(item.branch_id)))
+              input(type="checkbox" name="branches" value=item.branch_id checked=(serviceInfo.service_status == "active" && serviceBelongsBranches.includes(item.branch_id)) data-original-checked=(serviceBelongsBranches.includes(item.branch_id) ? "true" : "false"))
               label #{item.branch_name}
 
       .inner-group.inner-two-col

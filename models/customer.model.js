@@ -1,6 +1,20 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
+
+module.exports.getCustomerStatistics = async (branch_id = null, days_inactive = 90) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input('branch_id', sql.VarChar(10), branch_id)
+      .input('days_inactive', sql.Int, days_inactive)
+      .execute('sp_getCustomerStatistics');
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Lỗi khi lấy thống kê khách hàng:", error);
+    throw error;
+  }
+};  
 module.exports.findCustomersPagination = async (page, limit, filters = {}) => {
   try {
     const db = await getDb();
@@ -151,7 +165,7 @@ module.exports.createCustomerInfo = async (customerData) => {
 };
 
 
-module.exports.getCustomerStatistics = async (
+module.exports.getCustomerMembershipStatistics = async (
   year,
   periodType,
   periodValue
@@ -175,7 +189,7 @@ module.exports.getCustomerStatistics = async (
       customers: result.recordsets[3], // Bảng 4: Danh sách chi tiết
     };
   } catch (error) {
-    console.error("Lỗi Model getCustomerStatistics:", error);
+    console.error("Lỗi Model getCustomerMembershipStatistics:", error);
     throw error;
   }
 };

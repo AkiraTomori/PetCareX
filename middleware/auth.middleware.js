@@ -3,6 +3,7 @@ const Account = require("../models/account.model");
 const staffModel = require("../models/staff.model");
 const roleModel = require("../models/role.model");
 const customerModel = require("../models/customer.model");
+const serviceModel = require("../models/service.model");
 const moment = require("moment");
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
@@ -71,7 +72,8 @@ module.exports.infoUser = async (req, res, next) => {
       if (customerInfo.year) {
         customerInfo.year = moment(customerInfo.year).format("YYYY-MM-DD");
       }
-      req.infoUser = existAccount;
+
+      req.infoUser = { ...existAccount, ...customerInfo };
       res.locals.infoUser = { ...existAccount, ...customerInfo };
       return next(); // Thêm return
     } catch (error) {
@@ -81,5 +83,34 @@ module.exports.infoUser = async (req, res, next) => {
   }
 
   req.infoUser = null;
+  next();
+};
+
+module.exports.checkServiceStatus = async (req, res, next) => {
+  const allService = await serviceModel.findAllService();
+  const services = {};
+  for (const service of allService) {
+    if (service.service_name === "Khám bệnh")
+      services["Exam"] = service.service_status;
+    else if (service.service_name === "Tiêm phòng")
+      services["Inoculate"] = service.service_status;
+    else if (service.service_name === "Bán hàng")
+      services["BuyProduct"] = service.service_status;
+  }
+  const path = req.path;
+  if (path.startsWith("/service/examine") && services.Exam !== "active") {
+    return res.status(403).send("Dịch vụ Khám bệnh hiện không khả dụng.");
+  }
+  if (
+    path.startsWith("/service/inoculate") &&
+    services.Inoculate !== "active"
+  ) {
+    return res.status(403).send("Dịch vụ Tiêm phòng hiện không khả dụng.");
+  }
+  if (path.startsWith("/service/product") && services.BuyProduct !== "active") {
+    return res.status(403).send("Dịch vụ Bán hàng hiện không khả dụng.");
+  }
+  res.locals.services = services;
+
   next();
 };

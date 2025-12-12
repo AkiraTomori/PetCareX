@@ -59,28 +59,24 @@ block main
               label.inner-label Số điện thoại <span style="color: red">*</span>
               input.inner-input(type="tel" name="phone" placeholder="0909xxxxxx" required)
 
-          //- Hàng 4: Thú cưng & Loài
+          //- Hàng 4: Chọn thú cưng & Loại khám
           .inner-row
-            
+            .inner-item
+              label.inner-label Chọn thú cưng <span style="color: red">*</span>
+              select.inner-input(name="petId" required id="petSelect" disabled=userPets.length === 0)
+                option(value="" disabled selected) -- Chọn thú cưng --
+                each pet in userPets
+                  option(value=pet.pet_id data-species=pet.species_id) #{pet.pet_name} (#{pet.species_name})
+              if userPets.length === 0
+                .text-danger.small.mb-2 ⚠️ Bạn chưa đăng ký thông tin thú cưng. 
+                  a(href="/profile/pet" target="_blank" class="text-danger fw-bold") Thêm ngay
+
             .inner-item
               label.inner-label Loại khám <span style="color: red">*</span>
               select.inner-input(name="examType" required id="examTypeSelect")
                 option(value="" disabled selected) -- Chọn loại khám --
                 each examType in allExamsTypes
                   option(value=examType.exam_type_id) #{examType.exam_type_name}
-            .inner-item
-              label.inner-label Loài <span style="color: red">*</span>
-              select.inner-input(name="petSpecies" required id="petSpeciesSelect")
-                option(value="" disabled selected) -- Chọn loài --
-                each species in allSpecies
-                  option(value=species.species_id) #{species.species_name}
- 
-
-          //- Hàng 5: Triệu chứng & Tên thú cưng
-          .inner-row
-            .inner-item.full-width
-              label.inner-label Tên thú cưng
-              input.inner-input(type="text" name="petName" required)
             
           .inner-row 
             .inner-item.full-width
