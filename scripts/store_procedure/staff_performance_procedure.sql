@@ -60,7 +60,7 @@ BEGIN
          JOIN Booking b ON me.booking_id = b.booking_id
          WHERE me.staff_id = s.staff_id 
            AND b.booking_date BETWEEN @StartDate AND @EndDateFull
-           AND b.booking_status = 'finished'
+           AND b.booking_status = 'finished' or b.booking_status = 'confirmed'
            AND (@BranchId IS NULL OR b.branch_id = @BranchId)) AS total_exams,
 
         -- TÍNH SỐ CA TIÊM CHỦNG
@@ -69,7 +69,7 @@ BEGIN
          JOIN Booking b ON ino.booking_id = b.booking_id
          WHERE ino.staff_id = s.staff_id
            AND b.booking_date BETWEEN @StartDate AND @EndDateFull
-           AND b.booking_status = 'finished'
+           AND b.booking_status = 'finished' or b.booking_status = 'confirmed'
            AND (@BranchId IS NULL OR b.branch_id = @BranchId)) AS total_inoculations,
 
         -- TÍNH ĐIỂM ĐÁNH GIÁ TRUNG BÌNH

@@ -122,3 +122,18 @@ module.exports.deleteBranchService = async (id) => {
     `);
 };
 
+module.exports.getAllBranchesSimple = async () => {
+  try {
+    const db = await getDb();
+    const result = await db.request().query(`
+      SELECT branch_id, branch_name
+      FROM Branch
+      WHERE branch_status = 'active'
+      ORDER BY branch_name
+    `);
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi lấy danh sách chi nhánh:", error);
+    return [];
+  }
+};
