@@ -4,7 +4,7 @@ GO
 -- Pet
 SET IDENTITY_INSERT Pet ON;
 INSERT INTO Pet (pet_id, pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id) VALUES
-    (1, N'Pet 1', 'SP05', N'Alaska', '2021-08-17', N'Cái', N'Khỏe', 2936),
+    (1, N'Pet 1', 'SP02', N'Anh lông ngắn', '2021-09-16', N'Cái', N'Khỏe', 2936),
     (2, N'Pet 2', 'SP05', N'Mèo ta', '2022-12-16', N'Cái', N'Trung bình', 3386),
     (3, N'Pet 3', 'SP05', N'Alaska', '2018-06-07', N'Cái', N'Trung bình', 1410),
     (4, N'Pet 4', 'SP04', N'Alaska', '2022-06-13', N'Cái', N'Trung bình', 2112),

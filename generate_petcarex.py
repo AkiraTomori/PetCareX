@@ -68,7 +68,6 @@ NUM_FEEDBACK = 100                      # ~rất ít feedback
 NUM_STAFF_FEEDBACK = 100
 
 
-
 # ===================== HELPERS =====================
 
 random.seed(42)
@@ -413,10 +412,31 @@ customer_account_ids = []
 customer_role = 'R06'
 account_id_counter = 5  # vì 1-4 đã dùng ở trên
 
-# 1) Staff accounts cho bác sĩ (role R03)
-num_vet_staff = min(NUM_VETERINARIAN, NUM_STAFF)
+# ---- (SỬA) ÉP 1 MANAGER / BRANCH ----
+n_branches = len(branch_ids)
+if NUM_STAFF < 2 * n_branches:
+    raise ValueError(f"NUM_STAFF={NUM_STAFF} quá ít. Cần >= 2 * số chi nhánh ({2*n_branches}) để có đúng 1 manager + 1 lễ tân mỗi chi nhánh.")
+
+# reserve OTHER staff cho: managers + receptions (mỗi branch 1)
+min_required_non_vet = 2 * n_branches
+max_vet_allowed = NUM_STAFF - min_required_non_vet
+if max_vet_allowed < 0:
+    max_vet_allowed = 0
+
+num_vet_staff = min(NUM_VETERINARIAN, max_vet_allowed)
 num_other_staff = NUM_STAFF - num_vet_staff
 
+manager_count = n_branches
+reception_count = n_branches
+remaining_other = num_other_staff - manager_count - reception_count
+if remaining_other < 0:
+    raise ValueError("Không đủ non-vet staff để gán manager + lễ tân cho mỗi chi nhánh. Hãy giảm NUM_VETERINARIAN hoặc tăng NUM_STAFF.")
+
+# để chắc chắn có SALES đủ dùng, cố gắng cấp n_branches sales nếu còn slot
+sales_count = min(n_branches, remaining_other)
+remaining_other_after_sales = remaining_other - sales_count
+
+# 1) Staff accounts cho bác sĩ (role R03)
 for _ in range(num_vet_staff):
     gender = random.choice(['Nam', 'Nữ'])
     dob = rand_date(1975, 2000)
@@ -437,14 +457,13 @@ for _ in range(num_vet_staff):
     staff_account_role[account_id_counter] = role_id
     account_id_counter += 1
 
-# 2) Staff accounts cho các role khác (R02, R04, R05)
-other_staff_roles = ['R02', 'R04', 'R05']
-for _ in range(num_other_staff):
+# 2) Staff accounts cho manager (R02) - ĐÚNG 1/branch
+for _ in range(manager_count):
     gender = random.choice(['Nam', 'Nữ'])
     dob = rand_date(1975, 2000)
     password = 'hashedpwd'
     email = rand_email(account_id_counter)
-    role_id = random.choice(other_staff_roles)
+    role_id = 'R02'
     citizen = ''.join(random.choices(string.digits, k=12))
     accounts.append({
         'account_id': account_id_counter,
@@ -459,7 +478,70 @@ for _ in range(num_other_staff):
     staff_account_role[account_id_counter] = role_id
     account_id_counter += 1
 
-# 3) Customer accounts (role R06)
+# 3) Staff accounts cho reception (R04) - 1/branch
+for _ in range(reception_count):
+    gender = random.choice(['Nam', 'Nữ'])
+    dob = rand_date(1975, 2000)
+    password = 'hashedpwd'
+    email = rand_email(account_id_counter)
+    role_id = 'R04'
+    citizen = ''.join(random.choices(string.digits, k=12))
+    accounts.append({
+        'account_id': account_id_counter,
+        'email': email,
+        'citizen_id_card': citizen,
+        'gender': gender,
+        'dob': dob,
+        'password': password,
+        'role_id': role_id
+    })
+    staff_account_ids.append(account_id_counter)
+    staff_account_role[account_id_counter] = role_id
+    account_id_counter += 1
+
+# 4) Staff accounts cho sales (R05)
+for _ in range(sales_count):
+    gender = random.choice(['Nam', 'Nữ'])
+    dob = rand_date(1975, 2000)
+    password = 'hashedpwd'
+    email = rand_email(account_id_counter)
+    role_id = 'R05'
+    citizen = ''.join(random.choices(string.digits, k=12))
+    accounts.append({
+        'account_id': account_id_counter,
+        'email': email,
+        'citizen_id_card': citizen,
+        'gender': gender,
+        'dob': dob,
+        'password': password,
+        'role_id': role_id
+    })
+    staff_account_ids.append(account_id_counter)
+    staff_account_role[account_id_counter] = role_id
+    account_id_counter += 1
+
+# 5) Staff còn dư: random giữa R04/R05 (KHÔNG còn R02)
+for _ in range(remaining_other_after_sales):
+    gender = random.choice(['Nam', 'Nữ'])
+    dob = rand_date(1975, 2000)
+    password = 'hashedpwd'
+    email = rand_email(account_id_counter)
+    role_id = random.choice(['R04', 'R05'])
+    citizen = ''.join(random.choices(string.digits, k=12))
+    accounts.append({
+        'account_id': account_id_counter,
+        'email': email,
+        'citizen_id_card': citizen,
+        'gender': gender,
+        'dob': dob,
+        'password': password,
+        'role_id': role_id
+    })
+    staff_account_ids.append(account_id_counter)
+    staff_account_role[account_id_counter] = role_id
+    account_id_counter += 1
+
+# 6) Customer accounts (role R06)
 for _ in range(NUM_CUSTOMER):
     gender = random.choice(['Nam', 'Nữ'])
     dob = rand_date(1980, 2010)
@@ -479,7 +561,7 @@ for _ in range(NUM_CUSTOMER):
     customer_account_ids.append(account_id_counter)
     account_id_counter += 1
 
-# 4) Remaining accounts (admin/extra, role random)
+# 7) Remaining accounts (admin/extra, role random)
 while account_id_counter <= NUM_ACCOUNT:
     gender = random.choice(['Nam', 'Nữ'])
     dob = rand_date(1970, 2010)
@@ -503,9 +585,9 @@ add('-- Account')
 acc_values = []
 for acc in accounts:
     acc_values.append(
-        "(" +
-        f"{acc['account_id']}, {sql_str(acc['email'])}, '{acc['citizen_id_card']}', " +
-        f"{sql_str(acc['gender'])}, {format_date(acc['dob'])}, {sql_str(acc['password'])}, '{acc['role_id']}'" +
+        "("
+        f"{acc['account_id']}, {sql_str(acc['email'])}, '{acc['citizen_id_card']}', "
+        f"{sql_str(acc['gender'])}, {format_date(acc['dob'])}, {sql_str(acc['password'])}, '{acc['role_id']}'"
         ")"
     )
 write_multi_insert(
@@ -630,9 +712,9 @@ add('-- Staff')
 staff_values = []
 for s in staff_list:
     staff_values.append(
-        "(" +
-        f"{s['staff_id']}, {sql_str(s['full_name'])}, {format_date(s['start_date'])}, " +
-        f"{s['salary']}, {s['years_of_experience']}, '{s['phone_number']}', {s['manage_id']}, {s['account_id']}" +
+        "("
+        f"{s['staff_id']}, {sql_str(s['full_name'])}, {format_date(s['start_date'])}, "
+        f"{s['salary']}, {s['years_of_experience']}, '{s['phone_number']}', {s['manage_id']}, {s['account_id']}"
         ")"
     )
 write_multi_insert(
@@ -641,10 +723,9 @@ write_multi_insert(
     staff_values,
     identity=True
 )
-# Danh sách staff_id dùng cho các phần sau (khám, tiêm, hóa đơn, feedback, ...)
+
 staff_ids = [s['staff_id'] for s in staff_list]
 staff_by_id = {s['staff_id']: s for s in staff_list}
-
 
 # Veterinarian
 vet_candidate_staff_ids = [
@@ -690,9 +771,9 @@ for vid in vaccine_ids:
     unit_price = random.randint(100000, 800000)
     dosage = random.choice(["1ml", "2ml", "0.5ml"])
     vaccine_values.append(
-        "(" +
-        f"{vid}, {sql_str(name)}, {sql_str(origin)}, {format_date(entry_date)}, " +
-        f"{format_date(expiry_date)}, {unit_price}, {sql_str(dosage)}" +
+        "("
+        f"{vid}, {sql_str(name)}, {sql_str(origin)}, {format_date(entry_date)}, "
+        f"{format_date(expiry_date)}, {unit_price}, {sql_str(dosage)}"
         ")"
     )
 write_multi_insert(
@@ -783,9 +864,9 @@ add('-- Food')
 food_values = []
 for r in food_rows:
     food_values.append(
-        "(" +
-        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, " +
-        f"{r['weight']}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}" +
+        "("
+        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, "
+        f"{r['weight']}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}"
         ")"
     )
 write_multi_insert(
@@ -798,9 +879,9 @@ add('-- Medicine')
 med_values = []
 for r in medicine_rows:
     med_values.append(
-        "(" +
-        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, " +
-        f"{sql_str(r['origin'])}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}" +
+        "("
+        f"{r['product_id']}, {r['min_age']}, {r['max_age']}, {sql_str(r['species'])}, {sql_str(r['breed'])}, "
+        f"{sql_str(r['origin'])}, {format_date(r['entry_date'])}, {format_date(r['expiry_date'])}"
         ")"
     )
 write_multi_insert(
@@ -905,7 +986,7 @@ write_multi_insert(
     vb_values
 )
 
-# ProductBranch  <-- THÊM MỚI
+# ProductBranch
 pb_rows = set()
 productbranch_rows = []
 max_possible_pb = len(product_ids) * len(branch_ids)
@@ -918,7 +999,7 @@ while len(productbranch_rows) < target_pb:
     if key in pb_rows:
         continue
     pb_rows.add(key)
-    stock = random.randint(0, 500)  # tồn kho sản phẩm, bạn muốn range bao nhiêu tùy chỉnh
+    stock = random.randint(0, 500)
     productbranch_rows.append({'product_id': pid, 'branch_id': bid, 'stock': stock})
 
 add('-- ProductBranch')
@@ -933,26 +1014,16 @@ write_multi_insert(
     pb_values
 )
 
-# TransferHistory
-# Ràng buộc:
-# - Một thời điểm mỗi nhân viên chỉ ở 1 chi nhánh (1 dòng end_date IS NULL)
-# - Mỗi chi nhánh:
-#     + Ít nhất 1 manager (R02)
-#     + Ít nhất 1 lễ tân (R04)
-#     + Nếu có SV03 (Bán hàng) -> ít nhất 1 SALES (R05)
-#     + Nếu có SV01 (Khám) hoặc SV02 (Tiêm phòng) -> ít nhất 1 VET (R03)
-
+# TransferHistory (ĐẢM BẢO ĐÚNG 1 MANAGER / BRANCH)
 transfer_rows = []
 
 if NUM_TRANSFER_HISTORY < len(staff_list):
     raise ValueError("NUM_TRANSFER_HISTORY phải >= NUM_STAFF để mỗi nhân viên có ít nhất 1 dòng TransferHistory")
 
-# 1) Xây map dịch vụ theo chi nhánh từ BranchService
 branch_services = {bid: set() for bid in branch_ids}
 for r in branchservice_rows:
     branch_services[r['branch_id']].add(r['service_id'])
 
-# 2) Chia staff theo role dựa trên Account.role_id
 manager_ids = []
 reception_ids = []
 sales_ids = []
@@ -973,12 +1044,13 @@ for s in staff_list:
     else:
         other_ids.append(sid)
 
-# 3) Gán chi nhánh hiện tại sao cho thỏa ràng buộc
+if len(manager_ids) != len(branch_ids):
+    raise ValueError(f"Manager count mismatch! manager_ids={len(manager_ids)} nhưng branch_ids={len(branch_ids)}. (Cần đúng 1 manager/branch)")
+
 staff_current_branch = {}
 branch_staff_ids = {bid: [] for bid in branch_ids}
 unused_staff = set(staff_ids)
 
-# helper lấy 1 staff_id từ pool còn chưa dùng
 def take_from_pool(pool, unused_set):
     for sid in pool:
         if sid in unused_set:
@@ -986,32 +1058,34 @@ def take_from_pool(pool, unused_set):
             return sid
     return None
 
-# Đếm manager theo chi nhánh (để sau này dàn đều thêm manager)
-branch_manager_count = {bid: 0 for bid in branch_ids}
-
-# Bước 1: mỗi chi nhánh ít nhất 1 manager + 1 lễ tân
+# Bước 1: mỗi chi nhánh ĐÚNG 1 manager + ít nhất 1 lễ tân
 for bid in branch_ids:
     sid_mgr = take_from_pool(manager_ids, unused_staff)
-    if sid_mgr is not None:
-        staff_current_branch[sid_mgr] = bid
-        branch_staff_ids[bid].append(sid_mgr)
-        branch_manager_count[bid] += 1
+    if sid_mgr is None:
+        raise ValueError("Không lấy đủ manager cho mỗi chi nhánh (cấu hình sai).")
+    staff_current_branch[sid_mgr] = bid
+    branch_staff_ids[bid].append(sid_mgr)
 
     sid_rcp = take_from_pool(reception_ids, unused_staff)
     if sid_rcp is not None:
         staff_current_branch[sid_rcp] = bid
         branch_staff_ids[bid].append(sid_rcp)
 
+# Nếu còn manager nào chưa dùng => sẽ gây >1 manager/branch => chặn luôn
+leftover_manager = [
+    sid for sid in manager_ids
+    if sid in unused_staff
+]
+if leftover_manager:
+    raise ValueError(f"Còn manager dư chưa gán (sẽ gây >1 manager/branch): {leftover_manager[:10]} ...")
+
 # Bước 2: nếu chi nhánh có bán hàng -> cần ít nhất 1 SALES
 for bid in branch_ids:
     if 'SV03' in branch_services[bid]:
-        # kiểm tra đã có ai role SALES ở chi nhánh này chưa
-        already_sales = False
-        for sid in branch_staff_ids[bid]:
-            role = staff_account_role.get(staff_by_id[sid]['account_id'])
-            if role == 'R05':
-                already_sales = True
-                break
+        already_sales = any(
+            staff_account_role.get(staff_by_id[sid]['account_id']) == 'R05'
+            for sid in branch_staff_ids[bid]
+        )
         if not already_sales:
             sid_sales = take_from_pool(sales_ids, unused_staff)
             if sid_sales is not None:
@@ -1021,36 +1095,25 @@ for bid in branch_ids:
 # Bước 3: nếu chi nhánh có khám (SV01) hoặc tiêm (SV02) -> cần ít nhất 1 VET
 for bid in branch_ids:
     if 'SV01' in branch_services[bid] or 'SV02' in branch_services[bid]:
-        # kiểm tra đã có ai role VET ở chi nhánh này chưa
-        already_vet = False
-        for sid in branch_staff_ids[bid]:
-            role = staff_account_role.get(staff_by_id[sid]['account_id'])
-            if role == 'R03':
-                already_vet = True
-                break
+        already_vet = any(
+            staff_account_role.get(staff_by_id[sid]['account_id']) == 'R03'
+            for sid in branch_staff_ids[bid]
+        )
         if not already_vet:
             sid_vet = take_from_pool(vet_ids, unused_staff)
             if sid_vet is not None:
                 staff_current_branch[sid_vet] = bid
                 branch_staff_ids[bid].append(sid_vet)
 
-# Bước 4: rải các staff còn lại (unused) vào chi nhánh
-# - Manager: ưu tiên chi nhánh đang có ít manager nhất (để không chi nhánh nào quá nhiều)
-# - Role khác: random chi nhánh
-
+# Bước 4: rải staff còn lại (KHÔNG còn manager) vào chi nhánh random
 unused_list = list(unused_staff)
 random.shuffle(unused_list)
 
 for sid in unused_list:
     role = staff_account_role.get(staff_by_id[sid]['account_id'])
-    if role == 'R02':  # manager -> dàn đều
-        min_mgr = min(branch_manager_count.values())
-        candidates = [bid for bid, c in branch_manager_count.items() if c == min_mgr]
-        bid = random.choice(candidates)
-        branch_manager_count[bid] += 1
-    else:
-        bid = random.choice(branch_ids)
-
+    if role == 'R02':
+        raise ValueError("Logic lỗi: manager không được phép còn dư để rải (sẽ gây >1 manager/branch).")
+    bid = random.choice(branch_ids)
     staff_current_branch[sid] = bid
     branch_staff_ids[bid].append(sid)
 
@@ -1112,7 +1175,6 @@ if remaining > 0:
             'end_date': prev_end
         })
 
-# Ghi ra SQL
 add('-- TransferHistory')
 th_values = []
 for r in transfer_rows:
@@ -1127,10 +1189,7 @@ write_multi_insert(
     th_values
 )
 
-
-
-
-# --- SPLIT POINT 1: hết phần base (dim + account + staff + product + transfer) ---
+# --- SPLIT POINT 1 ---
 split1 = len(sql_lines)
 
 # ===================== PET, BOOKING, MEDICAL / INOCULATION =====================
@@ -1148,9 +1207,9 @@ for pid in pet_ids:
     health = random.choice(['Khỏe', 'Yếu', 'Trung bình'])
     cust_id = random.choice(customer_id_list)
     pet_values.append(
-        "(" +
-        f"{pid}, {sql_str(name)}, '{species_id}', {sql_str(breed)}, {format_date(dob)}, " +
-        f"{sql_str(gender)}, {sql_str(health)}, {cust_id}" +
+        "("
+        f"{pid}, {sql_str(name)}, '{species_id}', {sql_str(breed)}, {format_date(dob)}, "
+        f"{sql_str(gender)}, {sql_str(health)}, {cust_id}"
         ")"
     )
 write_multi_insert(
@@ -1162,7 +1221,6 @@ write_multi_insert(
 
 # Booking
 booking_ids = list(range(1, NUM_BOOKING + 1))
-booking_records = []
 exam_booking_ids = []
 inoc_booking_ids = []
 
@@ -1175,14 +1233,13 @@ for bid in booking_ids:
     btype = random.choice(['exam','inoculation'])
     pet_id = random.choice(pet_ids)
     branch_id = random.choice(branch_ids)
-    booking_records.append({'booking_id': bid, 'type': btype})
     if btype == 'exam':
         exam_booking_ids.append(bid)
     else:
         inoc_booking_ids.append(bid)
     booking_values.append(
-        "(" +
-        f"{bid}, {format_date(bdate)}, {btime}, {sql_str(status)}, {sql_str(btype)}, {pet_id}, '{branch_id}'" +
+        "("
+        f"{bid}, {format_date(bdate)}, {btime}, {sql_str(status)}, {sql_str(btype)}, {pet_id}, '{branch_id}'"
         ")"
     )
 write_multi_insert(
@@ -1215,9 +1272,9 @@ add('-- MedicalExamination')
 me_values = []
 for r in med_exam_rows:
     me_values.append(
-        "(" +
-        f"{r['booking_id']}, {sql_str(r['symptom_description'])}, {format_date(r['next_appointment'])}, " +
-        f"{sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']}" +
+        "("
+        f"{r['booking_id']}, {sql_str(r['symptom_description'])}, {format_date(r['next_appointment'])}, "
+        f"{sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']}"
         ")"
     )
 write_multi_insert(
@@ -1296,7 +1353,7 @@ write_multi_insert(
     vi_values
 )
 
-# --- SPLIT POINT 2: hết phần pet + booking + medical + inoculation ---
+# --- SPLIT POINT 2 ---
 split2 = len(sql_lines)
 
 # ===================== INVOICE & DETAIL TABLES =====================
@@ -1315,14 +1372,11 @@ for iid in invoice_ids:
     customer_id = random.choice(customer_id_list)
     staff_id = random.choice(staff_ids)
     branch_id = random.choice(branch_ids)
-    invoice_records.append({
-        'invoice_id': iid,
-        'type': invoice_type
-    })
+    invoice_records.append({'invoice_id': iid, 'type': invoice_type})
     inv_values.append(
-        "(" +
-        f"{iid}, {format_datetime(created_at)}, {sql_str(payment_method)}, {sql_str(invoice_status)}, " +
-        f"{total_price}, {sql_str(invoice_type)}, {customer_id}, {staff_id}, '{branch_id}'" +
+        "("
+        f"{iid}, {format_datetime(created_at)}, {sql_str(payment_method)}, {sql_str(invoice_status)}, "
+        f"{total_price}, {sql_str(invoice_type)}, {customer_id}, {staff_id}, '{branch_id}'"
         ")"
     )
 write_multi_insert(
@@ -1336,8 +1390,6 @@ write_multi_insert(
 exam_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'exam']
 inoc_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'inoculation']
 product_invoice_ids = [r['invoice_id'] for r in invoice_records if r['type'] == 'product']
-
-# hóa đơn gói tiêm dùng hóa đơn tiêm
 package_invoice_ids = inoc_invoice_ids.copy()
 
 # ProductInvoiceDetail
@@ -1495,9 +1547,9 @@ for fid in feedback_ids:
     invoice_id = random.choice(invoice_ids)
     feedback_rows.append({'feedback_id': fid, 'invoice_id': invoice_id})
     fb_values.append(
-        "(" +
-        f"{fid}, {service_quality}, {overall_satisfaction}, {sql_str(comment)}, " +
-        f"{format_datetime(created_at)}, {invoice_id}" +
+        "("
+        f"{fid}, {service_quality}, {overall_satisfaction}, {sql_str(comment)}, "
+        f"{format_datetime(created_at)}, {invoice_id}"
         ")"
     )
 write_multi_insert(
@@ -1535,16 +1587,13 @@ write_multi_insert(
 
 # ===================== OUTPUT =====================
 
-# File 1: base (dimension + account + staff + vaccine/product + transfer)
 with open("petcarex_seed_01_base.sql", "w", encoding="utf-8") as f:
     f.write("\n".join(sql_lines[:split1]))
 
-# File 2: pet + booking + medical + inoculation
 with open("petcarex_seed_02_booking_medical.sql", "w", encoding="utf-8") as f:
     f.write("USE PetCareX;\nGO\n\n")
     f.write("\n".join(sql_lines[split1:split2]))
 
-# File 3: invoice + detail + feedback
 with open("petcarex_seed_03_invoice_feedback.sql", "w", encoding="utf-8") as f:
     f.write("USE PetCareX;\nGO\n\n")
     f.write("\n".join(sql_lines[split2:]))
