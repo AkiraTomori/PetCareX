@@ -314,10 +314,13 @@ header.header
         .inner-overlay
       // Cart
       .inner-cart
-        a(href="#")
+        a(href="/service/cart")
           img(
             alt="Cart" 
             src="/assets/images/icon-cart.svg"
             )
-          span 1
+          span.cart-badge 0
 // End Header
+
+//- Include cart.js for cart badge updates
+script(src='/assets/js/cart.js')
