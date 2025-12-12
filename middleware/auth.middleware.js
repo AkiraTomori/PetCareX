@@ -71,7 +71,7 @@ module.exports.infoUser = async (req, res, next) => {
       if (customerInfo.year) {
         customerInfo.year = moment(customerInfo.year).format("YYYY-MM-DD");
       }
-      req.infoUser = existAccount;
+      req.infoUser = { ...existAccount, ...customerInfo };
       res.locals.infoUser = { ...existAccount, ...customerInfo };
       return next(); // Thêm return
     } catch (error) {

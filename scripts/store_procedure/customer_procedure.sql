@@ -423,3 +423,66 @@ BEGIN
 
     DROP TABLE #FilteredData;
 END;
+
+
+
+CREATE OR ALTER PROCEDURE sp_AddPet
+    @PetName NVARCHAR(50),      
+    @SpeciesId VARCHAR(10),       
+    @Gender NVARCHAR(10),         
+    @Breed NVARCHAR(50) = NULL,  
+    @DateOfBirth DATE = NULL,     
+    @HealthCondition NVARCHAR(50) = NULL,
+    @CustomerId INT 
+AS
+BEGIN
+    
+    INSERT INTO Pet (pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id)
+    VALUES (@PetName, @SpeciesId, @Breed, @DateOfBirth, @Gender, @HealthCondition, @CustomerId);
+END;
+GO
+
+
+CREATE OR ALTER PROCEDURE sp_UpdatePet
+    @PetId INT,                   
+    @PetName NVARCHAR(50),      
+    @SpeciesId VARCHAR(10),       
+    @Gender NVARCHAR(10),       
+    @Breed NVARCHAR(50) = NULL,  
+    @DateOfBirth DATE = NULL,     
+    @HealthCondition NVARCHAR(50) = NULL 
+AS
+BEGIN
+    UPDATE Pet
+    SET 
+        pet_name = @PetName,
+        species_id = @SpeciesId,
+        breed = @Breed,
+        date_of_birth = @DateOfBirth,
+        gender = @Gender,
+        health_condition = @HealthCondition
+    WHERE pet_id = @PetId;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE sp_DeletePet
+    @PetId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM Booking WHERE pet_id = @PetId)
+    BEGIN
+        -- Trả về -1 báo hiệu bị dính khóa ngoại
+        SELECT -1 AS ResultCode; 
+        RETURN;
+    END
+
+    DELETE FROM Pet WHERE pet_id = @PetId;
+
+    IF @@ROWCOUNT > 0
+        SELECT 1 AS ResultCode; -- Xóa thành công
+    ELSE
+        SELECT 0 AS ResultCode; -- Không tìm thấy ID để xóa
+END;
+GO
