@@ -44,7 +44,7 @@ module.exports.product = async (req, res) => {
 
 module.exports.examine = async (req, res) => {
   try {
-    const allBranches = await branchModel.findAllBranch();
+    const allBranches = await branchModel.findActiveBranchesByService("SV01");
     const allSpecies = await petModel.getAllSpecies();
     const allExamsTypes = await petModel.getAllExamTypes();
 

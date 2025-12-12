@@ -142,3 +142,62 @@ RETURN
     SELECT * FROM Branch
     WHERE branch_id = @branch_id
 )
+
+
+CREATE OR ALTER PROCEDURE sp_DeleteBranchServices
+    @BranchId VARCHAR(10) -- Kiểm tra lại kiểu dữ liệu ID của bạn (VARCHAR hay INT)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Xóa tất cả dịch vụ thuộc về chi nhánh này
+    DELETE FROM BranchService
+    WHERE branch_id = @BranchId;
+END;
+GO
+
+
+CREATE OR ALTER PROCEDURE sp_CloseBranchTransfers
+    @BranchId VARCHAR(10) 
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE TransferHistory
+    SET end_date = GETDATE()
+    WHERE branch_id = @BranchId AND end_date IS NULL;
+END;
+GO
+
+
+CREATE OR ALTER PROCEDURE sp_GetActiveBranchesByService
+    @ServiceId VARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT 
+        B.branch_id,
+        B.branch_name
+    FROM BranchService BS
+    JOIN Branch B ON BS.branch_id = B.branch_id
+    WHERE 
+        BS.service_id = @ServiceId  
+        AND B.branch_status = 'active';        
+END;
+GO
+
+
+CREATE OR ALTER PROCEDURE sp_GetAllServicesStatus
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT 
+        service_id, 
+        service_name, 
+        service_description, 
+        service_status -- Cột quan trọng để phân loại
+    FROM Service
+    -- Không cần WHERE vì ta muốn lấy cả active và inactive
+    ORDER BY service_name ASC;
+END;
+GO

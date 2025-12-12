@@ -45,31 +45,34 @@ block main
         data-aos="fade-up"
         )
         // Dịch vụ 1: Khám bệnh
-        .product-item
-          a(href="/service/examine") 
-            .inner-image 
-              img(src="/assets/images/section5_img1.jpg", alt="Khám bệnh")
-            .inner-content 
-              h3.inner-title Khám bệnh
-              p.inner-desc Dịch vụ khám sức khỏe tổng quát, chẩn đoán và điều trị bệnh lý chuyên sâu.
+        if services.Exam == 'active'
+          .product-item
+            a(href="/service/examine") 
+              .inner-image 
+                img(src="/assets/images/section5_img1.jpg", alt="Khám bệnh")
+              .inner-content 
+                h3.inner-title Khám bệnh
+                p.inner-desc Dịch vụ khám sức khỏe tổng quát, chẩn đoán và điều trị bệnh lý chuyên sâu.
         
         // Dịch vụ 2: Tiêm phòng
-        .product-item
-          a(href="/service/inoculate") 
-            .inner-image 
-              img(src="/assets/images/section5_img2.jpg", alt="Tiêm phòng")
-            .inner-content 
-              h3.inner-title Tiêm phòng
-              p.inner-desc Vaccine đa giá (5 bệnh, 7 bệnh) và vaccine Dại giúp bảo vệ thú cưng trọn đời.
+        if services.Inoculate == 'active'
+          .product-item
+            a(href="/service/inoculate") 
+              .inner-image 
+                img(src="/assets/images/section5_img2.jpg", alt="Tiêm phòng")
+              .inner-content 
+                h3.inner-title Tiêm phòng
+                p.inner-desc Vaccine đa giá (5 bệnh, 7 bệnh) và vaccine Dại giúp bảo vệ thú cưng trọn đời.
         
         // Dịch vụ 3: Mua sắm
-        .product-item      
-          a(href="/service/product") 
-            .inner-image 
-              img(src="/assets/images/section5_img3.jpg", alt="Mua sắm")
-            .inner-content 
-              h3.inner-title Cửa hàng
-              p.inner-desc Thức ăn, phụ kiện và thuốc thú y chính hãng với giá tốt nhất.
+        if services.BuyProduct == 'active'
+          .product-item      
+            a(href="/service/product") 
+              .inner-image 
+                img(src="/assets/images/section5_img3.jpg", alt="Mua sắm")
+              .inner-content 
+                h3.inner-title Cửa hàng
+                p.inner-desc Thức ăn, phụ kiện và thuốc thú y chính hãng với giá tốt nhất.
 
   //- Section 3: Đánh giá khách hàng
   .section-3(style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 60px 0;")

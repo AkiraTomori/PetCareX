@@ -38,7 +38,7 @@ BEGIN
 
     SELECT TOP 1 @ManagerId = S.staff_id
     FROM Staff S
-    JOIN TranferHistory TH ON S.staff_id = TH.staff_id
+    JOIN TransferHistory TH ON S.staff_id = TH.staff_id
     JOIN Account A ON S.account_id = A.account_id
     JOIN Role R ON A.role_id = R.role_id
     WHERE 
@@ -86,7 +86,7 @@ BEGIN
         VALUES (@FullName, @StartDate, @Salary, 0, @PhoneNumber, @FoundManageId, @OutAccountId);
         SET @OutStaffId = SCOPE_IDENTITY();
 
-        INSERT INTO TranferHistory(staff_id, branch_id, start_date, end_date)
+        INSERT INTO TransferHistory(staff_id, branch_id, start_date, end_date)
         VALUES (@OutStaffId, @BranchId, @StartDate, NULL);
 
         SET @Success = 1;
@@ -126,7 +126,7 @@ BEGIN
         DECLARE @AccountId INT;
         SELECT @AccountId = account_id FROM Staff WHERE staff_id = @StaffId;
 
-        DELETE FROM TranferHistory WHERE staff_id = @StaffId;
+        DELETE FROM TransferHistory WHERE staff_id = @StaffId;
 
         UPDATE Staff 
         SET manage_id = NULL 
@@ -180,7 +180,7 @@ BEGIN
         FROM Staff S
         JOIN Account A
           ON S.account_id = A.account_id
-        LEFT JOIN TranferHistory TH
+        LEFT JOIN TransferHistory TH
           ON TH.staff_id = S.staff_id
          AND TH.end_date IS NULL    -- chi nhánh hiện tại
 
@@ -219,7 +219,7 @@ BEGIN
         TH.branch_id,
         B.branch_name,
         TH.start_date
-    FROM TranferHistory TH
+    FROM TransferHistory TH
     JOIN Branch B ON TH.branch_id = B.branch_id
     WHERE TH.staff_id = @StaffId 
       AND TH.end_date IS NULL; 
@@ -294,21 +294,21 @@ BEGIN
 
         DECLARE @CurrentBranch VARCHAR(10);
         SELECT TOP 1 @CurrentBranch = branch_id 
-        FROM TranferHistory 
+        FROM TransferHistory 
         WHERE staff_id = @StaffId AND end_date IS NULL;
 
         IF @CurrentBranch IS NOT NULL AND @CurrentBranch <> @BranchId
         BEGIN
-            UPDATE TranferHistory
+            UPDATE TransferHistory
             SET end_date = GETDATE()
             WHERE staff_id = @StaffId AND end_date IS NULL;
 
-            INSERT INTO TranferHistory (staff_id, branch_id, start_date, end_date)
+            INSERT INTO TransferHistory (staff_id, branch_id, start_date, end_date)
             VALUES (@StaffId, @BranchId, GETDATE(), NULL);
         END
         ELSE IF @CurrentBranch IS NULL 
         BEGIN
-            INSERT INTO TranferHistory (staff_id, branch_id, start_date, end_date)
+            INSERT INTO TransferHistory (staff_id, branch_id, start_date, end_date)
             VALUES (@StaffId, @BranchId, @StartDate, NULL);
         END
 

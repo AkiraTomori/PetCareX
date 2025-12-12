@@ -69,9 +69,10 @@ block main
                 td #{item.unit_price.toLocaleString()} đ
                 td
                   .inner-buttons
-                    a(href=`/${pathAdmin}/manage-vaccine/single/list/edit/${item.vaccine_id}` class="inner-edit") 
+                    a(href=`/${pathAdmin}/manage-vaccine/single/edit/${item.vaccine_id}` class="inner-edit") 
                       <i class="fa-regular fa-pen-to-square"></i>
-                    button(class="inner-delete-vaccine" data-id=`${item.vaccine_id}`) <i class="fa-regular fa-trash-can"></i>
+                    button(class="inner-delete" button-delete data-api=`/${pathAdmin}/manage-vaccine/single/delete/${item.vaccine_id}`) <i class="fa-regular fa-trash-can"></i>
+
           else
             tr
               td(colspan="8" class="inner-center") Không có dữ liệu

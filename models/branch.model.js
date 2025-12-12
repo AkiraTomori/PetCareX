@@ -102,24 +102,35 @@ module.exports.findBranchWithID = async (id) => {
   }
 };
 
-module.exports.deleteBranch = async (id) => {
-  const db = await getDb();
-  await db
-    .request()
-    .input("branch_id", sql.VarChar, id)
-    .query(
-      `DELETE FROM BRANCH
-    WHERE branch_id = @branch_id`
-    );
+module.exports.closeAllTransfers = async (branchId) => {
+  try {
+    const db = await getDb();
+    await db
+      .request()
+      .input("BranchId", sql.VarChar, branchId)
+      .execute("sp_CloseBranchTransfers");
+
+    return true;
+  } catch (error) {
+    console.error("Lỗi cập nhật TransferHistory:", error);
+    return false;
+  }
 };
 
 module.exports.deleteBranchService = async (id) => {
-  const db = await getDb();
+  try {
+    const db = await getDb();
 
-  await db.request().input("branch_id", sql.VarChar, id).query(`
-      DELETE FROM BranchService
-      WHERE branch_id = @branch_id
-    `);
+    const result = await db
+      .request()
+      .input("BranchId", sql.VarChar, id)
+      .execute("sp_DeleteBranchServices");
+
+    return result.rowsAffected[0] > 0;
+  } catch (error) {
+    console.error("Lỗi khi xóa dịch vụ của chi nhánh:", error);
+    throw error;
+  }
 };
 
 module.exports.getAllBranchesSimple = async () => {
@@ -135,5 +146,20 @@ module.exports.getAllBranchesSimple = async () => {
   } catch (error) {
     console.error("Lỗi lấy danh sách chi nhánh:", error);
     return [];
+  }
+};
+
+module.exports.findActiveBranchesByService = async (serviceId) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("ServiceId", sql.VarChar, serviceId) 
+      .execute("sp_GetActiveBranchesByService");
+
+    return result.recordset; 
+  } catch (error) {
+    console.error("Lỗi khi tìm chi nhánh theo dịch vụ:", error);
+    throw error;
   }
 };

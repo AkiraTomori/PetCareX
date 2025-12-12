@@ -41,7 +41,7 @@ module.exports.list = async (req, res) => {
 };
 
 module.exports.create = async (req, res) => {
-  const allBranch = await branchModel.findAllBranch();
+  const allBranch = await branchModel.findAllBranchWithStatus("active");
   let allRoles = await roleModel.findAllRoles();
 
   allRoles = allRoles.filter((role) => role.role_code !== "CUSTOMER");
@@ -55,6 +55,7 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
+    console.log("Received staff creation request:", req.body);
     const isSuccess = await staffModel.createStaffWithAccount(req.body);
 
     if (isSuccess) {
@@ -103,7 +104,7 @@ module.exports.edit = async (req, res) => {
   let allRoles = await roleModel.findAllRoles();
   allRoles = allRoles.filter((role) => role.role_code !== "CUSTOMER");
 
-  const allBranch = await branchModel.findAllBranch();
+  const allBranch = await branchModel.findAllBranchWithStatus("active");
   if (staff.date_of_birth) {
     staff.date_of_birth = moment.utc(staff.date_of_birth).format("YYYY-MM-DD");
     // hoặc: staffInfo.date_of_birth.toISOString().slice(0, 10);
@@ -127,7 +128,7 @@ module.exports.edit = async (req, res) => {
 module.exports.editPatch = async (req, res) => {
   const staffId = req.params.id;
   req.body.staff_id = staffId;
-
+  console.log("Received staff edit request:", req.body);
   try {
     const isSame = await staffModel.hasStaffInfoChanged(req.body);
     if (isSame) {

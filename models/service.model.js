@@ -121,3 +121,14 @@ module.exports.deleteService = async (id) => {
     throw error;
   }
 };
+
+module.exports.getAllServicesRaw = async () => {
+  try {
+    const db = await getDb();
+    const result = await db.request().execute("sp_GetAllServicesStatus");
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi Model getAllServicesRaw:", error);
+    throw error;
+  }
+};
