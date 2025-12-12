@@ -484,12 +484,7 @@ if (formExamine) {
         errorMessage: "Vui lòng chọn loại khám!",
       },
     ])
-    .addField("#petSpeciesSelect", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng chọn loài!",
-      },
-    ])
+
     .onSuccess((event) => {
       const branch = event.target["branch-service-booking"].value;
       const appointmentDate = event.target["date-service-booking"].value;
@@ -497,10 +492,9 @@ if (formExamine) {
       const doctorId = event.target["doctorId"].value;
       const fullName = event.target["fullName"].value;
       const phone = event.target["phone"].value;
-      const petName = event.target["petName"].value;
-      const petSpecies = event.target["petSpecies"].value;
       const symptoms = event.target["symptoms"].value;
       const serviceType = event.target["examType"].value;
+      const petId = event.target["petId"].value;
 
       const finalData = {
         branch: branch,
@@ -509,11 +503,10 @@ if (formExamine) {
         doctorId: doctorId,
         fullName: fullName,
         phone: phone,
-        petName: petName,
-        petSpecies: petSpecies,
         symptoms: symptoms,
         serviceType: serviceType,
         bookingType: "exam",
+        petId: petId,
       };
 
       console.log(finalData);
