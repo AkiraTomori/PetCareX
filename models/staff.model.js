@@ -411,3 +411,16 @@ module.exports.getAvailableTimes = async (doctorId, date) => {
   ); // Format HH:MM:SS
   return allTimes.filter((time) => !booked.includes(time));
 };
+
+module.exports.getStaffByBranchForInvoice = async (branchId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input("BranchId", sql.VarChar(10), branchId)
+      .execute("sp_GetStaffForInvoiceSelection");
+
+    return result.recordset;
+  } catch (error) {
+    throw error;
+  }
+};

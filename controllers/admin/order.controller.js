@@ -1,6 +1,7 @@
 const invoiceModel = require("../../models/invoice.model");
 const bookingModel = require("../../models/booking.model");
 const branchModel = require("../../models/branch.model");
+const staffModel = require("../../models/staff.model");
 
 module.exports.inoculationList = async (req, res) => {
   res.render("admin/pages/order-inoculation-list.pug", {
@@ -154,3 +155,58 @@ module.exports.updateOrderStatus = async (req, res) => {
     });
   }
 }
+
+module.exports.detailExam = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    // 1. Lấy chi tiết hóa đơn trước
+    const data = await invoiceModel.getExamInvoiceDetail(id);
+    
+    // Nếu không tìm thấy hóa đơn thì quay về danh sách
+    if (!data.info) {
+      return res.redirect(`/${res.locals.pathAdmin}/order/exam`);
+    }
+
+    // 2. Lấy danh sách nhân viên dựa trên Chi nhánh của hóa đơn này
+    const branchId = data.info.branch_id;
+    const staffList = await staffModel.getStaffByBranchForInvoice(branchId);
+
+    // 3. Render ra View
+    res.render("admin/pages/order-examination-detail", {
+      pageTitle: "Chi tiết Đơn Khám",
+      invoice: data.info,
+      items: data.items,
+      staffList: staffList // Danh sách này đã được lọc sạch sẽ
+    });
+
+  } catch (error) {
+    console.error("Lỗi xem chi tiết đơn khám:", error);
+    res.redirect(`/${res.locals.pathAdmin}/order/exam`);
+  }
+};
+
+module.exports.update = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const { staffId, paymentMethod, status } = req.body;
+
+    await invoiceModel.updateInvoicePayment({
+      id: id,
+      staffId: staffId,
+      paymentMethod: paymentMethod,
+      status: status
+    });
+
+    res.json({
+      code: "success",
+      message: "Cập nhật hóa đơn thành công!"
+    });
+  } catch (error) {
+    console.error("Lỗi cập nhật hóa đơn:", error);
+    res.json({
+      code: "error",
+      message: "Lỗi cập nhật hóa đơn!"
+    });
+  }
+};

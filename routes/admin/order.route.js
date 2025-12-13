@@ -14,4 +14,8 @@ route.get("/", orderController.orderHome);
 route.get("/detail/:id", orderController.orderDetail);
 
 route.patch("/update-status/:id", orderController.updateOrderStatus);
+
+route.get("/examination/detail/:id", orderController.detailExam);
+
+route.patch("/examination/update/:id", orderController.update);
 module.exports = route;

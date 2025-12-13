@@ -1,0 +1,205 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid
+    .row.mb-3
+      .col-12
+        h2.box-title Chi tiết Đơn Khám ##{invoice.invoice_id}
+
+    .row
+      //- ===========================
+      //- CỘT TRÁI: THÔNG TIN CHI TIẾT
+      //- ===========================
+      .col-md-8
+        //- 1. Thông tin khách hàng & Chi nhánh
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 <i class="fa-solid fa-user"></i> Thông tin chung
+          .card-body
+            .row
+              .col-md-6
+                strong Khách hàng:
+                div.fs-5 #{invoice.customer_name}
+                div.text-muted #{invoice.phone_number}
+              .col-md-6
+                strong Chi nhánh:
+                div #{invoice.branch_name}
+                strong Ngày tạo:
+                div #{new Date(invoice.created_at).toLocaleString('vi-VN')}
+
+        //- 2. Danh sách dịch vụ
+        .card.mb-4
+          .card-header.bg-info.text-white
+            h5.mb-0 <i class="fa-solid fa-stethoscope"></i> Dịch vụ đã khám
+          .card-body.p-0
+            table.table.table-striped.mb-0
+              thead
+                tr
+                  th STT
+                  th Tên dịch vụ
+                  th.text-end Đơn giá
+              tbody
+                if items && items.length > 0
+                  each item, index in items
+                    tr
+                      td #{index + 1}
+                      td #{item.exam_type_name}
+                      td.text-end #{item.exam_price.toLocaleString()} đ
+                else
+                  tr
+                    td(colspan="3").text-center.text-muted Chưa có dịch vụ nào
+              tfoot
+                tr
+                  td(colspan="2").text-end.fw-bold Tổng cộng:
+                  td.text-end.fw-bold.text-danger.fs-5 #{invoice.total_price.toLocaleString()} đ
+
+      //- ===========================
+      //- CỘT PHẢI: HÀNH ĐỘNG & THANH TOÁN
+      //- ===========================
+      .col-md-4
+        .card.shadow
+          .card-header.bg-warning
+            h5.mb-0 <i class="fa-solid fa-money-bill-wave"></i> Xử lý Hóa đơn
+          .card-body
+            //- A. HIỂN THỊ TRẠNG THÁI HIỆN TẠI
+            div.text-center.mb-3
+              div.mb-2 Trạng thái hiện tại:
+              if invoice.invoice_status == 'paid'
+                .badge.bg-success.fs-5.px-3.py-2 <i class="fa-solid fa-check"></i> ĐÃ THANH TOÁN
+              else if invoice.invoice_status == 'cancelled'
+                .badge.bg-danger.fs-5.px-3.py-2 <i class="fa-solid fa-ban"></i> ĐÃ HỦY
+              else
+                .badge.bg-warning.text-dark.fs-5.px-3.py-2 <i class="fa-solid fa-clock"></i> CHỜ THANH TOÁN
+
+            hr
+
+            //- B. FORM CẬP NHẬT (Chỉ hiển thị khi đơn hàng chưa hoàn tất/hủy)
+            //- Hoặc bạn có thể cho phép sửa lại nhân viên ngay cả khi đã paid (tùy nghiệp vụ), 
+            //- nhưng thường Paid rồi thì sẽ khóa lại như dưới đây:
+            if invoice.invoice_status == 'pending'
+              form(form-update-invoice data-id=invoice.invoice_id)
+                
+                //- 1. Chọn Nhân viên thu ngân
+                .mb-3
+                  label.form-label.fw-bold Nhân viên thu ngân <span class="text-danger">*</span>:
+                  select.form-select(name="staffId" required)
+                    option(value="") -- Chọn nhân viên --
+                    each staff in staffList
+                      //- staffList này đã được Controller lọc theo BranchID
+                      option(value=staff.staff_id selected=(staff.staff_id == invoice.staff_id)) #{staff.full_name} (#{staff.role_name})
+
+                //- 2. Chọn Phương thức thanh toán
+                .mb-3
+                  label.form-label.fw-bold Phương thức thanh toán:
+                  select.form-select(name="paymentMethod")
+                    option(value="cash" selected=(invoice.payment_method=='cash')) 💵 Tiền mặt
+                    option(value="card" selected=(invoice.payment_method=='card')) 💳 Thẻ / Chuyển khoản
+
+                //- 3. Chọn Trạng thái (QUAN TRỌNG)
+                .mb-3
+                  label.form-label.fw-bold Cập nhật trạng thái:
+                  select.form-select(name="status")
+                    option(value="paid") ✅ Xác nhận Đã thanh toán
+                    option(value="pending" selected) ⏳ Vẫn chờ thanh toán (Lưu thông tin)
+                    option(value="cancelled") ❌ Hủy đơn (Khách bùng / Sai sót)
+
+                //- 4. Nút Submit
+                button.btn.btn-primary.w-100.py-2(type="submit") 
+                  i.fa-solid.fa-floppy-disk.me-2
+                  | CẬP NHẬT ĐƠN HÀNG
+            
+            else
+              //- C. CHẾ ĐỘ READ-ONLY (Khi đã Paid/Cancelled)
+              .alert.alert-light.border
+                div.mb-2
+                  strong Người thu ngân: 
+                  span #{invoice.staff_name || 'Không xác định'}
+                div.mb-0
+                  strong Phương thức: 
+                  if invoice.payment_method == 'cash'
+                    span Tiền mặt
+                  else if invoice.payment_method == 'card'
+                    span Thẻ / Chuyển khoản
+                  else 
+                    span Chưa xác định
+
+        //- Nút quay lại danh sách
+        a.btn.btn-outline-secondary.w-100.mt-3(href=`/${pathAdmin}/order/examination/list`) 
+          i.fa-solid.fa-arrow-left.me-2
+          | Quay lại danh sách
+
+  //- ===========================
+  //- SCRIPT XỬ LÝ (AJAX & SWEETALERT)
+  //- ===========================
+  script.
+    const formInvoice = document.querySelector("[form-update-invoice]");
+    if(formInvoice) {
+      formInvoice.addEventListener("submit", (e) => {
+        e.preventDefault();
+        
+        const id = formInvoice.getAttribute("data-id");
+        const staffId = formInvoice.querySelector("select[name='staffId']").value;
+        const paymentMethod = formInvoice.querySelector("select[name='paymentMethod']").value;
+        const status = formInvoice.querySelector("select[name='status']").value;
+
+        // Tùy chỉnh thông báo dựa trên trạng thái user chọn
+        let confirmTitle = "Cập nhật đơn hàng?";
+        let confirmText = "Thông tin hóa đơn sẽ được thay đổi.";
+        let confirmIcon = "question";
+        let confirmBtnColor = "#3085d6";
+        let confirmBtnText = "Đồng ý";
+
+        if (status === 'paid') {
+          confirmTitle = "Xác nhận THANH TOÁN?";
+          confirmText = "Hệ thống sẽ TRỪ KHO và TÍCH ĐIỂM cho khách hàng. Hành động này không thể hoàn tác!";
+          confirmIcon = "warning";
+          confirmBtnColor = "#198754"; // Màu xanh lá
+          confirmBtnText = "Xác nhận Thanh toán";
+        } else if (status === 'cancelled') {
+          confirmTitle = "Xác nhận HỦY ĐƠN?";
+          confirmText = "Đơn hàng sẽ bị hủy. Doanh thu sẽ không được tính!";
+          confirmIcon = "error";
+          confirmBtnColor = "#d33"; // Màu đỏ
+          confirmBtnText = "Hủy đơn này";
+        }
+
+        // Hiện popup xác nhận
+        Swal.fire({
+          title: confirmTitle,
+          text: confirmText,
+          icon: confirmIcon,
+          showCancelButton: true,
+          confirmButtonColor: confirmBtnColor,
+          cancelButtonColor: "#6c757d",
+          confirmButtonText: confirmBtnText,
+          cancelButtonText: "Quay lại"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // Gửi dữ liệu lên Server
+            fetch(`/${pathAdmin}/order/examination/update/${id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                staffId: staffId,
+                paymentMethod: paymentMethod,
+                status: status
+              })
+            })
+            .then(res => res.json())
+            .then(data => {
+              if(data.code == 'success') {
+                Swal.fire("Thành công", data.message, "success").then(() => {
+                   window.location.reload();
+                });
+              } else {
+                Swal.fire("Thất bại", data.message, "error");
+              }
+            })
+            .catch(err => {
+               console.error(err);
+               Swal.fire("Lỗi", "Không thể kết nối đến server", "error");
+            });
+          }
+        });
+      });
+    }

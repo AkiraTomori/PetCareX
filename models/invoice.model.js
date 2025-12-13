@@ -122,3 +122,41 @@ module.exports.findInvoicePagination = async (page, limit, invoice_type) => {
     total: result.recordsets[1][0].Total, // Kết quả bảng 2 (Tổng số)
   };
 };
+
+module.exports.getExamInvoiceDetail = async (invoiceId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input("InvoiceId", sql.Int, invoiceId)
+      .execute("sp_GetInvoiceDetail_Exam");
+
+    // recordsets[0] là thông tin chung, recordsets[1] là danh sách dịch vụ
+    return {
+      info: result.recordsets[0][0], 
+      items: result.recordsets[1]    
+    };
+  } catch (error) {
+    throw error;
+  }
+};
+
+module.exports.updateInvoicePayment = async (data) => {
+  try {
+    const db = await getDb();
+    await db.request()
+      .input("InvoiceId", sql.Int, data.id)
+      .input("StaffId", sql.Int, data.staffId)
+      .input("PaymentMethod", sql.NVarChar(20), data.paymentMethod)
+      .input("Status", sql.VarChar(20), data.status)
+      .query(`
+        UPDATE Invoice 
+        SET staff_id = @StaffId,
+            payment_method = @PaymentMethod,
+            invoice_status = @Status
+        WHERE invoice_id = @InvoiceId
+      `);
+    return true;
+  } catch (error) {
+    throw error;
+  }
+};
