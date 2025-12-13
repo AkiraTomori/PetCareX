@@ -1,0 +1,147 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid
+    .row.mb-3
+      .col-12
+        h2.box-title Chi tiết Lịch hẹn ##{booking.booking_id}
+
+    .row
+      //- CỘT TRÁI: THÔNG TIN CHI TIẾT
+      .col-md-8
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 <i class="fa-solid fa-info-circle"></i> Thông tin chung
+          .card-body
+            .row.mb-3
+              .col-md-6
+                strong Khách hàng:
+                div #{booking.customer_name}
+                div.text-muted #{booking.customer_phone}
+              .col-md-6
+                strong Thú cưng:
+                div #{booking.pet_name} (#{booking.species_name})
+                div.text-muted #{booking.breed || 'Không rõ giống'} - #{booking.pet_gender == 'male' ? 'Đực' : 'Cái'}
+
+            hr
+
+            .row.mb-3
+              .col-md-6
+                strong Thời gian:
+                div.fs-5.text-primary #{booking.booking_time} - #{new Date(booking.booking_date).toLocaleDateString('vi-VN')}
+              .col-md-6
+                strong Chi nhánh:
+                div #{booking.branch_name}
+
+            hr
+            
+            div.mb-3
+              strong Loại dịch vụ: 
+              if booking.booking_type == 'exam'
+                span.badge.bg-primary.ms-2 Khám bệnh
+              else
+                span.badge.bg-warning.text-dark.ms-2 Tiêm phòng
+
+            if booking.booking_type == 'exam'
+              div.mb-3
+                strong Triệu chứng / Mô tả:
+                p.p-2.bg-light.rounded #{booking.symptom_description}
+              if booking.exam_services
+                div.mb-3
+                  strong Yêu cầu khám:
+                  div #{booking.exam_services}
+            else
+              div.mb-3
+                strong Vắc xin đăng ký:
+                div #{booking.vaccine_names || 'Gói tiêm mặc định'}
+            
+            if booking.doctor_name
+              div.mb-3
+                 strong Bác sĩ phụ trách:
+                 span.fw-bold.ms-2 #{booking.doctor_name}
+
+      //- CỘT PHẢI: HÀNH ĐỘNG (ĐỔI TRẠNG THÁI)
+      .col-md-4
+        .card.shadow-sm
+          .card-header.bg-warning
+            h5.mb-0 <i class="fa-solid fa-pen-to-square"></i> Cập nhật Trạng thái
+          .card-body
+            //- Hiển thị trạng thái hiện tại
+            div.mb-3.text-center
+              div Trạng thái hiện tại:
+              if booking.booking_status == 'pending'
+                span.badge.bg-warning.fs-5.mt-1 Chờ duyệt
+              else if booking.booking_status == 'confirmed'
+                span.badge.bg-success.fs-5.mt-1 Đã duyệt
+              else if booking.booking_status == 'completed'
+                span.badge.bg-primary.fs-5.mt-1 Hoàn thành
+              else
+                span.badge.bg-danger.fs-5.mt-1 Đã hủy
+
+            hr
+
+            //- Form đổi trạng thái
+            form(form-change-status data-id=booking.booking_id)
+              .mb-3
+                label.form-label.fw-bold Chuyển trạng thái sang:
+                select.form-select(name="status")
+                  option(value="pending" selected=booking.booking_status=='pending') Chờ duyệt
+                  option(value="confirmed" selected=booking.booking_status=='confirmed') Đã duyệt (Tạo hóa đơn)
+                  option(value="completed" selected=booking.booking_status=='completed') Hoàn thành
+                  option(value="cancelled" selected=booking.booking_status=='cancelled') Hủy bỏ
+              
+              button.btn.btn-primary.w-100(type="submit") 
+                i.fa-solid.fa-check.me-2
+                | Cập nhật
+
+        //- Nút quay lại
+        a.btn.btn-outline-secondary.w-100.mt-3(href=`/${pathAdmin}/order`) 
+          i.fa-solid.fa-arrow-left.me-2
+          | Quay lại danh sách
+
+  //- Script xử lý riêng cho trang này
+  script.
+    const formChangeStatus = document.querySelector("[form-change-status]");
+    if(formChangeStatus) {
+      formChangeStatus.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = formChangeStatus.getAttribute("data-id");
+        const status = formChangeStatus.querySelector("select[name='status']").value;
+
+        // Nếu chuyển sang Confirmed, hỏi kỹ hơn vì sẽ tạo hóa đơn
+        let confirmMessage = "Bạn có chắc chắn muốn cập nhật trạng thái?";
+        if(status === 'confirmed') {
+          confirmMessage = "Xác nhận Lịch Hẹn sẽ TỰ ĐỘNG TẠO HÓA ĐƠN. Bạn có chắc chắn?";
+        }
+
+        Swal.fire({
+          title: "Xác nhận",
+          text: confirmMessage,
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Đồng ý",
+          cancelButtonText: "Hủy"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // Gọi API
+            fetch(`/${pathAdmin}/order/update-status/${id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: status })
+            })
+            .then(res => res.json())
+            .then(data => {
+              if(data.code == 'success') {
+                Swal.fire("Thành công", data.message, "success").then(() => {
+                   window.location.reload();
+                });
+              } else {
+                Swal.fire("Lỗi", data.message, "error");
+              }
+            });
+          }
+        });
+      });
+    }

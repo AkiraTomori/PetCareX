@@ -43,9 +43,9 @@ BEGIN
             -- Đánh số thứ tự để phân trang
             ROW_NUMBER() OVER (ORDER BY I.created_at DESC) AS RowNum
         FROM Invoice AS I
-            JOIN Customer AS C ON I.customer_id = C.customer_id
-            JOIN Staff AS S ON I.staff_id = S.staff_id
-            JOIN Branch AS B ON I.branch_id = B.branch_id
+            LEFT JOIN Customer AS C ON I.customer_id = C.customer_id
+            LEFT JOIN Staff AS S ON I.staff_id = S.staff_id
+            LEFT JOIN Branch AS B ON I.branch_id = B.branch_id
         WHERE I.invoice_type = @invoice_type
     ) AS SubQuery
     WHERE RowNum > @Offset

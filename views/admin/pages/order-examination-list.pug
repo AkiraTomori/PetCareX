@@ -72,7 +72,11 @@ block main
                   input(type="checkbox" class="inner-check" value=invoice.invoice_id)
                 td ##{invoice.invoice_id}
                 td #{invoice.customer_name}
-                td #{invoice.staff_name}
+                td
+                  if invoice.staff_name
+                    | #{invoice.staff_name}
+                  else 
+                    span.text-muted Chưa có
                 td
                   - const dt = invoice.created_at instanceof Date ? invoice.created_at : new Date(invoice.created_at)
                   div= dt.toLocaleDateString('vi-VN')
@@ -153,7 +157,6 @@ block main
     table th { white-space: nowrap; }
     .table-light { background-color: #f8f9fa; }
 
-    /* CSS PHÂN TRANG (Copy từ Staff List) */
     .section-7 { margin-top: 20px; display: flex; justify-content: center; }
     .inner-pagination-controls { display: flex; align-items: center; gap: 10px; }
     .pagination-btn { display: flex; align-items: center; gap: 5px; padding: 8px 16px; border: 1px solid #ddd; background-color: #fff; border-radius: 6px; color: #333; text-decoration: none; cursor: pointer; transition: all 0.2s; }

@@ -1,5 +1,8 @@
 USE PetCareX
 GO
+------------------------------------------------------------
+-- XÓA CÁC TRIGGER CŨ (NẾU CÓ)
+------------------------------------------------------------
 
 -- 1. Xóa Trigger TransferHistory
 DROP TRIGGER IF EXISTS trg_TranferHistory_AutoUpdateManager;
@@ -26,9 +29,10 @@ DROP TRIGGER IF EXISTS trg_AutoTotal_Package
 
 -- 8. Xóa Trigger Invoice Auto Insert History Rank
 DROP TRIGGER IF EXISTS trg_Invoice_AutoInsertHistoryRank
+GO
+
 
 -- 1. TRIGGER CHO TRANSFER HISTORY
-GO
 CREATE OR ALTER TRIGGER trg_TransferHistory_AutoUpdateManager
 ON TransferHistory
 AFTER INSERT

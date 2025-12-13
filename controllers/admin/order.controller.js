@@ -1,4 +1,6 @@
 const invoiceModel = require("../../models/invoice.model");
+const bookingModel = require("../../models/booking.model");
+const branchModel = require("../../models/branch.model");
 
 module.exports.inoculationList = async (req, res) => {
   res.render("admin/pages/order-inoculation-list.pug", {
@@ -65,3 +67,90 @@ module.exports.productDetail = async (req, res) => {
     products: await invoiceModel.findAllInvoiceProducts(orderId),
   });
 };
+
+
+module.exports.orderHome = async (req, res) => {
+  try {
+    // 1. Lấy tham số từ URL
+    const page = parseInt(req.query.page) || 1;
+    const status = req.query.status || "";
+    const branchId = req.query.branch || "";
+    const date = req.query.date || "";
+    const keyword = req.query.keyword || "";
+
+    // 2. Gọi Model lấy danh sách Booking
+    const data = await bookingModel.findAllBookings({
+      page: page,
+      limit: 10,
+      status: status,
+      branchId: branchId,
+      date: date,
+      keyword: keyword
+    });
+
+    const branches = await branchModel.findAllBranch();
+
+    // 4. Tính toán phân trang
+    const totalPages = Math.ceil(data.total / 10);
+
+    // 5. Render View
+    res.render("admin/pages/manage-booking-list", {
+      pageTitle: "Quản lý Đặt lịch",
+      pathAdmin: "admin", // Thay bằng prefix admin của bạn
+      bookings: data.bookings,
+      branches: branches,
+
+      // Truyền lại giá trị để giữ trạng thái bộ lọc trên UI
+      currentPage: page,
+      totalPages: totalPages,
+      filterStatus: status,
+      filterBranch: branchId,
+      filterDate: date,
+      keyword: keyword
+    });
+
+  } catch (error) {
+    console.error("Lỗi controller booking:", error);
+    // Render trang lỗi hoặc redirect
+    res.render("admin/pages/dashboard");
+  }
+}
+
+module.exports.orderDetail = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const booking = await bookingModel.getBookingById(id);
+
+    if (!booking) {
+      return res.redirect(`/${res.locals.pathAdmin}/order`);
+    }
+
+    res.render("admin/pages/manage-booking-detail", {
+      pageTitle: "Chi tiết Lịch hẹn",
+      booking: booking
+    });
+  } catch (error) {
+    console.error(error);
+    res.redirect(`/${res.locals.pathAdmin}/order`);
+  }
+};
+
+module.exports.updateOrderStatus = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const status = req.body.status; // 'confirmed', 'cancelled', ...
+
+    await bookingModel.updateStatus(id, status);
+
+    res.json({
+      code: "success",
+      message: "Cập nhật trạng thái thành công!"
+    });
+  } catch (error) {
+    console.error(error);
+    res.json({
+      code: "error",
+      message: "Lỗi cập nhật trạng thái!"
+    });
+  }
+}
