@@ -16,7 +16,6 @@ module.exports.list = async (req, res) => {
       branch_id: req.query.branch,
     };
 
-
     const data = await staffModel.findStaffPagination(page, limit, filters);
 
     const allStaff = data.staffList;
@@ -55,7 +54,6 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
-    console.log("Received staff creation request:", req.body);
     const isSuccess = await staffModel.createStaffWithAccount(req.body);
 
     if (isSuccess) {

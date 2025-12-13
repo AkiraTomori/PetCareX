@@ -111,7 +111,7 @@ module.exports.findInfoStaffById = async (staffId) => {
       From Staff AS S
       JOIN Account AS A
         ON S.account_id = A.account_id
-      WHERE S.staff_id = @staffId
+      WHERE A.account_id = @staffId
   `);
   return result.recordset[0];
 };
@@ -265,7 +265,7 @@ module.exports.deleteStaffById = async (staffId) => {
         message: "Xóa nhân viên và tài khoản thành công!",
       };
     } else {
-      return { success: false, message: ErrorMessage || "Xóa thất bại." };
+      return { success: false, message: "Có các ràng buộc dữ liệu liên quan, không thể xóa." };
     }
   } catch (error) {
     console.error("Lỗi khi xóa nhân viên:", error);

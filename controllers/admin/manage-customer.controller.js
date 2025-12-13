@@ -48,7 +48,7 @@ module.exports.handleDelete = async (req, res) => {
     await customerModel.deleteCustomerFull(id);
     res.json({
       code: "success",
-      message: "Xóa khách hàng và dữ liệu liên quan thành công!",
+      message: "Xóa khách hàng thành công!",
     });
   } catch (error) {
     if (error.message.includes("Không tìm thấy")) {
@@ -60,7 +60,7 @@ module.exports.handleDelete = async (req, res) => {
 
     res.status(500).json({
       code: "error",
-      message: "Lỗi hệ thống hoặc ràng buộc dữ liệu.",
+      message: "Có các ràng buộc dữ liệu liên quan, không thể xóa.",
     });
   }
 };
@@ -79,9 +79,6 @@ module.exports.detailCustomer = async (req, res) => {
       });
     }
 
-    // --- ĐOẠN CODE BÊN DƯỚI CHỈ CHẠY KHI infoDetail ĐÃ TỒN TẠI ---
-
-    // Format ngày sinh (nếu có)
     if (infoDetail.date_of_birth) {
       infoDetail.date_of_birth = moment(infoDetail.date_of_birth).format(
         "DD-MM-YYYY"
@@ -90,7 +87,6 @@ module.exports.detailCustomer = async (req, res) => {
       infoDetail.date_of_birth = "Chưa cập nhật";
     }
 
-    // Format ngày tạo (nếu có)
     if (infoDetail.created_at) {
       infoDetail.created_at = moment(infoDetail.created_at).format(
         "DD-MM-YYYY HH:mm:ss"

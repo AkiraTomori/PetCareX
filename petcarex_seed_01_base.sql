@@ -20687,6 +20687,7 @@ INSERT INTO MembershipHistory (membership_id, account_id, year) VALUES
 -- Staff
 SET IDENTITY_INSERT Staff ON;
 INSERT INTO Staff (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id) VALUES
+    (0, N'Nguyễn Thanh Tiến', '2019-10-20', 18060570, 6, '080205012120', NULL, 5),
     (1, N'Trần Anh', '2019-02-26', 18060570, 6, '0150999504', NULL, 5),
     (2, N'Phạm Dũng', '2015-11-05', 21490338, 11, '0427837150', 1, 6),
     (3, N'Nguyễn Huy', '2020-10-23', 6639709, 3, '0266270349', 1, 7),

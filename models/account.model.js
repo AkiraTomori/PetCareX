@@ -49,11 +49,11 @@ module.exports.registerUser = async (userData) => {
       .request()
       .input("email", sql.VarChar, userData.email)
       .input("password", sql.VarChar, userData.password)
-      .input("citizen_id_card", sql.Char, userData.citizen_id_card) // Thêm dòng này
+      .input("citizen_id_card", sql.Char, userData.citizen_id_card) 
       .input("phone_number", sql.Char, userData.phone_number)
       .input("full_name", sql.NVarChar, userData.full_name)
       .input("gender", sql.NVarChar, userData.gender)
-      .input("date_of_birth", sql.Date, userData.date_of_birth) // Thêm dòng này
+      .input("date_of_birth", sql.Date, userData.date_of_birth)
       .execute("sp_RegisterUser");
 
     return { success: true };

@@ -179,7 +179,7 @@ module.exports.getCustomerMembershipStatistics = async (
       .input("PeriodType", sql.VarChar(20), periodType) // 'all', 'quarter', 'month'
       // Nếu periodValue là null/undefined thì truyền null vào SQL
       .input("PeriodValue", sql.Int, periodValue || null)
-      .execute("sp_GetCustomerStatistics");
+      .execute("sp_GetCustomerStatisticsOfMembership");
 
     // SQL trả về nhiều bảng, ta lấy theo thứ tự index
     return {

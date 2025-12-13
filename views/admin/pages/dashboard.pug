@@ -26,7 +26,7 @@ block main
                       i.fas.fa-user-cog.fa-3x.text-primary
                     h5.card-title Quản lý Khách hàng
                     p.card-text Quản lý thông tin khách hàng, lịch sử dịch vụ, phản hồi và chăm sóc khách hàng.
-                    a.btn.btn-primary(href="/admin/manage-customer") Xem chi tiết
+                    a.btn.btn-primary(href=`/${pathAdmin}/manage-customer/list`) Xem chi tiết
               .col-md-4.mb-3
                 .card.h-100
                   .card-body
@@ -42,7 +42,7 @@ block main
                       i.fas.fa-boxes.fa-3x.text-warning
                     h5.card-title Quản lý Sản phẩm
                     p.card-text Quản lý kho hàng, sản phẩm, đơn hàng và nhà cung cấp.
-                    a.btn.btn-warning(href="/admin/manage-product") Xem chi tiết
+                    a.btn.btn-warning(href=`/${pathAdmin}/manage-product/food/list`) Xem chi tiết
               .col-md-4.mb-3
                 .card.h-100
                   .card-body
@@ -50,7 +50,7 @@ block main
                       i.fas.fa-syringe.fa-3x.text-danger
                     h5.card-title Quản lý Vaccine
                     p.card-text Quản lý vaccine, gói tiêm, nhập kho và theo dõi hạn sử dụng.
-                    a.btn.btn-danger(href="/admin/manage-vaccine") Xem chi tiết
+                    a.btn.btn-danger(href=`/${pathAdmin}/manage-vaccine/single/list`) Xem chi tiết
               .col-md-4.mb-3
                 .card.h-100
                   .card-body
@@ -58,7 +58,7 @@ block main
                       i.fas.fa-users.fa-3x.text-info
                     h5.card-title Quản lý Nhân viên
                     p.card-text Quản lý thông tin nhân viên, phân quyền và hiệu suất làm việc.
-                    a.btn.btn-info(href="/admin/staff") Xem chi tiết
+                    a.btn.btn-info(href=`/${pathAdmin}/staff/list`) Xem chi tiết
               .col-md-4.mb-3
                 .card.h-100
                   .card-body
@@ -66,7 +66,7 @@ block main
                       i.fas.fa-chart-line.fa-3x.text-secondary
                     h5.card-title Báo cáo & Thống kê
                     p.card-text Phân tích dữ liệu, báo cáo doanh thu và hiệu suất hệ thống.
-                    a.btn.btn-secondary(href="/admin/revenue") Xem chi tiết
+                    a.btn.btn-secondary(href=`/${pathAdmin}/revenue`) Xem chi tiết
 
     //- Section 4: Hướng dẫn Sử dụng
     .row
