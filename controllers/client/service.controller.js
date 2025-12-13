@@ -27,7 +27,6 @@ module.exports.product = async (req, res) => {
         isCurrent: i === page,
       });
     }
-    console.log(productsData);
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
       products: productsData,
