@@ -474,3 +474,118 @@ BEGIN
     END CATCH
 END;
 GO
+
+-- 13. Lấy tồn kho sản phẩm theo chi nhánh
+IF OBJECT_ID('sp_GetProductStockByBranch', 'P') IS NOT NULL DROP PROCEDURE sp_GetProductStockByBranch
+GO
+CREATE PROCEDURE sp_GetProductStockByBranch
+    @product_id INT,
+    @branch_id VARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        pb.product_id,
+        pb.branch_id,
+        pb.stock,
+        b.branch_name,
+        b.address
+    FROM ProductBranch pb
+    INNER JOIN Branch b ON pb.branch_id = b.branch_id
+    WHERE pb.product_id = @product_id 
+    AND pb.branch_id = @branch_id;
+END;
+GO
+
+-- 14. Lấy tồn kho của tất cả sản phẩm tại một chi nhánh
+IF OBJECT_ID('sp_GetAllProductsStockByBranch', 'P') IS NOT NULL DROP PROCEDURE sp_GetAllProductsStockByBranch
+GO
+CREATE PROCEDURE sp_GetAllProductsStockByBranch
+    @branch_id VARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        pb.product_id,
+        pb.branch_id,
+        pb.stock
+    FROM ProductBranch pb
+    WHERE pb.branch_id = @branch_id;
+END;
+GO
+
+-- 15. Tạo hóa đơn mua sản phẩm
+IF OBJECT_ID('sp_CreateProductInvoice', 'P') IS NOT NULL DROP PROCEDURE sp_CreateProductInvoice
+GO
+CREATE PROCEDURE sp_CreateProductInvoice
+    @customer_id INT,
+    @staff_id INT,
+    @branch_id VARCHAR(10),
+    @payment_method NVARCHAR(20),
+    @invoice_status NVARCHAR(20),
+    @total_price DECIMAL(15, 2),
+    @products NVARCHAR(MAX) -- JSON array: [{"product_id": 1, "quantity": 2}, ...]
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @invoice_id INT;
+    DECLARE @no INT = 1;
+    
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        
+        -- Tạo invoice
+        INSERT INTO Invoice (created_at, payment_method, invoice_status, total_price, invoice_type, customer_id, staff_id, branch_id)
+        VALUES (SYSUTCDATETIME(), @payment_method, @invoice_status, @total_price, 'product', @customer_id, @staff_id, @branch_id);
+        
+        SET @invoice_id = SCOPE_IDENTITY();
+        
+        -- Parse JSON và insert chi tiết sản phẩm
+        INSERT INTO ProductInvoiceDetail (invoice_id, no, product_id, quantity)
+        SELECT 
+            @invoice_id,
+            ROW_NUMBER() OVER (ORDER BY (SELECT NULL)),
+            JSON_VALUE(value, '$.product_id'),
+            JSON_VALUE(value, '$.quantity')
+        FROM OPENJSON(@products);
+        
+        -- Nếu thanh toán luôn, trừ tồn kho
+        IF @invoice_status = 'paid'
+        BEGIN
+            UPDATE pb
+            SET pb.stock = pb.stock - pid.quantity
+            FROM ProductBranch pb
+            INNER JOIN ProductInvoiceDetail pid ON pb.product_id = pid.product_id
+            WHERE pid.invoice_id = @invoice_id
+            AND pb.branch_id = @branch_id;
+            
+            -- Kiểm tra nếu có sản phẩm không đủ hàng
+            IF EXISTS (
+                SELECT 1
+                FROM ProductBranch pb
+                INNER JOIN ProductInvoiceDetail pid ON pb.product_id = pid.product_id
+                WHERE pid.invoice_id = @invoice_id
+                AND pb.branch_id = @branch_id
+                AND pb.stock < 0
+            )
+            BEGIN
+                ROLLBACK TRANSACTION;
+                RAISERROR (N'Không đủ hàng trong kho', 16, 1);
+                RETURN;
+            END
+        END
+        
+        COMMIT TRANSACTION;
+        
+        -- Trả về invoice_id vừa tạo
+        SELECT @invoice_id AS invoice_id;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR (@ErrorMessage, 16, 1);
+    END CATCH
+END;
+GO

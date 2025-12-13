@@ -424,3 +424,48 @@ module.exports.searchProductsByType = async function(productType, keyword) {
   }
 }
 
+/**
+ * Lấy tồn kho sản phẩm theo chi nhánh
+ * @param {number} productId - ID sản phẩm
+ * @param {string} branchId - ID chi nhánh
+ * @returns {Promise<Object|null>} Thông tin tồn kho hoặc null nếu không tìm thấy
+ */
+module.exports.getProductStockByBranch = async function(productId, branchId) {
+  try {
+    const pool = await getDb();
+    const result = await pool.request()
+      .input('product_id', sql.Int, productId)
+      .input('branch_id', sql.VarChar(10), branchId)
+      .execute('sp_GetProductStockByBranch');
+
+    return result.recordset[0] || null;
+  } catch (error) {
+    console.error("Error in getProductStockByBranch:", error);
+    throw error;
+  }
+}
+
+/**
+ * Lấy tồn kho của tất cả sản phẩm tại một chi nhánh
+ * @param {string} branchId - ID chi nhánh
+ * @returns {Promise<Array>} Danh sách tồn kho sản phẩm
+ */
+module.exports.getAllProductsStockByBranch = async function(branchId) {
+  try {
+    const pool = await getDb();
+    const result = await pool.request()
+      .input('branch_id', sql.VarChar(10), branchId)
+      .execute('sp_GetAllProductsStockByBranch');
+
+    // Tạo object map cho việc lookup nhanh
+    const stockMap = {};
+    result.recordset.forEach(row => {
+      stockMap[row.product_id] = row.stock;
+    });
+
+    return stockMap;
+  } catch (error) {
+    console.error("Error in getAllProductsStockByBranch:", error);
+    throw error;
+  }
+}

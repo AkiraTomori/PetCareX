@@ -279,6 +279,9 @@ block main
   //- Cart page specific JavaScript
   script.
     document.addEventListener('DOMContentLoaded', function() {
+      // Expose branches to JavaScript
+      window.petcarexBranches = !{JSON.stringify(allBranches || [])};
+      
       // Hiển thị thông tin ngân hàng khi chọn phương thức chuyển khoản
       const methodInputs = document.querySelectorAll('input[name="method"]');
       const bankInfo = document.querySelector('.inner-info-bank');
@@ -290,59 +293,6 @@ block main
           } else {
             bankInfo.style.display = 'none';
           }
-        });
-      });
-      
-      // Xử lý submit đơn hàng
-      const orderForm = document.getElementById('order-form');
-      orderForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const cart = window.CartManager.getCart();
-        if (cart.length === 0) {
-          window.CartManager.showToast('Giỏ hàng trống!', 'error');
-          return;
-        }
-        
-        const fullName = document.getElementById('full-name-input').value.trim();
-        const phone = document.getElementById('phone-input').value.trim();
-        const address = document.getElementById('address-input').value.trim();
-        const note = document.querySelector('textarea[name="note"]').value.trim();
-        const method = document.querySelector('input[name="method"]:checked').value;
-        
-        if (!fullName || !phone || !address) {
-          window.CartManager.showToast('Vui lòng điền đầy đủ thông tin!', 'error');
-          return;
-        }
-        
-        const orderData = {
-          customer: { fullName, phone, address, note },
-          paymentMethod: method,
-          items: cart,
-          totalAmount: window.CartManager.getTotalPrice()
-        };
-        
-        // Gửi đơn hàng lên server
-        fetch('/service/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderData)
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(result) {
-          if (result.success) {
-            window.CartManager.clearCart();
-            window.CartManager.showToast('Đặt hàng thành công!', 'success');
-            setTimeout(function() {
-              window.location.href = '/account/orders';
-            }, 2000);
-          } else {
-            window.CartManager.showToast(result.message || 'Đặt hàng thất bại!', 'error');
-          }
-        })
-        .catch(function(err) {
-          console.error(err);
-          window.CartManager.showToast('Lỗi kết nối server!', 'error');
         });
       });
     });

@@ -4,6 +4,7 @@ const petModel = require("../../models/pet.model");
 const staffModel = require("../../models/staff.model");
 const vaccineModel = require("../../models/vaccine.model");
 const bookingModel = require("../../models/booking.model");
+const invoiceModel = require("../../models/invoice.model");
 const moment = require("moment");
 
 module.exports.product = async (req, res) => {
@@ -12,11 +13,22 @@ module.exports.product = async (req, res) => {
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
 
-    // Lấy tổng số sản phẩm và danh sách sản phẩm song song
-    const [total, productsData] = await Promise.all([
+    // Lấy chi nhánh được chọn từ query string, mặc định là B01
+    const selectedBranchId = req.query.branch || 'B01';
+
+    // Lấy tổng số sản phẩm, danh sách sản phẩm, tất cả chi nhánh và tồn kho
+    const [total, productsData, allBranches, stockMap] = await Promise.all([
       productModel.getTotalProducts(),
       productModel.getAllProducts(offset, limit),
+      branchModel.findAllBranch(),
+      productModel.getAllProductsStockByBranch(selectedBranchId),
     ]);
+
+    // Gán thông tin stock vào từng sản phẩm
+    const productsWithStock = productsData.map(product => ({
+      ...product,
+      stock: stockMap[product.product_id] || 0
+    }));
 
     const nPages = Math.ceil(total / limit);
 
@@ -29,11 +41,13 @@ module.exports.product = async (req, res) => {
     }
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
-      products: productsData,
-      empty: productsData.length === 0,
+      products: productsWithStock,
+      empty: productsWithStock.length === 0,
       page_numbers: page_numbers,
       currentPage: page,
       nPages: nPages,
+      allBranches: allBranches,
+      selectedBranchId: selectedBranchId,
     });
   } catch (error) {
     console.error("Error in buyProduct:", error);
@@ -147,10 +161,20 @@ module.exports.infovaccine = (req, res) => {
   });
 };
 
-module.exports.cart = (req, res) => {
-  res.render("client/pages/cart", {
-    pageTitle: "Giỏ hàng",
-  });
+module.exports.cart = async (req, res) => {
+  try {
+    const allBranches = await branchModel.findAllBranch();
+    res.render("client/pages/cart", {
+      pageTitle: "Giỏ hàng",
+      allBranches: allBranches
+    });
+  } catch (error) {
+    console.error('Error in cart:', error);
+    res.render("client/pages/cart", {
+      pageTitle: "Giỏ hàng",
+      allBranches: []
+    });
+  }
 };
 
 module.exports.productDetail = async (req, res) => {
@@ -223,5 +247,79 @@ module.exports.getAvailableTimes = async (req, res) => {
   } catch (error) {
     console.error("Error fetching available times:", error);
     res.status(500).json({ error: "Không thể tải giờ trống" });
+  }
+};
+
+/**
+ * Checkout - Tạo hóa đơn mua sản phẩm
+ */
+module.exports.checkout = async (req, res) => {
+  try {
+    const { branch_id, payment_method, products } = req.body;
+    
+    // Kiểm tra user đã đăng nhập
+    if (!req.infoUser || !req.infoUser.customer_id) {
+      return res.status(401).json({
+        code: 'error',
+        message: 'Vui lòng đăng nhập để mua hàng'
+      });
+    }
+    
+    // Validate dữ liệu
+    if (!branch_id || !payment_method || !products || products.length === 0) {
+      return res.status(400).json({
+        code: 'error',
+        message: 'Thông tin đơn hàng không hợp lệ'
+      });
+    }
+    
+    // Kiểm tra tồn kho cho từng sản phẩm
+    const stockMap = await productModel.getAllProductsStockByBranch(branch_id);
+    for (const item of products) {
+      const availableStock = stockMap[item.product_id] || 0;
+      if (availableStock < item.quantity) {
+        const product = await productModel.getProductById(item.product_id);
+        return res.status(400).json({
+          code: 'error',
+          message: `Sản phẩm "${product.product_name}" chỉ còn ${availableStock} trong kho`
+        });
+      }
+    }
+    
+    // Tính tổng tiền
+    let total_price = 0;
+    for (const item of products) {
+      const product = await productModel.getProductById(item.product_id);
+      total_price += product.product_price * item.quantity;
+    }
+    
+    // Tạo invoice
+    const invoiceData = {
+      customer_id: req.infoUser.customer_id,
+      staff_id: null, // Có thể để null nếu khách tự mua online
+      branch_id: branch_id,
+      payment_method: payment_method,
+      invoice_status: 'paid', // Mặc định là đã thanh toán
+      total_price: total_price,
+      products: products.map(p => ({
+        product_id: p.product_id,
+        quantity: p.quantity
+      }))
+    };
+    
+    const invoiceId = await invoiceModel.createProductInvoice(invoiceData);
+    
+    return res.json({
+      code: 'success',
+      message: 'Đặt hàng thành công!',
+      invoice_id: invoiceId
+    });
+    
+  } catch (error) {
+    console.error('Error in checkout:', error);
+    return res.status(500).json({
+      code: 'error',
+      message: error.message || 'Đặt hàng thất bại. Vui lòng thử lại!'
+    });
   }
 };

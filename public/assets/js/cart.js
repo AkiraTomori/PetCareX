@@ -312,6 +312,58 @@
      */
     formatPrice: function (amount) {
       return amount.toLocaleString('vi-VN') + '₫';
+    },
+
+    /**
+     * Checkout - Gửi đơn hàng lên server
+     * @param {string} branchId - ID chi nhánh
+     * @param {string} paymentMethod - Phương thức thanh toán
+     * @returns {Promise}
+     */
+    checkout: async function (branchId, paymentMethod) {
+      const cart = this.getCart();
+      
+      if (cart.length === 0) {
+        this.showError('Giỏ hàng trống', 'Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán');
+        return;
+      }
+
+      // Prepare data
+      const products = cart.map(item => ({
+        product_id: parseInt(item.id),
+        quantity: item.quantity
+      }));
+
+      try {
+        const response = await fetch('/service/checkout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            branch_id: branchId,
+            payment_method: paymentMethod,
+            products: products
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.code === 'success') {
+          // Xóa giỏ hàng sau khi đặt hàng thành công
+          this.clearCart();
+          
+          await this.showSuccess('Đặt hàng thành công!', result.message);
+          
+          // Redirect về trang chủ hoặc trang đơn hàng
+          window.location.href = '/';
+        } else {
+          this.showError('Đặt hàng thất bại', result.message);
+        }
+      } catch (error) {
+        console.error('Checkout error:', error);
+        this.showError('Lỗi', 'Không thể kết nối đến server. Vui lòng thử lại!');
+      }
     }
   };
 
@@ -359,10 +411,10 @@
       });
     }
 
-    // Xử lý nút Mua ngay - thêm tất cả sản phẩm có qty > 1 vào giỏ rồi chuyển trang
+    // Xử lý nút Mua ngay - thêm tất cả sản phẩm có qty > 1 vào giỏ rồi checkout
     const buyNowBtns = buyProductPage.querySelectorAll('#buyNow');
     buyNowBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', async function () {
         let addedCount = 0;
         
         // Thu thập sản phẩm từ bảng desktop
@@ -372,7 +424,7 @@
           const qtyInput = row.querySelector('.qty-input');
           const qty = parseInt(qtyInput && qtyInput.value, 10) || 1;
           
-          if (qty > 1) { // Chỉ thêm nếu người dùng đã thay đổi số lượng > 1
+          if (qty > 1 || CartManager.getCart().length > 0) { // Thêm nếu số lượng > 1 hoặc đã có trong giỏ
             const product = extractProductFromRow(row);
             CartManager.addToCart(product, qty);
             if (qtyInput) qtyInput.value = 1;
@@ -387,7 +439,7 @@
           const qtyInput = card.querySelector('.qty-input');
           const qty = parseInt(qtyInput && qtyInput.value, 10) || 1;
           
-          if (qty > 1) {
+          if (qty > 1 || CartManager.getCart().length > 0) {
             const product = extractProductFromCard(card);
             CartManager.addToCart(product, qty);
             if (qtyInput) qtyInput.value = 1;
@@ -397,18 +449,53 @@
         
         const cart = CartManager.getCart();
         if (cart.length === 0) {
-          CartManager.showToast('Giỏ hàng trống. Vui lòng thêm sản phẩm hoặc chọn số lượng > 1!', 'error');
+          CartManager.showError('Giỏ hàng trống', 'Vui lòng thêm sản phẩm vào giỏ hàng hoặc chọn số lượng > 1!');
           return;
         }
         
-        if (addedCount > 0) {
-          CartManager.showToast(`Đã thêm ${addedCount} sản phẩm vào giỏ hàng`, 'success');
-        }
+        // Lấy branch đã chọn
+        const branchSelect = document.getElementById('branchSelect');
+        const selectedBranch = branchSelect ? branchSelect.value : 'B01';
         
-        // Chuyển đến giỏ hàng sau 500ms để người dùng thấy thông báo
-        setTimeout(function() {
-          window.location.href = '/service/cart';
-        }, addedCount > 0 ? 800 : 0);
+        // Hiển thị dialog chọn phương thức thanh toán
+        if (window.Swal) {
+          const result = await Swal.fire({
+            title: 'Xác nhận đơn hàng',
+            html: `
+              <div style="text-align: left; margin: 20px 0;">
+                <p><strong>Số lượng sản phẩm:</strong> ${cart.length}</p>
+                <p><strong>Tổng tiền:</strong> <span style="color: #e74c3c; font-size: 1.2em;">${CartManager.formatPrice(CartManager.getTotalPrice())}</span></p>
+                <hr style="margin: 15px 0;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Phương thức thanh toán:</label>
+                <select id="paymentMethod" class="swal2-input" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+                  <option value="cash">Tiền mặt</option>
+                  <option value="card">Thẻ ngân hàng</option>
+                </select>
+              </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Xác nhận & Thanh toán',
+            cancelButtonText: 'Hủy',
+            confirmButtonColor: '#667eea',
+            cancelButtonColor: '#6c757d',
+            focusConfirm: false,
+            preConfirm: () => {
+              const paymentMethod = document.getElementById('paymentMethod').value;
+              return { paymentMethod };
+            }
+          });
+
+          if (result.isConfirmed) {
+            // Thực hiện checkout
+            await CartManager.checkout(selectedBranch, result.value.paymentMethod);
+          }
+        } else {
+          // Fallback không có SweetAlert
+          if (confirm(`Xác nhận đơn hàng với ${cart.length} sản phẩm?\nTổng: ${CartManager.formatPrice(CartManager.getTotalPrice())}`)) {
+            await CartManager.checkout(selectedBranch, 'cash');
+          }
+        }
       });
     });
 
@@ -486,6 +573,76 @@
     document.addEventListener('cart:updated', function () {
       renderCartItems();
     });
+
+    // Xử lý form đặt hàng
+    const orderForm = document.getElementById('order-form');
+    if (orderForm) {
+      orderForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const cart = CartManager.getCart();
+        if (cart.length === 0) {
+          CartManager.showError('Giỏ hàng trống', 'Vui lòng thêm sản phẩm vào giỏ hàng');
+          return;
+        }
+
+        // Lấy phương thức thanh toán
+        const paymentMethodInput = orderForm.querySelector('input[name="method"]:checked');
+        let paymentMethod = 'cash'; // Default
+        if (paymentMethodInput) {
+          const value = paymentMethodInput.value;
+          if (value === 'money') paymentMethod = 'cash';
+          else if (value === 'momo' || value === 'bank') paymentMethod = 'card';
+        }
+
+        // Hiện dialog chọn chi nhánh
+        if (window.Swal) {
+          // Lấy danh sách chi nhánh
+          const branches = window.petcarexBranches || [
+            {branch_id: 'B01', branch_name: 'Chi nhánh 1'},
+            {branch_id: 'B02', branch_name: 'Chi nhánh 2'}
+          ];
+          
+          const branchOptions = branches.map(b => 
+            `<option value="${b.branch_id}">${b.branch_name}</option>`
+          ).join('');
+
+          const result = await Swal.fire({
+            title: 'Chọn chi nhánh nhận hàng',
+            html: `
+              <div style="text-align: left;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Chi nhánh:</label>
+                <select id="branchSelect" class="swal2-input" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+                  ${branchOptions}
+                </select>
+                <hr style="margin: 20px 0;">
+                <p><strong>Số lượng sản phẩm:</strong> ${cart.length}</p>
+                <p><strong>Tổng tiền:</strong> <span style="color: #e74c3c; font-size: 1.2em;">${CartManager.formatPrice(CartManager.getTotalPrice())}</span></p>
+              </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Xác nhận đặt hàng',
+            cancelButtonText: 'Hủy',
+            confirmButtonColor: '#667eea',
+            cancelButtonColor: '#6c757d',
+            focusConfirm: false,
+            preConfirm: () => {
+              const branchId = document.getElementById('branchSelect').value;
+              return { branchId };
+            }
+          });
+
+          if (result.isConfirmed) {
+            await CartManager.checkout(result.value.branchId, paymentMethod);
+          }
+        } else {
+          // Fallback
+          const branchId = prompt('Nhập mã chi nhánh (B01, B02, B03):') || 'B01';
+          await CartManager.checkout(branchId, paymentMethod);
+        }
+      });
+    }
   }
 
   /**

@@ -20,6 +20,17 @@ block main
             .card.shadow-sm.border-0
               .card-body.p-4
                 .row.g-3.align-items-end
+                  .col-12.col-md-4.col-lg-3
+                    label.form-label.fw-semibold(for='branchSelect')
+                      i.fa-solid.fa-building.me-2
+                      | Chi nhánh
+                    select#branchSelect.form-select.form-select-lg
+                      each branch in allBranches
+                        option(
+                          value=branch.branch_id
+                          selected=(branch.branch_id === selectedBranchId)
+                        )= branch.branch_name
+                  
                   .col-12.col-md-8.col-lg-6
                     label.form-label.fw-semibold(for='search')
                       i.fa-solid.fa-magnifying-glass.me-2
@@ -51,6 +62,7 @@ block main
                         th.fw-semibold Tên sản phẩm
                         th.fw-semibold Loại
                         th.text-end.fw-semibold Giá bán
+                        th.text-center.fw-semibold Tồn kho
                         th.text-center.fw-semibold Số lượng
                         th.text-center.fw-semibold Thao tác
                     tbody
@@ -67,12 +79,19 @@ block main
                             td.text-end
                               span.price.text-danger.fw-bold= product.product_price.toLocaleString('vi-VN') + '₫'
                             td.text-center
+                              - var stockClass = product.stock > 10 ? 'text-success' : product.stock > 0 ? 'text-warning' : 'text-danger'
+                              span.stock-qty(class=stockClass)
+                                i.fa-solid.fa-box.me-1
+                                strong= product.stock
+                            td.text-center
                               .qty-control
                                 input.form-control.form-control-sm.text-center.qty-input(
                                   type='number'
                                   min='1'
+                                  max=product.stock
                                   value='1'
                                   style='max-width: 80px; margin: 0 auto;'
+                                  disabled=(product.stock === 0)
                                 )
                             td.text-center
                               .btn-group.btn-group-sm
@@ -84,11 +103,12 @@ block main
                                 button.btn.btn-primary.add-btn(
                                   type='button'
                                   title='Thêm vào giỏ'
+                                  disabled=(product.stock === 0)
                                 )
                                   i.fa-solid.fa-cart-plus
                       else
                         tr
-                          td.text-center.py-5(colspan='6')
+                          td.text-center.py-5(colspan='7')
                             .empty-state
                               i.fa-solid.fa-box-open.fa-3x.text-muted.mb-3
                               p.text-muted.mb-0 Không tìm thấy sản phẩm nào
@@ -104,12 +124,20 @@ block main
                               .col-12
                                 .d-flex.justify-content-between.align-items-start
                                   div
-                                    h5.product-title.mb-1= product.name
-                                    span.badge.bg-light.text-dark.me-2 ##{product.id}
-                                    - var categoryLabel = product.category === 'food' ? 'Thức ăn' : product.category === 'medicine' ? 'Thuốc' : 'Phụ kiện'
+                                    h5.product-title.mb-1= product.product_name
+                                    span.badge.bg-light.text-dark.me-2 ##{product.product_id}
+                                    - var categoryLabel = product.product_type === 'food' ? 'Thức ăn' : product.product_type === 'medicine' ? 'Thuốc' : 'Phụ kiện'
                                     span.badge.bg-info.bg-opacity-10.text-info= categoryLabel
                                   .text-end
                                     .price.text-danger.fw-bold.fs-5= product.product_price.toLocaleString('vi-VN') + '₫'
+                              
+                              .col-12
+                                .d-flex.justify-content-between.align-items-center.mb-2
+                                  span.text-muted
+                                    i.fa-solid.fa-box.me-1
+                                    | Tồn kho
+                                  - var stockClass = product.stock > 10 ? 'text-success' : product.stock > 0 ? 'text-warning' : 'text-danger'
+                                  strong(class=stockClass)= product.stock + ' sản phẩm'
                               
                               .col-12
                                 .row.g-2.align-items-center
@@ -119,16 +147,21 @@ block main
                                       input.form-control.form-control-sm.text-center.qty-input.mt-1(
                                         type='number'
                                         min='1'
+                                        max=product.stock
                                         value='1'
+                                        disabled=(product.stock === 0)
                                       )
                                   
                                   .col-12.col-sm-6
                                     .d-grid.gap-2
-                                      button.btn.btn-primary.btn-sm.add-btn(type='button')
+                                      button.btn.btn-primary.btn-sm.add-btn(
+                                        type='button'
+                                        disabled=(product.stock === 0)
+                                      )
                                         i.fa-solid.fa-cart-plus.me-2
                                         | Thêm
                                       a.btn.btn-outline-info.btn-sm(
-                                        href='/service/products/' + product.id
+                                        href='/service/products/' + product.product_id
                                       )
                                         i.fa-solid.fa-circle-info.me-2
                                         | Chi tiết
@@ -146,7 +179,7 @@ block main
                 //- Previous
                 li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
                   a.page-link(
-                    href='?page=' + (currentPage - 1)
+                    href='?branch=' + selectedBranchId + '&page=' + (currentPage - 1)
                     aria-label='Trang trước'
                   )
                     i.fa-solid.fa-chevron-left
@@ -154,12 +187,12 @@ block main
                 //- Page Numbers
                 each p in page_numbers
                   li.page-item(class=(p.isCurrent ? 'active' : ''))
-                    a.page-link(href='?page=' + p.value)= p.value
+                    a.page-link(href='?branch=' + selectedBranchId + '&page=' + p.value)= p.value
 
                 //- Next
                 li.page-item(class=(currentPage === nPages ? 'disabled' : ''))
                   a.page-link(
-                    href='?page=' + (currentPage + 1)
+                    href='?branch=' + selectedBranchId + '&page=' + (currentPage + 1)
                     aria-label='Trang tiếp'
                   )
                     i.fa-solid.fa-chevron-right
@@ -441,6 +474,42 @@ block main
         padding: 1rem !important;
       }
     }
+    
+    /* Stock Quantity Styling */
+    .buy-product-page .stock-qty {
+      font-size: 0.95rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    
+    .buy-product-page .stock-qty.text-success {
+      background-color: rgba(25, 135, 84, 0.1);
+    }
+    
+    .buy-product-page .stock-qty.text-warning {
+      background-color: rgba(255, 193, 7, 0.1);
+    }
+    
+    .buy-product-page .stock-qty.text-danger {
+      background-color: rgba(220, 53, 69, 0.1);
+    }
 
   //- Include JavaScript for cart management
   script(src='/assets/js/cart.js')
+  
+  //- Branch Selection Handler
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+      const branchSelect = document.getElementById('branchSelect');
+      
+      if (branchSelect) {
+        branchSelect.addEventListener('change', function() {
+          const selectedBranch = this.value;
+          const currentPage = new URLSearchParams(window.location.search).get('page') || '1';
+          
+          // Redirect to same page with new branch parameter
+          window.location.href = `?branch=${selectedBranch}&page=${currentPage}`;
+        });
+      }
+    });

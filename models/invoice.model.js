@@ -160,3 +160,32 @@ module.exports.updateInvoicePayment = async (data) => {
     throw error;
   }
 };
+
+/**
+ * Tạo hóa đơn mua sản phẩm
+ * @param {Object} invoiceData - Thông tin hóa đơn
+ * @returns {Promise<number>} Invoice ID vừa tạo
+ */
+module.exports.createProductInvoice = async function(invoiceData) {
+  try {
+    const db = await getDb();
+    
+    // Chuyển products array thành JSON string
+    const productsJson = JSON.stringify(invoiceData.products);
+    
+    const result = await db.request()
+      .input('customer_id', sql.Int, invoiceData.customer_id)
+      .input('staff_id', sql.Int, invoiceData.staff_id || null)
+      .input('branch_id', sql.VarChar(10), invoiceData.branch_id)
+      .input('payment_method', sql.NVarChar(20), invoiceData.payment_method)
+      .input('invoice_status', sql.NVarChar(20), invoiceData.invoice_status)
+      .input('total_price', sql.Decimal(15, 2), invoiceData.total_price)
+      .input('products', sql.NVarChar(sql.MAX), productsJson)
+      .execute('sp_CreateProductInvoice');
+    
+    return result.recordset[0].invoice_id;
+  } catch (error) {
+    console.error("Error in createProductInvoice:", error);
+    throw error;
+  }
+};

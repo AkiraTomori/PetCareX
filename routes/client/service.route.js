@@ -21,4 +21,6 @@ route.get("/api/available-doctors", serviceController.getAvailableDoctors);
 
 route.get("/api/available-times", serviceController.getAvailableTimes);
 
+route.post("/checkout", serviceController.checkout);
+
 module.exports = route;
