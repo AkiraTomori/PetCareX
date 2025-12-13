@@ -497,9 +497,9 @@ if (formExamine) {
       const petId = event.target["petId"].value;
 
       const finalData = {
-        branch: branch,
-        appointmentDate: appointmentDate,
-        appointmentTime: appointmentTime,
+        "branch-service-booking": branch,
+        "date-service-booking": appointmentDate,
+        "time-service-booking": appointmentTime,
         doctorId: doctorId,
         fullName: fullName,
         phone: phone,

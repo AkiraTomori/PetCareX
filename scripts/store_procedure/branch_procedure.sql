@@ -143,7 +143,7 @@ RETURN
     WHERE branch_id = @branch_id
 )
 
-
+GO
 CREATE OR ALTER PROCEDURE sp_DeleteBranchServices
     @BranchId VARCHAR(10) -- Kiểm tra lại kiểu dữ liệu ID của bạn (VARCHAR hay INT)
 AS

@@ -5,13 +5,14 @@ GO
 CREATE OR ALTER PROCEDURE sp_CreateBookingExam
     @AccountId INT,
     
-    -- 2. Thông tin Đặt lịch (Không cần Tên/SĐT khách nữa)
+    -- Thông tin Đặt lịch
     @BranchId VARCHAR(10),
     @AppointmentDate DATE,
     @AppointmentTime TIME(0),
     @DoctorId INT,           
-    @PetName NVARCHAR(50),
-    @PetSpecies VARCHAR(10),
+    
+    @PetId INT,
+    
     @Symptoms NVARCHAR(255),
     @ServiceType VARCHAR(10)
 AS
@@ -21,6 +22,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
+        -- 1. Lấy CustomerId từ AccountId
         DECLARE @CustomerId INT;
         SELECT @CustomerId = customer_id 
         FROM Customer 
@@ -29,23 +31,19 @@ BEGIN
         IF @CustomerId IS NULL
         BEGIN
             ROLLBACK TRANSACTION;
-            SELECT 0 AS Success, NULL AS BookingId, N'Lỗi: Không tìm thấy hồ sơ khách hàng hợp lệ.' AS Message;
+            SELECT 0 AS Success, NULL AS BookingId, N'Lỗi: Không tìm thấy hồ sơ khách hàng.' AS Message;
             RETURN;
         END
 
-        DECLARE @PetId INT;
-        SELECT TOP 1 @PetId = pet_id
-        FROM Pet
-        WHERE customer_id = @CustomerId AND pet_name = @PetName AND species_id = @PetSpecies;
-
-        IF @PetId IS NULL
+        -- 2. KIỂM TRA QUYỀN SỞ HỮU: PetId này có thuộc về CustomerId này không?
+        IF NOT EXISTS (SELECT 1 FROM Pet WHERE pet_id = @PetId AND customer_id = @CustomerId)
         BEGIN
-            INSERT INTO Pet (pet_name, species_id, customer_id, health_condition)
-            VALUES (@PetName, @PetSpecies, @CustomerId, N'Chưa khám');
-            
-            SET @PetId = SCOPE_IDENTITY();
+            ROLLBACK TRANSACTION;
+            SELECT 0 AS Success, NULL AS BookingId, N'Lỗi: Thú cưng không tồn tại hoặc không thuộc về bạn.' AS Message;
+            RETURN;
         END
 
+        -- 3. Tạo Booking
         DECLARE @BookingId INT;
         
         INSERT INTO Booking (booking_date, booking_time, booking_status, booking_type, pet_id, branch_id)
@@ -53,10 +51,11 @@ BEGIN
 
         SET @BookingId = SCOPE_IDENTITY();
 
-        -- 
+        -- 4. Tạo Phiếu khám (MedicalExamination)
         INSERT INTO MedicalExamination (booking_id, symptom_description, staff_id, level)
         VALUES (@BookingId, @Symptoms, @DoctorId, N'Chờ khám');
 
+        -- 5. Tạo Loại khám (MedicalExaminationType)
         INSERT INTO MedicalExaminationType (booking_id, exam_type_id)
         VALUES (@BookingId, @ServiceType);
 
@@ -66,7 +65,7 @@ BEGIN
 
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
         SELECT 0 AS Success, NULL AS BookingId, ERROR_MESSAGE() AS Message;
     END CATCH
 END

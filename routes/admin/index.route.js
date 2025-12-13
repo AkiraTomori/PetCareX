@@ -22,7 +22,8 @@ route.use("/dashboard", authMiddleware.verifyAdminToken, dashboardRouters);
 route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 
 route.use("/staff-performance", authMiddleware.verifyAdminToken, staffPerformanceRouters);
-route.use('/revenue', revenueRouters);
+
+route.use('/revenue', authMiddleware.verifyAdminToken, revenueRouters);
 
 route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
 
