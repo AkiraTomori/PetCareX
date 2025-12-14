@@ -4,9 +4,28 @@ const branchModel = require("../../models/branch.model");
 const staffModel = require("../../models/staff.model");
 
 module.exports.inoculationList = async (req, res) => {
-  res.render("admin/pages/order-inoculation-list.pug", {
-    pageTitle: "Quản lý đơn vaccine",
-  });
+  let page = parseInt(req.query.page) || 1;
+  if (page < 1) page = 1;
+  const limit = 10; // Số đơn hàng mỗi trang
+
+  try {
+    // Gọi Model phân trang mới
+    const data = await invoiceModel.findInvoicePagination(page, limit, 'inoculation');
+
+    const invoices = data.invoices;
+    const totalPages = Math.ceil(data.total / limit);
+
+    // 2. Render ra View
+    res.render("admin/pages/order-inoculation-list.pug", {
+      pageTitle: "Quản lý đơn vaccine",
+      invoices: invoices,
+      currentPage: page,
+      totalPages: totalPages
+    });
+  } catch (error) {
+    console.error("Lỗi lấy danh sách đơn khám:", error);
+    return [];
+  }
 };
 
 module.exports.examinationList = async (req, res) => {
@@ -208,5 +227,66 @@ module.exports.update = async (req, res) => {
       code: "error",
       message: "Lỗi cập nhật hóa đơn!"
     });
+  }
+};
+
+module.exports.updateInoculation = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const { staffId, paymentMethod, status } = req.body;
+
+    const sp = await invoiceModel.updateInvoicePaymentInoculation({
+      id,
+      staffId,
+      paymentMethod,
+      status,
+    });
+
+    if (sp.Success) {
+      return res.json({
+        code: "success",
+        message: sp.Message || "Cập nhật hóa đơn tiêm thành công!",
+      });
+    }
+
+    return res.json({
+      code: "error",
+      message: sp.Message || "Cập nhật hóa đơn tiêm thất bại!",
+    });
+  } catch (error) {
+    console.error("Lỗi cập nhật hóa đơn tiêm:", error);
+    res.json({
+      code: "error",
+      message: "Lỗi cập nhật hóa đơn tiêm!",
+    });
+  }
+};
+
+module.exports.detailInoculation = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    // 1) Lấy chi tiết hóa đơn tiêm
+    const data = await invoiceModel.getInoculationInvoiceDetail(id);
+
+    // Không có invoice -> về list
+    if (!data?.info) {
+      return res.redirect(`/${res.locals.pathAdmin}/order/inoculation`);
+    }
+
+    // 2) Lấy staff theo branch của invoice
+    const branchId = data.info.branch_id;
+    const staffList = await staffModel.getStaffByBranchForInvoice(branchId);
+
+    // 3) Render
+    res.render("admin/pages/order-inoculation-detail", {
+      pageTitle: "Chi tiết Đơn Tiêm",
+      invoice: data.info,
+      items: data.items || [],
+      staffList: staffList || [],
+    });
+  } catch (error) {
+    console.error("Lỗi xem chi tiết đơn tiêm:", error);
+    res.redirect(`/${res.locals.pathAdmin}/order/inoculation`);
   }
 };

@@ -112,6 +112,11 @@ module.exports.inoculate = async (req, res) => {
     v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
   }
 
+  let userPets = [];
+    if (req.infoUser && req.infoUser.customer_id) {
+      userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
+    }
+
   // Pagination for vaccines
   const vaccinePage = parseInt(req.query.vaccinePage) || 1;
   const limitVaccines = 10;
@@ -152,6 +157,7 @@ module.exports.inoculate = async (req, res) => {
     view: view,
     allBranches: allBranches,
     allSpecies: allSpecies,
+    userPets: userPets,
   });
 };
 
@@ -323,3 +329,40 @@ module.exports.checkout = async (req, res) => {
     });
   }
 };
+
+module.exports.postInoculate = async (req, res) => {
+    try {
+    const user = req.infoUser; // account_id
+    const {
+      bookingMode,      // 'single' | 'package'
+      bookingItemId,    // single: vaccine_id | package: vaccine_package_id
+      vaccineId,        // mũi được chọn (single: set sẵn, package: chọn từ select)
+      branch,
+      appointmentDate,
+      appointmentTime,
+      petId
+    } = req.body;
+
+    const data = {
+      branch,
+      appointmentDate,
+      appointmentTime,
+      petId,
+      vaccineId: parseInt(vaccineId, 10),
+      vaccinePackageId: bookingMode === "package" ? bookingItemId : null
+    };
+
+    console.log("DATA:", data);
+
+    const rs = await bookingModel.createBookingInoculate(data, user);
+    console.log("SP RESULT:", rs);
+    // rs: {Success, BookingId, Message}
+    // trả về json hoặc redirect
+    return res.json(rs);
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ Success: 0, Message: "SERVER_ERROR" });
+  }
+};
+
+

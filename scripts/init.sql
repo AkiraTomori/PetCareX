@@ -517,3 +517,27 @@ CREATE TABLE StaffFeedback
         REFERENCES Staff(staff_id)
 );
 GO
+
+
+ALTER TABLE InoculationPackageShot
+ADD booking_id INT NULL,
+    shot_status NVARCHAR(20) NOT NULL CONSTRAINT DF_IPS_shot_status DEFAULT 'pending';
+GO
+
+ALTER TABLE InoculationPackageShot
+ADD CONSTRAINT FK_IPS_Booking
+FOREIGN KEY (booking_id) REFERENCES Booking(booking_id);
+GO
+
+GO
+CREATE TABLE BookingPackage (
+  booking_id INT PRIMARY KEY,
+  vaccine_package_id VARCHAR(10) NOT NULL,
+
+  CONSTRAINT FK_BookingPackage_Booking
+    FOREIGN KEY (booking_id) REFERENCES Booking(booking_id),
+
+  CONSTRAINT FK_BookingPackage_VaccinePackage
+    FOREIGN KEY (vaccine_package_id) REFERENCES VaccinePackage(vaccine_package_id)
+);
+GO

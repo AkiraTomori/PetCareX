@@ -1,0 +1,87 @@
+extends ../layouts/default.pug
+
+block main
+  .container.py-4
+    h3.fw-bold.mb-2 Gói tiêm của tôi
+    p.text-muted.mb-4 Theo dõi tiến độ và đặt lịch cho từng mũi trong gói tiêm.
+
+    if !packages || packages.length === 0
+      .alert.alert-info.mb-0
+        | Bạn chưa mua gói tiêm nào.
+    else
+      .row.g-3
+        each item in packages
+          - const total = Number(item.total_shots || 0)
+          - const done = Number(item.done_shots || 0)
+          - const scheduled = Number(item.scheduled_shots || 0)
+          - const percent = total > 0 ? Math.round((done / total) * 100) : 0
+
+          .col-12.col-lg-6
+            .card.shadow-sm.h-100
+              .card-body
+                .d-flex.justify-content-between.align-items-start.gap-3
+                  .me-2
+                    h5.card-title.fw-bold.mb-1= item.vaccine_package_name
+                    .text-muted.small
+                      span.me-2
+                        i.bi.bi-heart-fill.me-1
+                        | Thú cưng: 
+                        b= item.pet_name
+                      span.me-2
+                        i.bi.bi-shop.me-1
+                        | Chi nhánh: 
+                        b= item.branch_id
+                    .text-muted.small.mt-1
+                      i.bi.bi-receipt.me-1
+                      | Hóa đơn # 
+                      b= item.invoice_id
+                      |  • 
+                      span= new Date(item.created_at).toLocaleDateString('vi-VN')
+
+                  // Badge invoice_status
+                  if item.invoice_status === 'paid'
+                    span.badge.text-bg-success.flex-shrink-0 Đã thanh toán
+                  else if item.invoice_status === 'pending'
+                    span.badge.text-bg-warning.flex-shrink-0 Chờ thanh toán
+                  else
+                    span.badge.text-bg-secondary.flex-shrink-0 Đã hủy
+
+                hr.my-3
+
+                // Progress
+                .d-flex.justify-content-between.align-items-center.mb-2
+                  .small.fw-semibold Tiến độ mũi tiêm
+                  .small.text-muted #{done}/#{total} (#{percent}%)
+
+                .progress.mb-2(style="height: 10px;")
+                  .progress-bar(role="progressbar", style=`width: ${percent}%`, ariaValuenow=percent, ariaValuemin="0", ariaValuemax="100")
+
+                if item.invoice_status === 'paid'
+                  .small.text-muted
+                    if scheduled > 0
+                      i.bi.bi-calendar-check.me-1
+                      | Đã có #{scheduled} mũi đang được đặt lịch.
+                    else
+                      i.bi.bi-info-circle.me-1
+                      | Chọn “Xem mũi / Đặt lịch” để đặt lịch cho mũi tiếp theo.
+                else if item.invoice_status === 'pending'
+                  .small.text-warning
+                    i.bi.bi-exclamation-triangle.me-1
+                    | Gói đang chờ thanh toán. Bạn chỉ đặt lịch được sau khi nhân viên xác nhận thanh toán.
+                else
+                  .small.text-muted
+                    i.bi.bi-slash-circle.me-1
+                    | Gói đã hủy.
+
+              .card-footer.bg-white.border-0.pt-0.pb-3
+                .d-flex.gap-2
+                  a.btn.btn-primary.w-100(
+                    href=`/service/vaccine-package/${item.invoice_id}/${item.no}/${item.pet_id}/${item.vaccine_package_id}`
+                  )
+                    i.bi.bi-list-check.me-1
+                    | Xem mũi / Đặt lịch
+
+                  if item.invoice_status === 'paid' && done === total && total > 0
+                    button.btn.btn-outline-success.w-100(type="button" disabled)
+                      i.bi.bi-check2-circle.me-1
+                      | Hoàn tất

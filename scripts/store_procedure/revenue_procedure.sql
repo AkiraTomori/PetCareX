@@ -100,6 +100,119 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE sp_GetInvoiceDetail_Inoculation
+    @InvoiceId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    --------------------------------------------------------------------
+    -- 0) XÁC ĐỊNH MODE: 'package' nếu có InoculationPackageDetail
+    --------------------------------------------------------------------
+    DECLARE @Mode VARCHAR(10) = 'single';
+
+    IF EXISTS (SELECT 1 FROM InoculationPackageDetail WHERE invoice_id = @InvoiceId)
+        SET @Mode = 'package';
+
+    --------------------------------------------------------------------
+    -- 1) HEADER
+    --------------------------------------------------------------------
+    SELECT 
+        i.invoice_id,
+        i.created_at,
+        i.invoice_status,
+        i.total_price,
+        i.payment_method,
+        i.staff_id,
+        i.branch_id,
+
+        -- Thông tin khách
+        ISNULL(c.full_name, N'Khách vãng lai') AS customer_name,
+        ISNULL(c.phone_number, '---') AS phone_number,
+
+        -- Thông tin nhân viên (nếu đã gán)
+        s.full_name AS staff_name,
+
+        -- Thông tin chi nhánh
+        b.branch_name,
+
+        -- Mode invoice
+        @Mode AS inoculation_mode,
+
+        -- Nếu là gói thì trả thêm thông tin gói (NULL nếu mũi lẻ)
+        ipd.vaccine_package_id,
+        vp.vaccine_package_name,
+        vp.vaccine_package_discount
+
+    FROM Invoice i
+    LEFT JOIN Customer c ON i.customer_id = c.customer_id
+    LEFT JOIN Staff s ON i.staff_id = s.staff_id
+    LEFT JOIN Branch b ON i.branch_id = b.branch_id
+
+    -- nếu package: ipd.no thường là 1 (1 invoice 1 gói) => TOP 1
+    OUTER APPLY (
+        SELECT TOP 1 vaccine_package_id
+        FROM InoculationPackageDetail
+        WHERE invoice_id = i.invoice_id
+        ORDER BY no
+    ) ipd
+    LEFT JOIN VaccinePackage vp ON vp.vaccine_package_id = ipd.vaccine_package_id
+
+    WHERE i.invoice_id = @InvoiceId
+      AND i.invoice_type = 'inoculation';
+
+    --------------------------------------------------------------------
+    -- 2) DETAIL
+    --    - package: trả danh sách mũi trong gói + booking info (nếu đã gắn)
+    --    - single : trả danh sách vaccine mũi lẻ + đơn giá
+    --------------------------------------------------------------------
+    IF (@Mode = 'package')
+    BEGIN
+        SELECT
+            ips.vaccine_id,
+            v.vaccine_name,
+            v.unit_price,
+
+            ips.pet_id,
+            ips.booking_id,
+
+            -- shot_status (nếu bạn có cột; nếu không có thì tự suy ra theo booking_id)
+            -- Nếu bảng có shot_status thì dùng ips.shot_status, còn không có thì comment dòng dưới và dùng computed
+            ips.shot_status,
+
+            -- booking info nếu đã gắn
+            bk.booking_status,
+            bk.booking_date,
+            CONVERT(VARCHAR(5), bk.booking_time, 108) AS booking_time
+
+        FROM InoculationPackageShot ips
+        JOIN Vaccine v ON v.vaccine_id = ips.vaccine_id
+        LEFT JOIN Booking bk ON bk.booking_id = ips.booking_id
+
+        WHERE ips.invoice_id = @InvoiceId
+
+        ORDER BY 
+            CASE 
+              WHEN ips.booking_id IS NULL THEN 1 ELSE 0 
+            END,
+            v.vaccine_name;
+    END
+    ELSE
+    BEGIN
+        SELECT
+            isd.no,
+            isd.vaccine_id,
+            v.vaccine_name,
+            v.unit_price
+        FROM InoculationSingleDetail isd
+        JOIN Vaccine v ON v.vaccine_id = isd.vaccine_id
+        WHERE isd.invoice_id = @InvoiceId
+        ORDER BY isd.no;
+    END
+END;
+GO
+
+
 GO
 CREATE OR ALTER PROCEDURE sp_GetStaffForInvoiceSelection
     @BranchId VARCHAR(10)

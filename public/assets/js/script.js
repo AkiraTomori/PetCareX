@@ -608,21 +608,23 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
+
+
 const formVaccineBooking = document.querySelector("#form-vaccine-booking");
 if (formVaccineBooking) {
   const validation = new JustValidate("#form-vaccine-booking");
 
   validation
-    .addField("#branch-service-booking", [
+    .addField("#branch-service-vaccine-booking", [
       {
         rule: "required",
         errorMessage: "Vui lòng chọn chi nhánh!",
       },
     ])
-    .addField("#date-service-booking", [
+    .addField("#date-service-vaccine-booking", [
       {
         rule: "required",
-        errorMessage: "Vui lòng chọn ngày hẹn!",
+        errorMessage: "Vui lòng chọn ngày tiêm!",
       },
       {
         validator: (value) => {
@@ -632,83 +634,99 @@ if (formVaccineBooking) {
         errorMessage: "Ngày không hợp lệ!",
       },
     ])
-    .addField("#time-service-booking", [
+    .addField("#time-service-vaccine-booking", [
       {
         rule: "required",
-        errorMessage: "Vui lòng chọn khung giờ khám!",
+        errorMessage: "Vui lòng chọn khung giờ tiêm!",
       },
     ])
-    .addField("#ownerName", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập họ tên chủ nuôi!",
-      },
-      {
-        rule: "minLength",
-        value: 2,
-        errorMessage: "Họ tên phải có ít nhất 2 ký tự!",
-      },
-    ])
-    .addField("#phone", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng nhập số điện thoại!",
-      },
-      {
-        validator: (value) => /^0\d{9}$/.test(value.trim()),
-        errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
-      },
-    ])
+    // .addField("#ownerName", [
+    //   {
+    //     rule: "required",
+    //     errorMessage: "Vui lòng nhập họ tên chủ nuôi!",
+    //   },
+    //   {
+    //     rule: "minLength",
+    //     value: 2,
+    //     errorMessage: "Họ tên phải có ít nhất 2 ký tự!",
+    //   },
+    // ])
+    // .addField("#phone", [
+    //   {
+    //     rule: "required",
+    //     errorMessage: "Vui lòng nhập số điện thoại!",
+    //   },
+    //   {
+    //     validator: (value) => /^0\d{9}$/.test(value.trim()),
+    //     errorMessage: "Số điện thoại phải gồm 10 số và bắt đầu bằng 0",
+    //   },
+    // ])
 
-    .addField("#species", [
-      {
-        rule: "required",
-        errorMessage: "Vui lòng chọn loài!",
-      },
-    ])
-    .onSuccess((event) => {
-      const branch = event.target["branch-service-booking"].value;
-      const appointmentDate = event.target["date-service-booking"].value;
-      const appointmentTime = event.target["time-service-booking"].value;
-      const doctorId = event.target["doctorId"].value;
-      const fullName = event.target["fullName"].value;
-      const phone = event.target["phone"].value;
-      const petName = event.target["petName"].value;
-      const petSpecies = event.target["petSpecies"].value;
-      const symptoms = event.target["symptoms"].value;
-      const serviceType = event.target["examType"].value;
+    // .addField("#species", [
+    //   {
+    //     rule: "required",
+    //     errorMessage: "Vui lòng chọn loài!",
+    //   },
+    // ])
+    .onSuccess(async (event) => {
+      event.preventDefault();
+
+      const form = event.target;
+
+      // ✅ lấy theo name (đúng chuẩn HTML form)
+      const branch = form.elements["branch"].value;
+      const appointmentDate = form.elements["appointmentDate"].value;
+      const appointmentTime = form.elements["appointmentTime"].value;
+      const petId = form.elements["petId"].value;
+
+      // ✅ hidden fields bạn đã có trong modal
+      const bookingMode = document.getElementById("bookingMode").value;        // 'single' | 'package'
+      const bookingItemId = document.getElementById("bookingItemId").value;    // vaccine_id | package_id
+      const vaccineId = document.getElementById("selectedVaccineId").value;    // LUÔN gửi cho SP
+
+      // ✅ nếu là gói thì bắt buộc chọn 1 mũi trước
+      if (bookingMode === "package" && (!vaccineId || vaccineId.trim() === "")) {
+        alert("Bạn cần chọn 1 mũi vaccine trong gói để đặt lịch lần đầu.");
+        return;
+      }
 
       const finalData = {
-        branch: branch,
-        appointmentDate: appointmentDate,
-        appointmentTime: appointmentTime,
-        doctorId: doctorId,
-        fullName: fullName,
-        phone: phone,
-        petName: petName,
-        petSpecies: petSpecies,
-        symptoms: symptoms,
-        serviceType: serviceType,
+        branch,
+        appointmentDate,
+        appointmentTime,
+        petId,
+        bookingType: "inoculation",
+
+        // ✅ thêm 3 field quan trọng
+        bookingMode,
+        bookingItemId, // để server biết đây là vaccine lẻ hay package id
+        vaccineId,     // để SP check Vaccine tồn tại
       };
 
-      console.log(finalData);
+      console.log("FINAL DATA:", finalData);
 
-      fetch("/service/examine", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(finalData),
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          if (data.code == "success") {
-            console.log("Đặt lịch khám thành công");
-          } else {
-            console.log("Đặt lịch khám thất bại:");
-          }
+      try {
+        const res = await fetch("/service/inoculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(finalData),
         });
+
+        const data = await res.json();
+        if (data.Success) {
+          console.log("Đặt lịch tiêm thành công", data);
+          alert(data?.Message || "Đặt lịch tiêm thành công");
+          // TODO: đóng modal / toast / reload
+        } else {
+          console.log("Đặt lịch tiêm thất bại:", data);
+          alert(data?.Message || "Đặt lịch tiêm thất bại");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Lỗi mạng hoặc lỗi server");
+      }
     });
+
 }
 
 const editProfileForm = document.querySelector("#edit-customer-profile-form");
@@ -940,3 +958,73 @@ if (listButtonDelete) {
     });
   });
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const modalEl = document.getElementById("bookShotModal");
+  const form = document.getElementById("bookShotForm");
+  if (!modalEl || !form) return;
+
+  modalEl.addEventListener("show.bs.modal", (e) => {
+    const btn = e.relatedTarget; // nút đã bấm
+    const invoiceId = btn.getAttribute("data-invoice");
+    const no = btn.getAttribute("data-no");
+    const petId = btn.getAttribute("data-pet");
+    const vaccineId = btn.getAttribute("data-vaccine");
+    const vaccineName = btn.getAttribute("data-vaccinename");
+
+    document.getElementById("mInvoiceId").value = invoiceId;
+    document.getElementById("mNo").value = no;
+    document.getElementById("mPetId").value = petId;
+    document.getElementById("mVaccineId").value = vaccineId;
+
+    const nameBox = document.getElementById("modalVaccineName");
+    if (nameBox) nameBox.textContent = vaccineName || "";
+  });
+});
+
+
+function showBookingSingle(vaccineId, name, priceText) {
+  document.getElementById('vaccineBookingName').innerText = name;
+  document.getElementById('vaccineBookingPrice').innerText = priceText;
+
+  // mode
+  document.getElementById('bookingMode').value = 'single';
+  document.getElementById('bookingItemId').value = vaccineId;     // vaccine_id
+  document.getElementById('selectedVaccineId').value = vaccineId; // vaccine_id
+
+  // Ẩn picker gói
+  document.getElementById('package-shot-picker').style.display = 'none';
+  const sel = document.getElementById('packageVaccineSelect');
+  sel.innerHTML = `<option value='' disabled selected>-- Chọn vaccine trong gói --</option>`;
+}
+
+function showBookingPackage(packageId, name, priceText, vaccines = []) {
+  document.getElementById('vaccineBookingName').innerText = name;
+  document.getElementById('vaccineBookingPrice').innerText = priceText;
+
+  // mode
+  document.getElementById('bookingMode').value = 'package';
+  document.getElementById('bookingItemId').value = packageId;     // vaccine_package_id
+  document.getElementById('selectedVaccineId').value = '';        // sẽ lấy từ select
+
+  // Hiện picker gói + populate options
+  document.getElementById('package-shot-picker').style.display = 'block';
+
+  const sel = document.getElementById('packageVaccineSelect');
+  sel.innerHTML = `<option value='' disabled selected>-- Chọn vaccine trong gói --</option>`;
+
+  (vaccines || []).forEach(v => {
+    // bạn đang có vaccine_name, origin, vaccine_dosage... => ok
+    // cần chắc chắn có v.vaccine_id (controller phải trả)
+    const opt = document.createElement('option');
+    opt.value = v.vaccine_id;
+    opt.textContent = `${v.vaccine_name}${v.vaccine_dosage ? ` (${v.vaccine_dosage})` : ''}`;
+    sel.appendChild(opt);
+  });
+
+  // Khi user chọn vaccine -> set hidden selectedVaccineId
+  sel.onchange = () => {
+    document.getElementById('selectedVaccineId').value = sel.value;
+  };
+}
+

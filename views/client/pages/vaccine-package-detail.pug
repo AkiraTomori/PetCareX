@@ -1,0 +1,114 @@
+extends ../layouts/default.pug
+
+block main
+  .container.py-4
+    h3.fw-bold.mb-2 Chi tiết gói tiêm
+    p.text-muted.mb-4 Chọn mũi để đặt lịch.
+
+    if !shots || shots.length === 0
+      .alert.alert-warning Không có dữ liệu mũi tiêm.
+    else
+      .card.shadow-sm
+        .card-body
+          .table-responsive
+            table.table.align-middle
+              thead
+                tr
+                  th #
+                  th Vaccine
+                  th Trạng thái
+                  th Lịch hẹn
+                  th.text-end Hành động
+              tbody
+                each s, idx in shots
+                  tr
+                    td #{idx + 1}
+                    td= s.vaccine_name
+                    td
+                      if s.shot_state === 'locked'
+                        span.badge.text-bg-secondary Chưa thanh toán
+                      else if s.shot_state === 'available'
+                        span.badge.text-bg-primary Chưa đặt lịch
+                      else if s.shot_state === 'scheduled'
+                        span.badge.text-bg-warning Đang chờ/đã xác nhận
+                      else if s.shot_state === 'done'
+                        span.badge.text-bg-success Đã tiêm
+                      else
+                        span.badge.text-bg-dark Unknown
+
+                    td
+                      if s.booking_id
+                        .small
+                          div
+                            i.bi.bi-calendar-event.me-1
+                            | #{new Date(s.booking_date).toLocaleDateString('vi-VN')}
+                          div
+                            i.bi.bi-clock.me-1
+                            | #{String(s.booking_time).slice(0,5)}
+                          div
+                            i.bi.bi-shop.me-1
+                            | #{s.branch_id}
+                      else
+                        span.text-muted —
+
+                    td.text-end
+                      if s.shot_state === 'available'
+                        button.btn.btn-sm.btn-primary(
+                          type="button"
+                          data-bs-toggle="modal"
+                          data-bs-target="#bookShotModal"
+                          data-invoice=invoiceId
+                          data-no=no
+                          data-pet=petId
+                          data-vaccine=s.vaccine_id
+                          data-vaccinename=s.vaccine_name
+                        )
+                          i.bi.bi-calendar-plus.me-1
+                          | Đặt lịch
+                      else
+                        button.btn.btn-sm.btn-outline-secondary(type="button" disabled) Không khả dụng
+
+  // ===== MODAL =====
+  .modal.fade#bookShotModal(tabindex="-1" aria-hidden="true")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Đặt lịch mũi trong gói
+          button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
+        .modal-body
+          p.mb-3
+            b Mũi:
+            span#modalVaccineName.ms-2
+
+          form#bookShotForm
+            input(type="hidden" name="invoiceId" id="mInvoiceId")
+            input(type="hidden" name="no" id="mNo")
+            input(type="hidden" name="petId" id="mPetId")
+            input(type="hidden" name="vaccineId" id="mVaccineId")
+
+            .mb-3
+              label.form-label Chi nhánh
+              select.form-select(name="branchId" required)
+                option(value="" disabled selected) -- Chọn chi nhánh --
+                //- tạm thời bạn hardcode hoặc sau này render branches
+                option(value="CN01") CN01
+                option(value="CN02") CN02
+
+            .mb-3
+              label.form-label Ngày tiêm
+              input.form-control(type="date" name="date" required)
+
+            .mb-3
+              label.form-label Giờ tiêm
+              select.form-select(name="time" required)
+                option(value="" disabled selected) -- Chọn giờ --
+                option(value="08:00:00") 08:00
+                option(value="10:00:00") 10:00
+                option(value="14:00:00") 14:00
+                option(value="15:00:00") 15:00
+
+        .modal-footer
+          button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Đóng
+          button.btn.btn-primary(type="submit" form="bookShotForm")
+            i.bi.bi-check2.me-1
+            | Xác nhận

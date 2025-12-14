@@ -1,0 +1,282 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid
+    .row.mb-3
+      .col-12.d-flex.align-items-center.justify-content-between
+        h2.box-title.mb-0 Chi tiết Đơn Tiêm ##{invoice.invoice_id}
+        if invoice.inoculation_mode == 'package'
+          span.badge.bg-success.fs-6.px-3.py-2
+            i.fa-solid.fa-box.me-2
+            | GÓI TIÊM
+        else
+          span.badge.bg-primary.fs-6.px-3.py-2
+            i.fa-solid.fa-syringe.me-2
+            | MŨI LẺ
+
+    .row
+      //- ===========================
+      //- CỘT TRÁI: THÔNG TIN CHI TIẾT
+      //- ===========================
+      .col-md-8
+        //- 1) Thông tin chung
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0
+              i.fa-solid.fa-user.me-2
+              | Thông tin chung
+          .card-body
+            .row
+              .col-md-6
+                strong Khách hàng:
+                div.fs-5 #{invoice.customer_name}
+                div.text-muted #{invoice.phone_number}
+              .col-md-6
+                strong Chi nhánh:
+                div #{invoice.branch_name}
+                strong Ngày tạo:
+                div #{new Date(invoice.created_at).toLocaleString('vi-VN')}
+
+            if invoice.inoculation_mode == 'package'
+              hr
+              .row
+                .col-12
+                  strong Thông tin gói:
+                  div
+                    span.fw-bold #{invoice.vaccine_package_name || 'Gói tiêm'}
+                    if typeof invoice.vaccine_package_discount !== 'undefined' && invoice.vaccine_package_discount !== null
+                      span.text-muted.ms-2 (Giảm #{(invoice.vaccine_package_discount * 100).toFixed(0)}%)
+                  if invoice.vaccine_package_id
+                    div.text-muted Mã gói: #{invoice.vaccine_package_id}
+
+        //- 2) Danh sách dịch vụ / mũi tiêm
+        .card.mb-4
+          .card-header.bg-info.text-white
+            if invoice.inoculation_mode == 'package'
+              h5.mb-0
+                i.fa-solid.fa-list-check.me-2
+                | Danh sách mũi trong gói
+            else
+              h5.mb-0
+                i.fa-solid.fa-syringe.me-2
+                | Vaccine đã đặt (mũi lẻ)
+
+          .card-body.p-0
+            if invoice.inoculation_mode == 'package'
+              table.table.table-striped.mb-0
+                thead
+                  tr
+                    th STT
+                    th Vaccine
+                    th Trạng thái mũi
+                    th Booking
+                    th Ngày giờ
+                    th Trạng thái booking
+                tbody
+                  if items && items.length > 0
+                    each it, idx in items
+                      tr
+                        td #{idx + 1}
+                        td #{it.vaccine_name || 'N/A'}
+
+                        td
+                          if it.shot_status == 'done'
+                            span.badge.bg-success Đã tiêm
+                          else if it.shot_status == 'scheduled'
+                            span.badge.bg-warning.text-dark Đã đặt lịch
+                          else if it.shot_status == 'available'
+                            span.badge.bg-secondary Chưa dùng
+                          else
+                            span.badge.bg-light.text-dark #{it.shot_status || 'N/A'}
+
+                        td
+                          if it.booking_id
+                            span.fw-bold ##{it.booking_id}
+                          else
+                            span.text-muted --
+
+                        td
+                          if it.booking_date && it.booking_time
+                            | #{new Date(it.booking_date).toLocaleDateString('vi-VN')} #{String(it.booking_time).slice(0,5)}
+                          else
+                            span.text-muted --
+
+                        td
+                          if it.booking_status == 'confirmed'
+                            span.badge.bg-success Confirmed
+                          else if it.booking_status == 'pending'
+                            span.badge.bg-warning.text-dark Pending
+                          else if it.booking_status == 'cancelled'
+                            span.badge.bg-danger Cancelled
+                          else if it.booking_id
+                            span.badge.bg-light.text-dark #{it.booking_status || 'N/A'}
+                          else
+                            span.text-muted --
+                  else
+                    tr
+                      td(colspan="6").text-center.text-muted Chưa có dữ liệu mũi trong gói
+            else
+              table.table.table-striped.mb-0
+                thead
+                  tr
+                    th STT
+                    th Tên vaccine
+                    th.text-end Đơn giá
+                tbody
+                  if items && items.length > 0
+                    each it, idx in items
+                      tr
+                        td #{idx + 1}
+                        td #{it.vaccine_name}
+                        td.text-end #{(it.unit_price || 0).toLocaleString('vi-VN')} đ
+                  else
+                    tr
+                      td(colspan="3").text-center.text-muted Chưa có vaccine nào
+                tfoot
+                  tr
+                    td(colspan="2").text-end.fw-bold Tổng cộng:
+                    td.text-end.fw-bold.text-danger.fs-5 #{(invoice.total_price || 0).toLocaleString('vi-VN')} đ
+
+      //- ===========================
+      //- CỘT PHẢI: HÀNH ĐỘNG & THANH TOÁN
+      //- ===========================
+      .col-md-4
+        .card.shadow
+          .card-header.bg-warning
+            h5.mb-0
+              i.fa-solid.fa-money-bill-wave.me-2
+              | Xử lý Hóa đơn
+          .card-body
+            //- A) Trạng thái
+            div.text-center.mb-3
+              div.mb-2 Trạng thái hiện tại:
+              if invoice.invoice_status == 'paid'
+                .badge.bg-success.fs-5.px-3.py-2
+                  i.fa-solid.fa-check.me-2
+                  | ĐÃ THANH TOÁN
+              else if invoice.invoice_status == 'cancelled'
+                .badge.bg-danger.fs-5.px-3.py-2
+                  i.fa-solid.fa-ban.me-2
+                  | ĐÃ HỦY
+              else
+                .badge.bg-warning.text-dark.fs-5.px-3.py-2
+                  i.fa-solid.fa-clock.me-2
+                  | CHỜ THANH TOÁN
+
+            hr
+
+            //- B) Form update chỉ khi pending
+            if invoice.invoice_status == 'pending'
+              form(form-update-invoice data-id=invoice.invoice_id)
+                .mb-3
+                  label.form-label.fw-bold Nhân viên thu ngân 
+                    span.text-danger * 
+                    | :
+                  select.form-select(name="staffId" required)
+                    option(value="") -- Chọn nhân viên --
+                    each staff in staffList
+                      option(value=staff.staff_id selected=(staff.staff_id == invoice.staff_id))
+                        | #{staff.full_name} (#{staff.role_name})
+
+                .mb-3
+                  label.form-label.fw-bold Phương thức thanh toán:
+                  select.form-select(name="paymentMethod")
+                    option(value="cash" selected=(invoice.payment_method=='cash')) 💵 Tiền mặt
+                    option(value="card" selected=(invoice.payment_method=='card')) 💳 Thẻ / Chuyển khoản
+
+                .mb-3
+                  label.form-label.fw-bold Cập nhật trạng thái:
+                  select.form-select(name="status")
+                    option(value="paid") ✅ Xác nhận Đã thanh toán
+                    option(value="pending" selected) ⏳ Vẫn chờ thanh toán (Lưu thông tin)
+                    option(value="cancelled") ❌ Hủy đơn
+
+                button.btn.btn-primary.w-100.py-2(type="submit")
+                  i.fa-solid.fa-floppy-disk.me-2
+                  | CẬP NHẬT ĐƠN HÀNG
+            else
+              .alert.alert-light.border
+                div.mb-2
+                  strong Người thu ngân:
+                  span  #{invoice.staff_name || 'Không xác định'}
+                div.mb-0
+                  strong Phương thức:
+                  if invoice.payment_method == 'cash'
+                    span  Tiền mặt
+                  else if invoice.payment_method == 'card'
+                    span  Thẻ / Chuyển khoản
+                  else
+                    span  Chưa xác định
+
+        a.btn.btn-outline-secondary.w-100.mt-3(href=`/${pathAdmin}/order/inoculation/list`)
+          i.fa-solid.fa-arrow-left.me-2
+          | Quay lại danh sách
+
+  //- ===========================
+  //- SCRIPT AJAX UPDATE
+  //- ===========================
+  script.
+    const formInvoice = document.querySelector("[form-update-invoice]");
+    if (formInvoice) {
+      formInvoice.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const id = formInvoice.getAttribute("data-id");
+        const staffId = formInvoice.querySelector("select[name='staffId']").value;
+        const paymentMethod = formInvoice.querySelector("select[name='paymentMethod']").value;
+        const status = formInvoice.querySelector("select[name='status']").value;
+
+        let confirmTitle = "Cập nhật đơn hàng?";
+        let confirmText = "Thông tin hóa đơn sẽ được thay đổi.";
+        let confirmIcon = "question";
+        let confirmBtnColor = "#3085d6";
+        let confirmBtnText = "Đồng ý";
+
+        if (status === "paid") {
+          confirmTitle = "Xác nhận THANH TOÁN?";
+          confirmText = "Hệ thống sẽ cập nhật trạng thái hóa đơn. Hành động này không thể hoàn tác!";
+          confirmIcon = "warning";
+          confirmBtnColor = "#198754";
+          confirmBtnText = "Xác nhận Thanh toán";
+        } else if (status === "cancelled") {
+          confirmTitle = "Xác nhận HỦY ĐƠN?";
+          confirmText = "Đơn hàng sẽ bị hủy. Doanh thu sẽ không được tính!";
+          confirmIcon = "error";
+          confirmBtnColor = "#d33";
+          confirmBtnText = "Hủy đơn này";
+        }
+
+        Swal.fire({
+          title: confirmTitle,
+          text: confirmText,
+          icon: confirmIcon,
+          showCancelButton: true,
+          confirmButtonColor: confirmBtnColor,
+          cancelButtonColor: "#6c757d",
+          confirmButtonText: confirmBtnText,
+          cancelButtonText: "Quay lại",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            fetch(`/${pathAdmin}/order/inoculation/update/${id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ staffId, paymentMethod, status }),
+            })
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.code == "success") {
+                  Swal.fire("Thành công", data.message, "success").then(() => {
+                    window.location.reload();
+                  });
+                } else {
+                  Swal.fire("Thất bại", data.message, "error");
+                }
+              })
+              .catch((err) => {
+                console.error(err);
+                Swal.fire("Lỗi", "Không thể kết nối đến server", "error");
+              });
+          }
+        });
+      });
+    }

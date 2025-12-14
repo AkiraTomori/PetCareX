@@ -140,6 +140,23 @@ module.exports.getExamInvoiceDetail = async (invoiceId) => {
   }
 };
 
+module.exports.getInoculationInvoiceDetail = async (invoiceId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request()
+      .input("InvoiceId", sql.Int, invoiceId)
+      .execute("sp_GetInvoiceDetail_Inoculation");
+
+    // recordsets[0] là thông tin chung, recordsets[1] là danh sách dịch vụ
+    return {
+      info: result.recordsets[0][0], 
+      items: result.recordsets[1]    
+    };
+  } catch (error) {
+    throw error;
+  }
+};
+
 module.exports.updateInvoicePayment = async (data) => {
   try {
     const db = await getDb();
@@ -156,6 +173,92 @@ module.exports.updateInvoicePayment = async (data) => {
         WHERE invoice_id = @InvoiceId
       `);
     return true;
+  } catch (error) {
+    throw error;
+  }
+};
+
+module.exports.updateInvoicePaymentInoculation = async (data) => {
+  try {
+    const db = await getDb();
+
+    // NOTE: status nên thống nhất 'paid' | 'pending' | 'cancelled'
+    const status = (data.status || "").trim();
+
+    const result = await db
+      .request()
+      .input("InvoiceId", sql.Int, Number(data.id))
+      .input("StaffId", sql.Int, data.staffId ? Number(data.staffId) : null)
+      .input("PaymentMethod", sql.NVarChar(20), data.paymentMethod || null)
+      .input("Status", sql.VarChar(20), status)
+      .query(`
+        BEGIN TRY
+          BEGIN TRANSACTION;
+
+          -- 1) Check invoice tồn tại + đúng loại inoculation
+          IF NOT EXISTS (
+            SELECT 1
+            FROM Invoice
+            WHERE invoice_id = @InvoiceId
+              AND invoice_type = 'inoculation'
+          )
+          BEGIN
+            RAISERROR (N'Hóa đơn tiêm không tồn tại hoặc không đúng loại inoculation.', 16, 1);
+          END
+
+          -- 2) Validate status
+          IF (@Status NOT IN ('paid', 'pending', 'cancelled'))
+          BEGIN
+            RAISERROR (N'Trạng thái không hợp lệ.', 16, 1);
+          END
+
+          DECLARE @BranchId VARCHAR(10);
+          SELECT @BranchId = branch_id
+          FROM Invoice
+          WHERE invoice_id = @InvoiceId;
+
+          -- 3) Nếu paid -> bắt buộc có staff
+          IF (@Status = 'paid' AND (@StaffId IS NULL OR @StaffId = 0))
+          BEGIN
+            RAISERROR (N'Vui lòng chọn nhân viên thu ngân trước khi thanh toán.', 16, 1);
+          END
+
+          -- 4) Nếu có staff -> staff phải đang làm ở đúng chi nhánh invoice (end_date IS NULL)
+          IF (@StaffId IS NOT NULL AND @StaffId <> 0)
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1
+              FROM TransferHistory th
+              WHERE th.staff_id = @StaffId
+                AND th.branch_id = @BranchId
+                AND th.end_date IS NULL
+            )
+            BEGIN
+              RAISERROR (N'Nhân viên không thuộc chi nhánh của hóa đơn (không có lịch sử làm việc đang hiệu lực).', 16, 1);
+              RETURN;
+            END
+          END
+
+          -- 5) Update
+          UPDATE Invoice
+          SET staff_id = NULLIF(@StaffId, 0),
+              payment_method = @PaymentMethod,
+              invoice_status = @Status
+          WHERE invoice_id = @InvoiceId
+            AND invoice_type = 'inoculation';
+
+          COMMIT TRANSACTION;
+
+          SELECT 1 AS Success, N'Cập nhật hóa đơn tiêm thành công!' AS Message;
+        END TRY
+        BEGIN CATCH
+          IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+          SELECT 0 AS Success, ERROR_MESSAGE() AS Message;
+        END CATCH
+      `);
+
+    // result.recordset[0] => {Success, Message}
+    return result.recordset?.[0] || { Success: 0, Message: "Unknown error" };
   } catch (error) {
     throw error;
   }

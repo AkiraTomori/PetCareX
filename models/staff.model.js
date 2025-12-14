@@ -424,3 +424,17 @@ module.exports.getStaffByBranchForInvoice = async (branchId) => {
     throw error;
   }
 };
+
+module.exports.findInfoStaffByAccountId = async (accountId) => {
+  const pool = await db.connect();
+  const result = await pool
+    .request()
+    .input("accountId", sql.Int, accountId)
+    .query(`
+      SELECT s.*
+      FROM Staff s
+      WHERE s.account_id = @accountId
+    `);
+
+  return result.recordset[0] || null;
+};

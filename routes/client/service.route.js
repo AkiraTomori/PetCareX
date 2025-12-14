@@ -1,13 +1,15 @@
 const route = require("express").Router();
 const serviceController = require("../../controllers/client/service.controller");
-
+const packageController = require("../../controllers/client/package.controller");
 route.get("/examine", serviceController.examine);
 
 route.post("/examine", serviceController.postExamine);
 
-route.get("/infovaccine", serviceController.infovaccine);
+// route.get("/infovaccine", serviceController.infovaccine);
 
 route.get("/inoculate", serviceController.inoculate);
+
+route.post("/inoculate", serviceController.postInoculate);
 
 route.get("/product", serviceController.product)
 
@@ -23,4 +25,5 @@ route.get("/api/available-times", serviceController.getAvailableTimes);
 
 route.post("/checkout", serviceController.checkout);
 
+// route.post("/vaccine-package/book-shot", packageController.bookPackageShot);
 module.exports = route;

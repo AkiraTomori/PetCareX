@@ -93,3 +93,85 @@ module.exports.updateStatus = async (id, status) => {
     throw error;
   }
 };
+
+module.exports.createBookingInoculateSingle = async (data, user) => {
+  const db = await getDb();
+
+  const result = await db
+    .request()
+    .input("AccountId", sql.Int, user.account_id)
+    .input("BranchId", sql.VarChar(10), data.branch)
+    .input("AppointmentDate", sql.Date, data.appointmentDate)
+    .input("AppointmentTime", sql.Time(0), data.appointmentTime) // <-- TIME(0)
+    .input("PetId", sql.Int, parseInt(data.petId))
+    .input("VaccineId", sql.Int, parseInt(data.vaccineId))       // <-- BỔ SUNG
+    .input("BookingType", sql.NVarChar(20), "inoculation")
+    .execute("sp_CreateBookingInoculate_Single");
+
+  return result.recordset[0];
+};
+
+module.exports.createBookingPackageFirstShot = async (data, user) => {
+  const db = await getDb();
+
+  const result = await db
+    .request()
+    .input("AccountId", sql.Int, user.account_id)
+    .input("BranchId", sql.VarChar(10), data.branch)
+    .input("AppointmentDate", sql.Date, data.appointmentDate)
+    .input("AppointmentTime", sql.Time(0), data.appointmentTime)
+    .input("PetId", sql.Int, parseInt(data.petId))
+    .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId) // <-- gói
+    .input("FirstVaccineId", sql.Int, parseInt(data.firstVaccineId))   // <-- mũi đầu (nếu bạn cho chọn)
+    .execute("sp_CreateBookingPackage_FirstShot");
+
+  return result.recordset[0];
+};
+
+module.exports.createBookingPackageNextShot = async (data, user) => {
+  const db = await getDb();
+
+  const result = await db
+    .request()
+    .input("AccountId", sql.Int, user.account_id)
+    .input("BranchId", sql.VarChar(10), data.branch)
+    .input("AppointmentDate", sql.Date, data.appointmentDate)
+    .input("AppointmentTime", sql.Time(0), data.appointmentTime)
+    .input("PetId", sql.Int, parseInt(data.petId))
+    .input("InvoiceId", sql.Int, parseInt(data.invoiceId))
+    .input("No", sql.Int, parseInt(data.no))
+    .input("VaccineId", sql.Int, parseInt(data.vaccineId))
+    .execute("sp_CreateBookingPackage_NextShot");
+
+  return result.recordset[0];
+};
+
+module.exports.createBookingInoculate = async (data, user) => {
+  try {
+    if (!user || !user.account_id) {
+      throw new Error("AUTH_REQUIRED"); // <- để biết chắc thiếu đăng nhập
+    }
+
+    const db = await getDb();
+
+    const result = await db
+      .request()
+      .input("AccountId", sql.Int, user.account_id)
+      .input("BranchId", sql.VarChar(10), data.branch)
+      .input("AppointmentDate", sql.Date, data.appointmentDate)
+      // nếu bị lỗi kiểu time, mình sẽ xử lý tiếp; đa phần vẫn chạy được với VarChar
+      .input("AppointmentTime", sql.VarChar(8), data.appointmentTime)
+      .input("PetId", sql.Int, parseInt(data.petId, 10))
+      .input("VaccineId", sql.Int, parseInt(data.vaccineId, 10))
+      .input("BookingType", sql.NVarChar(20), data.bookingType || "inoculation")
+      .execute("sp_CreateBookingInoculate");
+
+    return result.recordset?.[0];
+  } catch (error) {
+    console.error("Lỗi gọi SP đặt lịch tiêm:", error);
+    throw error;
+  }
+};
+
+
+

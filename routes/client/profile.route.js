@@ -1,5 +1,6 @@
 const route = require("express").Router();
 const profileController = require("../../controllers/client/profile.controller");
+const packageController = require("../../controllers/client/package.controller");
 
 route.get("/", profileController.profile);
 
@@ -12,5 +13,10 @@ route.post("/pet", profileController.addPet);
 route.patch("/pet/edit/:id", profileController.editPet);
 
 route.delete("/pet/delete/:id", profileController.deletePet);
+
+// routes/client/service.route.js (ví dụ)
+route.get("/vaccine-package", packageController.myPackagesPage);
+route.get("/vaccine-package/:invoiceId/:no/:petId/:packageId", packageController.packageDetailPage);
+
 
 module.exports = route;

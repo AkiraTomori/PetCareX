@@ -7,7 +7,7 @@ const serviceModel = require("../models/service.model");
 const moment = require("moment");
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
-
+  // console.log(token);
   if (!token) {
     res.redirect(`/`);
     return;
@@ -19,28 +19,43 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       decoded.email,
       decoded.id
     );
+    
     if (!existAccount) {
       res.clearCookie(token);
       res.redirect(`/`);
       return;
     }
-
+    // console.log(existAccount);
     if (existAccount.role_code === "CUSTOMER") {
       res.redirect(`/`);
       return;
     }
-
-    req.staffInfo = await staffModel.findInfoStaffById(decoded.id);
+    if (existAccount.role_code === "ADMIN") {
+      res.locals.staffInfo = {
+        role_code: "ADMIN",
+        account_id: existAccount.account_id,
+        email: existAccount.email,
+        full_name: "Admin", // tuỳ bạn
+      };
+      req.staffInfo = res.locals.staffInfo;
+      return next();
+    }
+    console.log(decoded.id);
+    req.staffInfo = await staffModel.findInfoStaffByAccountId(decoded.id);
+    console.log("req.staffInfo:");
+    console.log(req.staffInfo);
     const roleInfo = await roleModel.findRoleById(existAccount.role_id);
-
+    console.log("roleInfo:");
+    console.log(roleInfo);
     const tmp = req.staffInfo;
     tmp.role_code = roleInfo.role_code;
-
+    console.log("tmp:");
+    console.log(tmp);
     res.locals.staffInfo = tmp;
 
     next();
   } catch (error) {
-    res.clearCookie(token);
+    res.clearCookie("token");
     res.redirect(`/`);
   }
 };
@@ -55,7 +70,7 @@ module.exports.infoUser = async (req, res, next) => {
         decoded.id
       );
       if (!existAccount) {
-        res.clearCookie(token);
+        res.clearCookie("token");
         req.infoUser = null;
         return next();
       }
