@@ -425,6 +425,88 @@ module.exports.searchProductsByType = async function(productType, keyword) {
 }
 
 /**
+ * Tìm kiếm tất cả sản phẩm (không giới hạn loại) với phân trang
+ * @param {string} keyword - Từ khóa tìm kiếm (mã hoặc tên sản phẩm)
+ * @param {number} offset - Vị trí bắt đầu
+ * @param {number} limit - Số lượng sản phẩm
+ * @returns {Promise<Array>} Danh sách sản phẩm tìm được
+ */
+module.exports.searchAllProducts = async function(keyword, offset = 0, limit = 10) {
+  try {
+    const pool = await getDb();
+    const result = await pool.request()
+      .input('keyword', sql.NVarChar(255), `%${keyword}%`)
+      .input('offset', sql.Int, offset)
+      .input('limit', sql.Int, limit)
+      .execute('sp_SearchAllProducts');
+
+    const products = result.recordset.map(row => {
+      const base = {
+        product_id: row.product_id,
+        product_name: row.product_name,
+        product_price: row.product_price,
+        product_type: row.product_type
+      };
+
+      if (row.product_type === 'food') {
+        return {
+          ...base,
+          min_age: row.food_min_age,
+          max_age: row.food_max_age,
+          species: row.food_species,
+          breed: row.food_breed,
+          weight: row.food_weight,
+          entry_date: row.food_entry_date,
+          expiry_date: row.food_expiry_date
+        };
+      } else if (row.product_type === 'medicine') {
+        return {
+          ...base,
+          min_age: row.medicine_min_age,
+          max_age: row.medicine_max_age,
+          species: row.medicine_species,
+          breed: row.medicine_breed,
+          origin: row.medicine_origin,
+          entry_date: row.medicine_entry_date,
+          expiry_date: row.medicine_expiry_date
+        };
+      } else if (row.product_type === 'accessory') {
+        return {
+          ...base,
+          material: row.accessory_material,
+          color: row.accessory_color,
+          size: row.accessory_size
+        };
+      }
+      return base;
+    });
+
+    return products;
+  } catch (error) {
+    console.error("Error in searchAllProducts:", error);
+    throw error;
+  }
+}
+
+/**
+ * Đếm số sản phẩm tìm được
+ * @param {string} keyword - Từ khóa tìm kiếm
+ * @returns {Promise<number>} Tổng số sản phẩm tìm được
+ */
+module.exports.countSearchProducts = async function(keyword) {
+  try {
+    const pool = await getDb();
+    const result = await pool.request()
+      .input('keyword', sql.NVarChar(255), `%${keyword}%`)
+      .execute('sp_CountSearchProducts');
+    return result.recordset[0].total;
+  } catch (error) {
+    console.error("Error in countSearchProducts:", error);
+    throw error;
+  }
+}
+
+/**
  * Lấy tồn kho sản phẩm theo chi nhánh
  * @param {number} productId - ID sản phẩm
  * @param {string} branchId - ID chi nhánh

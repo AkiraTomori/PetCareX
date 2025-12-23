@@ -191,6 +191,70 @@ BEGIN
 END;
 GO
 
+-- 5b. Tìm kiếm tất cả sản phẩm với phân trang (cho client)
+IF OBJECT_ID('sp_SearchAllProducts', 'P') IS NOT NULL DROP PROCEDURE sp_SearchAllProducts
+GO
+CREATE PROCEDURE sp_SearchAllProducts
+    @keyword NVARCHAR(255),
+    @offset INT,
+    @limit INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        p.product_id,
+        p.product_name,
+        p.product_price,
+        p.product_type,
+        -- Food fields
+        f.min_age AS food_min_age,
+        f.max_age AS food_max_age,
+        f.species AS food_species,
+        f.breed AS food_breed,
+        f.weight AS food_weight,
+        f.entry_date AS food_entry_date,
+        f.expiry_date AS food_expiry_date,
+        -- Medicine fields
+        m.min_age AS medicine_min_age,
+        m.max_age AS medicine_max_age,
+        m.species AS medicine_species,
+        m.breed AS medicine_breed,
+        m.origin AS medicine_origin,
+        m.entry_date AS medicine_entry_date,
+        m.expiry_date AS medicine_expiry_date,
+        -- Accessory fields
+        a.material AS accessory_material,
+        a.color AS accessory_color,
+        a.size AS accessory_size
+    FROM Product p
+    LEFT JOIN Food f ON p.product_id = f.product_id
+    LEFT JOIN Medicine m ON p.product_id = m.product_id
+    LEFT JOIN Accessory a ON p.product_id = a.product_id
+    WHERE p.product_name LIKE @keyword
+       OR CAST(p.product_id AS NVARCHAR) LIKE @keyword
+    ORDER BY p.product_id
+    OFFSET @offset ROWS
+    FETCH NEXT @limit ROWS ONLY;
+END;
+GO
+
+-- 5c. Đếm số sản phẩm tìm được
+IF OBJECT_ID('sp_CountSearchProducts', 'P') IS NOT NULL DROP PROCEDURE sp_CountSearchProducts
+GO
+CREATE PROCEDURE sp_CountSearchProducts
+    @keyword NVARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT COUNT(*) as total 
+    FROM Product p
+    WHERE p.product_name LIKE @keyword
+       OR CAST(p.product_id AS NVARCHAR) LIKE @keyword;
+END;
+GO
+
 -- 6. Tạo Food
 IF OBJECT_ID('sp_InsertFood', 'P') IS NOT NULL DROP PROCEDURE sp_InsertFood
 GO

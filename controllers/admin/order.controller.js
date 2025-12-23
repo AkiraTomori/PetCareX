@@ -97,10 +97,34 @@ module.exports.productDetail = async (req, res) => {
       p.med_expiry_date = moment(p.med_expiry_date).format("DD/MM/YYYY");
     }
   }
+  const products = await invoiceModel.findAllInvoiceProducts(orderId);
+  
+  // Tính tổng tiền từ database hoặc từ các sản phẩm
+  let total = 0;
+  
+  if (products && products.length > 0) {
+    // Ưu tiên lấy total_price từ database
+    if (products[0].total_price !== null && products[0].total_price !== undefined) {
+      total = products[0].total_price;
+    } else {
+      // Nếu không có, tính tổng từ các sản phẩm
+      products.forEach(product => {
+        const itemTotal = (product.quantity || 0) * (product.product_price || 0);
+        total += itemTotal;
+      });
+    }
+  }
+  
+  console.log('Order details:', {
+    orderId,
+    total,
+    productsCount: products.length
+  });
+  
   res.render("admin/pages/order-product-detail.pug", {
     pageTitle: `Chi tiết đơn hàng #${orderId}`,
     orderId: orderId,
-    products: products,
+    products: await invoiceModel.findAllInvoiceProducts(orderId),
   });
 };
 

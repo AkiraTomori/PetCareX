@@ -9,17 +9,32 @@ const moment = require("moment");
 
 module.exports.product = async (req, res) => {
   try {
-    const limit = 4;
+    const limit = 7;
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
+    const keyword = req.query.keyword || '';
 
     // Lấy chi nhánh được chọn từ query string, mặc định là B01
     const selectedBranchId = req.query.branch || "B01";
 
-    // Lấy tổng số sản phẩm, danh sách sản phẩm, tất cả chi nhánh và tồn kho
-    const [total, productsData, allBranches, stockMap] = await Promise.all([
-      productModel.getTotalProducts(),
-      productModel.getAllProducts(offset, limit),
+    let total, productsData;
+    
+    // Nếu có keyword, tìm kiếm trên toàn bộ data
+    if (keyword.trim()) {
+      [total, productsData] = await Promise.all([
+        productModel.countSearchProducts(keyword),
+        productModel.searchAllProducts(keyword, offset, limit)
+      ]);
+    } else {
+      // Nếu không có keyword, lấy tất cả sản phẩm với phân trang
+      [total, productsData] = await Promise.all([
+        productModel.getTotalProducts(),
+        productModel.getAllProducts(offset, limit)
+      ]);
+    }
+
+    // Lấy tất cả chi nhánh và tồn kho
+    const [allBranches, stockMap] = await Promise.all([
       branchModel.findAllBranch(),
       productModel.getAllProductsStockByBranch(selectedBranchId),
     ]);
@@ -32,13 +47,30 @@ module.exports.product = async (req, res) => {
 
     const nPages = Math.ceil(total / limit);
 
+    // Tạo danh sách các trang với ellipsis
     const page_numbers = [];
     for (let i = 1; i <= nPages; i++) {
-      page_numbers.push({
-        value: i,
-        isCurrent: i === page,
-      });
+      // Hiển thị: trang đầu, trang cuối, và các trang gần trang hiện tại
+      if (i === 1 || i === nPages || (i >= page - 1 && i <= page + 1)) {
+        page_numbers.push({
+          value: i,
+          isCurrent: i === page,
+          isEllipsis: false
+        });
+      } 
+      // Thêm dấu ... khi có khoảng cách
+      else if (i === page - 2 || i === page + 2) {
+        // Chỉ thêm ellipsis nếu chưa có trong danh sách
+        if (page_numbers.length === 0 || !page_numbers[page_numbers.length - 1].isEllipsis) {
+          page_numbers.push({
+            value: '...',
+            isCurrent: false,
+            isEllipsis: true
+          });
+        }
+      }
     }
+    
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
       products: productsWithStock,
@@ -48,6 +80,7 @@ module.exports.product = async (req, res) => {
       nPages: nPages,
       allBranches: allBranches,
       selectedBranchId: selectedBranchId,
+      keyword: keyword,
     });
   } catch (error) {
     console.error("Error in buyProduct:", error);

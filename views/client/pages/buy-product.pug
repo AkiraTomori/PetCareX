@@ -39,11 +39,12 @@ block main
                       span.input-group-text.bg-white
                         i.fa-solid.fa-search.text-primary
                       input#search.form-control.border-start-0(
-                        type='search'
+                        type='text'
                         placeholder='Nhập mã hoặc tên sản phẩm...'
                         autocomplete='off'
+                        value=keyword || ''
                       )
-                      button.btn.btn-primary(type='button')
+                      button#searchBtn.btn.btn-primary(type='button')
                         i.fa-solid.fa-search.me-2
                         | Tìm
 
@@ -177,22 +178,27 @@ block main
             nav(aria-label='Phân trang sản phẩm')
               ul.pagination.justify-content-center.mb-0
                 //- Previous
+                - var keywordParam = keyword ? '&keyword=' + keyword : '';
                 li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
                   a.page-link(
-                    href='?branch=' + selectedBranchId + '&page=' + (currentPage - 1)
+                    href='?branch=' + selectedBranchId + '&page=' + (currentPage - 1) + keywordParam
                     aria-label='Trang trước'
                   )
                     i.fa-solid.fa-chevron-left
 
                 //- Page Numbers
                 each p in page_numbers
-                  li.page-item(class=(p.isCurrent ? 'active' : ''))
-                    a.page-link(href='?branch=' + selectedBranchId + '&page=' + p.value)= p.value
+                  if p.isEllipsis
+                    li.page-item.disabled
+                      span.page-link ...
+                  else
+                    li.page-item(class=(p.isCurrent ? 'active' : ''))
+                      a.page-link(href='?branch=' + selectedBranchId + '&page=' + p.value + keywordParam)= p.value
 
                 //- Next
                 li.page-item(class=(currentPage === nPages ? 'disabled' : ''))
                   a.page-link(
-                    href='?branch=' + selectedBranchId + '&page=' + (currentPage + 1)
+                    href='?branch=' + selectedBranchId + '&page=' + (currentPage + 1) + keywordParam
                     aria-label='Trang tiếp'
                   )
                     i.fa-solid.fa-chevron-right
@@ -498,18 +504,57 @@ block main
   //- Include JavaScript for cart management
   script(src='/assets/js/cart.js')
   
-  //- Branch Selection Handler
+  //- Branch Selection and Search Handler
   script.
     document.addEventListener('DOMContentLoaded', function() {
       const branchSelect = document.getElementById('branchSelect');
+      const searchInput = document.getElementById('search');
+      const searchBtn = document.getElementById('searchBtn');
       
+      // Branch selection handler
       if (branchSelect) {
         branchSelect.addEventListener('change', function() {
           const selectedBranch = this.value;
-          const currentPage = new URLSearchParams(window.location.search).get('page') || '1';
+          const urlParams = new URLSearchParams(window.location.search);
+          const keyword = urlParams.get('keyword') || '';
           
-          // Redirect to same page with new branch parameter
-          window.location.href = `?branch=${selectedBranch}&page=${currentPage}`;
+          let url = `?branch=${selectedBranch}&page=1`;
+          if (keyword) {
+            url += `&keyword=${encodeURIComponent(keyword)}`;
+          }
+          window.location.href = url;
+        });
+      }
+      
+      // Search handler - CHỈ tìm kiếm khi nhấn nút "Tìm" hoặc Enter
+      if (searchBtn && searchInput) {
+        // Hàm thực hiện tìm kiếm
+        function performSearch() {
+          const keyword = searchInput.value.trim();
+          const urlParams = new URLSearchParams(window.location.search);
+          const branch = urlParams.get('branch') || 'B01';
+          
+          if (keyword) {
+            window.location.href = `?branch=${branch}&page=1&keyword=${encodeURIComponent(keyword)}`;
+          } else {
+            window.location.href = `?branch=${branch}&page=1`;
+          }
+        }
+        
+        // Click nút Tìm
+        searchBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          performSearch();
+        });
+        
+        // Nhấn Enter trong ô search
+        searchInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            performSearch();
+          }
         });
       }
     });

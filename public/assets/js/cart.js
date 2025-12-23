@@ -499,7 +499,9 @@
       });
     });
 
-    // Xử lý tìm kiếm
+    // Xử lý tìm kiếm - ĐÃ TẮT (search sẽ được xử lý bởi server-side)
+    // KHÔNG dùng client-side filtering nữa, thay vào đó submit form để server xử lý
+    /*
     const searchInput = buyProductPage.querySelector('#search');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
@@ -523,6 +525,7 @@
         });
       });
     }
+    */
   }
 
   /**
