@@ -97,8 +97,6 @@ module.exports.productDetail = async (req, res) => {
       p.med_expiry_date = moment(p.med_expiry_date).format("DD/MM/YYYY");
     }
   }
-  const products = await invoiceModel.findAllInvoiceProducts(orderId);
-  
   // Tính tổng tiền từ database hoặc từ các sản phẩm
   let total = 0;
   
@@ -118,13 +116,7 @@ module.exports.productDetail = async (req, res) => {
   console.log('Order details:', {
     orderId,
     total,
-    productsCount: products.length
-  });
-  
-  res.render("admin/pages/order-product-detail.pug", {
-    pageTitle: `Chi tiết đơn hàng #${orderId}`,
-    orderId: orderId,
-    products: await invoiceModel.findAllInvoiceProducts(orderId),
+    products
   });
 };
 
