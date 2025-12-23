@@ -16,9 +16,11 @@ module.exports.myPackagesPage = async (req, res) => {
 
     // load shots cho từng gói (đơn giản, dễ chạy)
     for (const pkg of packages) {
-      pkg.shots = await packageModel.getPackageShots(pkg.invoice_id, pkg.pet_id);
+      pkg.shots = await packageModel.getPackageShots(
+        pkg.invoice_id,
+        pkg.pet_id
+      );
     }
-    console.log(packages);
     return res.render("client/pages/vaccine-packages", {
       pageTitle: "Gói tiêm của tôi",
       packages,
@@ -49,5 +51,3 @@ module.exports.packageDetailPage = async (req, res) => {
     shots,
   });
 };
-
-

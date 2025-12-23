@@ -57,7 +57,6 @@ if (loginForm) {
         .then((res) => res.json())
         .then((data) => {
           if (data.code === "success") {
-            console.log(data);
             setNotificationInSession("success", data.message);
             if (data.role_code == "CUSTOMER") {
               window.location.href = "/";
@@ -175,8 +174,6 @@ if (registerForm) {
         gender: gender,
       };
 
-      console.log(finalData);
-
       fetch("/account/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -249,7 +246,6 @@ if (otpPasswordForm) {
     ])
     .onSuccess((event) => {
       const otp = event.target.otp.value;
-      console.log(otp);
     });
 }
 // End OTP Password Form
@@ -301,7 +297,6 @@ if (resetPasswordForm) {
     ])
     .onSuccess((event) => {
       const password = event.target.password.value;
-      console.log(password);
     });
 }
 // End Reset Password Form

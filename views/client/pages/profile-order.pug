@@ -1,0 +1,294 @@
+extends ../layouts/default.pug
+
+block main
+  .page-wrapper
+    .page-header
+      h1.page-title Đơn hàng của tôi
+      p.page-subtitle Quản lý và theo dõi các đơn hàng của bạn
+
+    .content-wrapper
+      //- Section 6: Bảng dữ liệu
+      .section-6
+        .table-responsive
+          table.orders-table
+            thead
+              tr
+                th.text-center Mã đơn hàng
+                th.text-center Ngày đặt
+                th.text-center Chi nhánh
+                th.text-center Tổng tiền
+                th.text-center Trạng thái
+                th.text-center Hành động
+            tbody
+              if invoices && invoices.length
+                each invoice in invoices
+                  tr
+                    td.text-center.invoice-id-cell
+                      strong ##{invoice.invoice_id}
+                    td.text-center.date-cell
+                      - const dt = invoice.created_at instanceof Date ? invoice.created_at : new Date(invoice.created_at)
+                      .date-value= dt.toLocaleDateString('vi-VN')
+                      small.time-value= dt.toLocaleTimeString('vi-VN')
+                    td.text-center.branch-cell #{invoice.branch_name}
+                    td.text-center.price-cell
+                      strong.price-value #{invoice.total_price.toLocaleString()} VND
+                    td.text-center
+                      if invoice.invoice_status === 'paid'
+                        span.status-badge.status-paid
+                          i.fas.fa-check-circle
+                          span Đã thanh toán
+                      else if invoice.invoice_status === 'pending'
+                        span.status-badge.status-pending
+                          i.fas.fa-clock
+                          span Chờ xử lý
+                      else
+                        span.status-badge.status-cancelled
+                          i.fas.fa-times-circle
+                          span Đã hủy
+                    td.text-center
+                      .action-buttons
+                        a.btn-action(
+                          href=`/profile/orders/detail/${invoice.invoice_id}`,
+                          title='Xem chi tiết',
+                          data-toggle='tooltip'
+                        )
+                          i.fas.fa-eye
+              else
+                tr.empty-row
+                  td(colspan="6")
+                    .empty-state
+                      .empty-icon
+                        i.fas.fa-inbox
+                      .empty-text Không có đơn hàng nào
+                      .empty-subtext Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên
+
+    .section-30
+      .inner-pagination-controls
+        if currentPage > 1
+          a.pagination-btn.prev-btn(href=`?page=${currentPage-1}`)
+            i.fa-solid.fa-chevron-left
+            span Trước
+        else
+          button.pagination-btn.prev-btn(disabled)
+            i.fa-solid.fa-chevron-left
+            span Trước
+
+        .pagination-numbers
+          - for (var i = 1; i <= totalPages; i++)
+            if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
+              a(class=`page-number ${currentPage == i ? 'active' : ''}` href=`?page=${i}`) #{i}
+            else if i == currentPage - 2 || i == currentPage + 2
+              span.pagination-dots ...
+
+        if currentPage < totalPages
+          a.pagination-btn.next-btn(href=`?page=${currentPage+1}`)
+            span Sau
+            i.fa-solid.fa-chevron-right
+        else
+          button.pagination-btn.next-btn(disabled)
+            span Sau
+            i.fa-solid.fa-chevron-right
+
+
+  style.
+    /* Reset & Base */
+    .page-wrapper { padding: 40px 20px; }
+    
+    /* Page Header */
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 10px;
+    }
+    
+    .page-subtitle {
+      font-size: 1rem;
+      color: #718096;
+      margin: 0;
+    }
+    
+    /* Content Wrapper */
+    .content-wrapper {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    /* Table Section */
+    .section-6 {
+      padding: 30px;
+    }
+    
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    
+    .orders-table thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .orders-table thead th {
+      padding: 16px;
+      color: white;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+    
+    .orders-table tbody tr {
+      border-bottom: 1px solid #f0f4f8;
+      transition: background-color 0.2s ease;
+    }
+    
+    .orders-table tbody tr:hover {
+      background-color: #f8fafb;
+    }
+    
+    .orders-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    .orders-table td {
+      padding: 16px;
+      color: #2d3748;
+      vertical-align: middle;
+    }
+    
+    /* Table Cells */
+    .invoice-id-cell {
+      color: #667eea;
+      font-weight: 600;
+    }
+    
+    .date-cell {
+      text-align: left;
+    }
+    
+    .date-value {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    
+    .time-value {
+      display: block;
+      color: #a0aec0;
+      font-size: 0.85rem;
+    }
+    
+    .price-cell {
+      text-align: right;
+    }
+    
+    .price-value {
+      color: #2d3748;
+      font-size: 1.05rem;
+    }
+    
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .status-badge i {
+      font-size: 0.9rem;
+    }
+    
+    .status-paid {
+      background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+      color: #1e5631;
+    }
+    
+    .status-pending {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      color: #92400e;
+    }
+    
+    .status-cancelled {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: #fff;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    
+    .btn-action {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: white;
+      color: #667eea;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+    
+    .btn-action:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    /* Empty State */
+    .empty-row td {
+      border-bottom: none !important;
+      padding: 0 !important;
+    }
+    
+    .empty-state {
+      padding: 60px 30px;
+      text-align: center;
+    }
+    
+    .empty-icon {
+      font-size: 3rem;
+      color: #cbd5e0;
+      margin-bottom: 15px;
+    }
+    
+    .empty-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+    
+    .empty-subtext {
+      font-size: 0.95rem;
+      color: #a0aec0;
+    }
+    
+   

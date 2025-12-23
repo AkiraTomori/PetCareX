@@ -14,7 +14,7 @@ module.exports.product = async (req, res) => {
     const offset = (page - 1) * limit;
 
     // Lấy chi nhánh được chọn từ query string, mặc định là B01
-    const selectedBranchId = req.query.branch || 'B01';
+    const selectedBranchId = req.query.branch || "B01";
 
     // Lấy tổng số sản phẩm, danh sách sản phẩm, tất cả chi nhánh và tồn kho
     const [total, productsData, allBranches, stockMap] = await Promise.all([
@@ -25,9 +25,9 @@ module.exports.product = async (req, res) => {
     ]);
 
     // Gán thông tin stock vào từng sản phẩm
-    const productsWithStock = productsData.map(product => ({
+    const productsWithStock = productsData.map((product) => ({
       ...product,
-      stock: stockMap[product.product_id] || 0
+      stock: stockMap[product.product_id] || 0,
     }));
 
     const nPages = Math.ceil(total / limit);
@@ -82,10 +82,7 @@ module.exports.examine = async (req, res) => {
 
 module.exports.postExamine = async (req, res) => {
   try {
-    console.log("User:", req.infoUser);
-    console.log("Form Data:", req.body);
     const result = await bookingModel.createBookingExam(req.body, req.infoUser);
-    console.log("Booking Result:", result);
     if (result) {
       return res.json({
         code: "success",
@@ -113,9 +110,9 @@ module.exports.inoculate = async (req, res) => {
   }
 
   let userPets = [];
-    if (req.infoUser && req.infoUser.customer_id) {
-      userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
-    }
+  if (req.infoUser && req.infoUser.customer_id) {
+    userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
+  }
 
   // Pagination for vaccines
   const vaccinePage = parseInt(req.query.vaccinePage) || 1;
@@ -172,13 +169,13 @@ module.exports.cart = async (req, res) => {
     const allBranches = await branchModel.findAllBranch();
     res.render("client/pages/cart", {
       pageTitle: "Giỏ hàng",
-      allBranches: allBranches
+      allBranches: allBranches,
     });
   } catch (error) {
-    console.error('Error in cart:', error);
+    console.error("Error in cart:", error);
     res.render("client/pages/cart", {
       pageTitle: "Giỏ hàng",
-      allBranches: []
+      allBranches: [],
     });
   }
 };
@@ -226,7 +223,6 @@ module.exports.getDoctorsByBranch = async (req, res) => {
   try {
     const { branchId } = req.query;
     const doctors = await staffModel.findDoctorsByBranch(branchId);
-    console.log(doctors);
     res.json(doctors);
   } catch (error) {
     console.error("Error fetching doctors by branch:", error);
@@ -262,23 +258,23 @@ module.exports.getAvailableTimes = async (req, res) => {
 module.exports.checkout = async (req, res) => {
   try {
     const { branch_id, payment_method, products } = req.body;
-    
+
     // Kiểm tra user đã đăng nhập
     if (!req.infoUser || !req.infoUser.customer_id) {
       return res.status(401).json({
-        code: 'error',
-        message: 'Vui lòng đăng nhập để mua hàng'
+        code: "error",
+        message: "Vui lòng đăng nhập để mua hàng",
       });
     }
-    
+
     // Validate dữ liệu
     if (!branch_id || !payment_method || !products || products.length === 0) {
       return res.status(400).json({
-        code: 'error',
-        message: 'Thông tin đơn hàng không hợp lệ'
+        code: "error",
+        message: "Thông tin đơn hàng không hợp lệ",
       });
     }
-    
+
     // Kiểm tra tồn kho cho từng sản phẩm
     const stockMap = await productModel.getAllProductsStockByBranch(branch_id);
     for (const item of products) {
@@ -286,61 +282,60 @@ module.exports.checkout = async (req, res) => {
       if (availableStock < item.quantity) {
         const product = await productModel.getProductById(item.product_id);
         return res.status(400).json({
-          code: 'error',
-          message: `Sản phẩm "${product.product_name}" chỉ còn ${availableStock} trong kho`
+          code: "error",
+          message: `Sản phẩm "${product.product_name}" chỉ còn ${availableStock} trong kho`,
         });
       }
     }
-    
+
     // Tính tổng tiền
     let total_price = 0;
     for (const item of products) {
       const product = await productModel.getProductById(item.product_id);
       total_price += product.product_price * item.quantity;
     }
-    
+
     // Tạo invoice
     const invoiceData = {
       customer_id: req.infoUser.customer_id,
       staff_id: null, // Có thể để null nếu khách tự mua online
       branch_id: branch_id,
       payment_method: payment_method,
-      invoice_status: 'paid', // Mặc định là đã thanh toán
+      invoice_status: "paid", // Mặc định là đã thanh toán
       total_price: total_price,
-      products: products.map(p => ({
+      products: products.map((p) => ({
         product_id: p.product_id,
-        quantity: p.quantity
-      }))
+        quantity: p.quantity,
+      })),
     };
-    
+
     const invoiceId = await invoiceModel.createProductInvoice(invoiceData);
-    
+
     return res.json({
-      code: 'success',
-      message: 'Đặt hàng thành công!',
-      invoice_id: invoiceId
+      code: "success",
+      message: "Đặt hàng thành công!",
+      invoice_id: invoiceId,
     });
-    
   } catch (error) {
-    console.error('Error in checkout:', error);
+    console.error("Error in checkout:", error);
     return res.status(500).json({
-      code: 'error',
-      message: error.message || 'Đặt hàng thất bại. Vui lòng thử lại!'
+      code: "error",
+      message: error.message || "Đặt hàng thất bại. Vui lòng thử lại!",
     });
   }
 };
 
 module.exports.postInoculate = async (req, res) => {
-    try {
+  try {
     const user = req.infoUser; // account_id
     const {
-      bookingMode,      // 'single' | 'package'
-      bookingItemId,    // single: vaccine_id | package: vaccine_package_id
-      vaccineId,        // mũi được chọn (single: set sẵn, package: chọn từ select)
+      bookingMode, // 'single' | 'package'
+      bookingItemId, // single: vaccine_id | package: vaccine_package_id
+      vaccineId, // mũi được chọn (single: set sẵn, package: chọn từ select)
       branch,
       appointmentDate,
       appointmentTime,
-      petId
+      petId,
     } = req.body;
 
     const data = {
@@ -349,13 +344,10 @@ module.exports.postInoculate = async (req, res) => {
       appointmentTime,
       petId,
       vaccineId: parseInt(vaccineId, 10),
-      vaccinePackageId: bookingMode === "package" ? bookingItemId : null
+      vaccinePackageId: bookingMode === "package" ? bookingItemId : null,
     };
 
-    console.log("DATA:", data);
-
     const rs = await bookingModel.createBookingInoculate(data, user);
-    console.log("SP RESULT:", rs);
     // rs: {Success, BookingId, Message}
     // trả về json hoặc redirect
     return res.json(rs);
@@ -364,5 +356,3 @@ module.exports.postInoculate = async (req, res) => {
     return res.status(500).json({ Success: 0, Message: "SERVER_ERROR" });
   }
 };
-
-

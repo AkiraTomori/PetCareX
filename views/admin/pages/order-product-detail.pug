@@ -95,140 +95,135 @@ block main
     .section-8.mt-4
       .container-fluid
         .product-details
-          - const foods = _products.filter(p => p.product_type === 'food');
-          - const medicines = _products.filter(p => p.product_type === 'medicine');
-          - const accessories = _products.filter(p => p.product_type === 'accessory');
+          - const foods = products.filter(p => p.product_type === 'food');
+          - const medicines = products.filter(p => p.product_type === 'medicine');
+          - const accessories = products.filter(p => p.product_type === 'accessory');
 
           h5.section-title
             i.fa-solid.fa-box
             |  Chi tiết sản phẩm
 
           // -------- THỨC ĂN (FOOD) --------
-          .product-category.mb-4
-            .category-header
-              i.fa-solid.fa-bowl-food
-              h6 Thức ăn (Food)
-            .table-responsive
-              table.table.table-bordered.table-hover
-                thead.table-light
-                  tr
-                    th STT
-                    th Mã sản phẩm
-                    th Tên sản phẩm
-                    th Độ tuổi tối thiểu
-                    th Độ tuổi tối đa
-                    th Loài
-                    th Giống
-                    th Trọng lượng
-                    th Giá bán
-                    th Số lượng
-                    th Ngày nhập
-                    th Hạn sử dụng
-                    th.text-end Thành tiền
-                tbody
-                  if foods.length
-                    each item, idx in foods
-                      tr
-                        td.text-center #{idx + 1}
-                        td #{item.product_id}
-                        td #{item.product_name}
-                        td #{item.food_min_age} tháng
-                        td #{item.food_max_age} tháng
-                        td #{item.food_species}
-                        td #{item.food_breed}
-                        td #{item.food_weight}
-                        td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
-                        td.text-center #{item.quantity || 0}
-                        td #{item.food_entry_date || ''}
-                        td #{item.food_expiry_date || ''}
-                        td.text-end.fw-bold
-                          - const fTotal = (item.quantity || 0) * (item.product_price || 0);
-                          | #{fTotal.toLocaleString('vi-VN')}đ
-                  else
+          if foods.length > 0
+            .product-category.mb-4
+              .category-header
+                i.fa-solid.fa-bowl-food
+                h6 Thức ăn (Food)
+              .table-responsive
+                table.table.table-bordered.table-hover
+                  thead.table-light
                     tr
-                      td(colspan="13").text-center.text-muted Không có sản phẩm thức ăn trong đơn hàng này.
+                      th STT
+                      th Mã sản phẩm
+                      th Tên sản phẩm
+                      th Độ tuổi tối thiểu
+                      th Độ tuổi tối đa
+                      th Loài
+                      th Giống
+                      th Trọng lượng
+                      th Giá bán
+                      th Số lượng
+                      th Ngày nhập
+                      th Hạn sử dụng
+                      th.text-end Thành tiền
+                  tbody
+                    if foods.length
+                      each item, idx in foods
+                        tr
+                          td.text-center #{idx + 1}
+                          td #{item.product_id}
+                          td #{item.product_name}
+                          td #{item.food_min_age} tháng
+                          td #{item.food_max_age} tháng
+                          td #{item.food_species}
+                          td #{item.food_breed}
+                          td #{item.food_weight}
+                          td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                          td.text-center #{item.quantity || 0}
+                          td #{item.food_entry_date || ''}
+                          td #{item.food_expiry_date || ''}
+                          td.text-end.fw-bold
+                            - const fTotal = (item.quantity || 0) * (item.product_price || 0);
+                            | #{fTotal.toLocaleString('vi-VN')}đ
 
           // -------- THUỐC (MEDICINE) --------
-          .product-category.mb-4
-            .category-header.medicine
-              i.fa-solid.fa-pills
-              h6 Thuốc (Medicine)
-            .table-responsive
-              table.table.table-bordered.table-hover
-                thead.table-light
-                  tr
-                    th STT
-                    th Mã sản phẩm
-                    th Tên sản phẩm
-                    th Độ tuổi tối thiểu
-                    th Độ tuổi tối đa
-                    th Loài
-                    th Giống
-                    th Xuất xứ
-                    th Giá bán
-                    th Số lượng
-                    th Ngày nhập
-                    th Hạn sử dụng
-                    th.text-end Thành tiền
-                tbody
-                  if medicines.length
-                    each item, idx in medicines
-                      tr
-                        td.text-center #{idx + 1}
-                        td #{item.product_id}
-                        td #{item.product_name}
-                        td #{item.med_min_age} tháng
-                        td #{item.med_max_age} tháng
-                        td #{item.med_species}
-                        td #{item.med_breed}
-                        td #{item.med_origin}
-                        td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
-                        td.text-center #{item.quantity || 0}
-                        td #{item.med_entry_date || ''}
-                        td #{item.med_expiry_date || ''}
-                        td.text-end.fw-bold
-                          - const mTotal = (item.quantity || 0) * (item.product_price || 0);
-                          | #{mTotal.toLocaleString('vi-VN')}đ
-                  else
+          if medicines.length > 0
+            .product-category.mb-4
+              .category-header.medicine
+                i.fa-solid.fa-pills
+                h6 Thuốc (Medicine)
+              .table-responsive
+                table.table.table-bordered.table-hover
+                  thead.table-light
                     tr
-                      td(colspan="13").text-center.text-muted Không có sản phẩm thuốc trong đơn hàng này.
+                      th STT
+                      th Mã sản phẩm
+                      th Tên sản phẩm
+                      th Độ tuổi tối thiểu
+                      th Độ tuổi tối đa
+                      th Loài
+                      th Giống
+                      th Xuất xứ
+                      th Giá bán
+                      th Số lượng
+                      th Ngày nhập
+                      th Hạn sử dụng
+                      th.text-end Thành tiền
+                  tbody
+                    if medicines.length
+                      each item, idx in medicines
+                        tr
+                          td.text-center #{idx + 1}
+                          td #{item.product_id}
+                          td #{item.product_name}
+                          td #{item.med_min_age} tháng
+                          td #{item.med_max_age} tháng
+                          td #{item.med_species}
+                          td #{item.med_breed}
+                          td #{item.med_origin}
+                          td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                          td.text-center #{item.quantity || 0}
+                          td #{item.med_entry_date || ''}
+                          td #{item.med_expiry_date || ''}
+                          td.text-end.fw-bold
+                            - const mTotal = (item.quantity || 0) * (item.product_price || 0);
+                            | #{mTotal.toLocaleString('vi-VN')}đ
+                  
 
           // -------- PHỤ KIỆN (ACCESSORY) --------
-          .product-category.mb-4
-            .category-header.accessory
-              i.fa-solid.fa-vest
-              h6 Phụ kiện (Accessory)
-            .table-responsive
-              table.table.table-bordered.table-hover
-                thead.table-light
-                  tr
-                    th STT
-                    th Mã sản phẩm
-                    th Tên sản phẩm
-                    th Chất liệu
-                    th Màu sắc
-                    th Kích thước
-                    th Giá bán
-                    th Số lượng
-                    th.text-end Thành tiền
-                tbody
-                  if accessories.length
-                    each item, idx in accessories
-                      tr
-                        td.text-center #{idx + 1}
-                        td #{item.product_id}
-                        td #{item.product_name}
-                        td #{item.acc_material}
-                        td #{item.acc_color}
-                        td #{item.acc_size}
-                        td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
-                        td.text-center #{item.quantity || 0}
-                        td.text-end.fw-bold
-                          - const aTotal = (item.quantity || 0) * (item.product_price || 0);
-                          | #{aTotal.toLocaleString('vi-VN')}đ
-                  else
+          if accessories.length > 0
+            .product-category.mb-4
+              .category-header.accessory
+                i.fa-solid.fa-vest
+                h6 Phụ kiện (Accessory)
+              .table-responsive
+                table.table.table-bordered.table-hover
+                  thead.table-light
                     tr
-                      td(colspan="9").text-center.text-muted Không có phụ kiện trong đơn hàng này.
+                      th STT
+                      th Mã sản phẩm
+                      th Tên sản phẩm
+                      th Chất liệu
+                      th Màu sắc
+                      th Kích thước
+                      th Giá bán
+                      th Số lượng
+                      th.text-end Thành tiền
+                  tbody
+                    if accessories.length
+                      each item, idx in accessories
+                        tr
+                          td.text-center #{idx + 1}
+                          td #{item.product_id}
+                          td #{item.product_name}
+                          td #{item.acc_material}
+                          td #{item.acc_color}
+                          td #{item.acc_size}
+                          td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                          td.text-center #{item.quantity || 0}
+                          td.text-end.fw-bold
+                            - const aTotal = (item.quantity || 0) * (item.product_price || 0);
+                            | #{aTotal.toLocaleString('vi-VN')}đ
 
     // ================= TỔNG TIỀN (tạm hard-code) =================
     .section-8.mt-4.mb-5

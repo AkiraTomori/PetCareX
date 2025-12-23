@@ -20,9 +20,7 @@ module.exports.findAllProductInvoices = async () => {
 module.exports.findAllInvoiceProducts = async (invoiceId) => {
   const db = await getDb();
 
-  const result = await db
-    .request()
-    .input("invoiceId", sql.Int, invoiceId)
+  const result = await db.request().input("invoiceId", sql.Int, invoiceId)
     .query(`
       SELECT
         -- ProductInvoiceDetail
@@ -126,14 +124,15 @@ module.exports.findInvoicePagination = async (page, limit, invoice_type) => {
 module.exports.getExamInvoiceDetail = async (invoiceId) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("InvoiceId", sql.Int, invoiceId)
       .execute("sp_GetInvoiceDetail_Exam");
 
     // recordsets[0] là thông tin chung, recordsets[1] là danh sách dịch vụ
     return {
-      info: result.recordsets[0][0], 
-      items: result.recordsets[1]    
+      info: result.recordsets[0][0],
+      items: result.recordsets[1],
     };
   } catch (error) {
     throw error;
@@ -143,14 +142,15 @@ module.exports.getExamInvoiceDetail = async (invoiceId) => {
 module.exports.getInoculationInvoiceDetail = async (invoiceId) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("InvoiceId", sql.Int, invoiceId)
       .execute("sp_GetInvoiceDetail_Inoculation");
 
     // recordsets[0] là thông tin chung, recordsets[1] là danh sách dịch vụ
     return {
-      info: result.recordsets[0][0], 
-      items: result.recordsets[1]    
+      info: result.recordsets[0][0],
+      items: result.recordsets[1],
     };
   } catch (error) {
     throw error;
@@ -160,12 +160,12 @@ module.exports.getInoculationInvoiceDetail = async (invoiceId) => {
 module.exports.updateInvoicePayment = async (data) => {
   try {
     const db = await getDb();
-    await db.request()
+    await db
+      .request()
       .input("InvoiceId", sql.Int, data.id)
       .input("StaffId", sql.Int, data.staffId)
       .input("PaymentMethod", sql.NVarChar(20), data.paymentMethod)
-      .input("Status", sql.VarChar(20), data.status)
-      .query(`
+      .input("Status", sql.VarChar(20), data.status).query(`
         UPDATE Invoice 
         SET staff_id = @StaffId,
             payment_method = @PaymentMethod,
@@ -190,8 +190,7 @@ module.exports.updateInvoicePaymentInoculation = async (data) => {
       .input("InvoiceId", sql.Int, Number(data.id))
       .input("StaffId", sql.Int, data.staffId ? Number(data.staffId) : null)
       .input("PaymentMethod", sql.NVarChar(20), data.paymentMethod || null)
-      .input("Status", sql.VarChar(20), status)
-      .query(`
+      .input("Status", sql.VarChar(20), status).query(`
         BEGIN TRY
           BEGIN TRANSACTION;
 
@@ -269,26 +268,62 @@ module.exports.updateInvoicePaymentInoculation = async (data) => {
  * @param {Object} invoiceData - Thông tin hóa đơn
  * @returns {Promise<number>} Invoice ID vừa tạo
  */
-module.exports.createProductInvoice = async function(invoiceData) {
+module.exports.createProductInvoice = async function (invoiceData) {
   try {
     const db = await getDb();
-    
+
     // Chuyển products array thành JSON string
     const productsJson = JSON.stringify(invoiceData.products);
-    
-    const result = await db.request()
-      .input('customer_id', sql.Int, invoiceData.customer_id)
-      .input('staff_id', sql.Int, invoiceData.staff_id || null)
-      .input('branch_id', sql.VarChar(10), invoiceData.branch_id)
-      .input('payment_method', sql.NVarChar(20), invoiceData.payment_method)
-      .input('invoice_status', sql.NVarChar(20), invoiceData.invoice_status)
-      .input('total_price', sql.Decimal(15, 2), invoiceData.total_price)
-      .input('products', sql.NVarChar(sql.MAX), productsJson)
-      .execute('sp_CreateProductInvoice');
-    
+
+    const result = await db
+      .request()
+      .input("customer_id", sql.Int, invoiceData.customer_id)
+      .input("staff_id", sql.Int, invoiceData.staff_id || null)
+      .input("branch_id", sql.VarChar(10), invoiceData.branch_id)
+      .input("payment_method", sql.NVarChar(20), invoiceData.payment_method)
+      .input("invoice_status", sql.NVarChar(20), invoiceData.invoice_status)
+      .input("total_price", sql.Decimal(15, 2), invoiceData.total_price)
+      .input("products", sql.NVarChar(sql.MAX), productsJson)
+      .execute("sp_CreateProductInvoice");
+
     return result.recordset[0].invoice_id;
   } catch (error) {
     console.error("Error in createProductInvoice:", error);
+    throw error;
+  }
+};
+
+module.exports.getUserInvoices = async (
+  userId,
+  page = 1,
+  limit = 10,
+  invoiceType = null
+) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("Page", sql.Int, page)
+      .input("Limit", sql.Int, limit)
+      .input("user_id", sql.Int, userId)
+      .input("invoice_type", sql.VarChar(20), invoiceType) // Có thể truyền null để lấy tất cả
+      .execute("sp_GetInvoicesByCustomerPagination");
+
+    const invoices = result.recordsets[0];
+    const totalCount = result.recordsets[1][0]
+      ? result.recordsets[1][0].Total
+      : 0;
+
+    return {
+      data: invoices,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
+  } catch (error) {
     throw error;
   }
 };

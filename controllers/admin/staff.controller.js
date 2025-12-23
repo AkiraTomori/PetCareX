@@ -126,7 +126,6 @@ module.exports.edit = async (req, res) => {
 module.exports.editPatch = async (req, res) => {
   const staffId = req.params.id;
   req.body.staff_id = staffId;
-  console.log("Received staff edit request:", req.body);
   try {
     const isSame = await staffModel.hasStaffInfoChanged(req.body);
     if (isSame) {

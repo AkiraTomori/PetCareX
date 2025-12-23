@@ -1,5 +1,6 @@
 const customerModel = require("../../models/customer.model");
 const petModel = require("../../models/pet.model");
+const invoiceModel = require("../../models/invoice.model");
 
 module.exports.profile = (req, res) => {
   res.render("client/pages/profile", { pageTitle: "Chi tiết khách hàng" });
@@ -7,8 +8,6 @@ module.exports.profile = (req, res) => {
 
 module.exports.editProfile = async (req, res) => {
   try {
-    console.log("Received profile edit request:", req.body);
-
     const result = await customerModel.updateCustomerProfile(
       req.infoUser.account_id,
       req.body
@@ -137,5 +136,53 @@ module.exports.deletePet = async (req, res) => {
       code: "error",
       message: "Lỗi hệ thống, vui lòng thử lại sau!",
     });
+  }
+};
+
+module.exports.orderProfile = async (req, res) => {
+  try {
+    const customer_id = req.infoUser.customer_id;
+    const page = parseInt(req.query.page) || 1;
+    const limit = 3;
+    const invoiceType = "product";
+    const result = await invoiceModel.getUserInvoices(
+      customer_id,
+      page,
+      limit,
+      invoiceType
+    );
+    // 4. Render ra View
+    res.render("client/pages/profile-order", {
+      pageTitle: "Đơn hàng của tôi",
+      invoices: result.data,
+      currentPage: result.pagination.page,
+      totalPages: result.pagination.totalPages,
+      // -------------------------------
+
+      currentType: invoiceType,
+    });
+  } catch (error) {
+    console.error("Controller Error:", error);
+    // Xử lý lỗi: Render trang 500 hoặc thông báo lỗi
+    res.status(500).send("Lỗi khi tải danh sách đơn hàng");
+  }
+};
+
+module.exports.orderDetailProfile = async (req, res) => {
+  try {
+    const invoiceId = req.params.invoiceId;
+    const userId = req.infoUser.customer_id;
+    console.log("Invoice ID:", invoiceId);
+    const products = await invoiceModel.findAllInvoiceProducts(invoiceId);
+    res.render("client/pages/profile-order-detail", {
+      pageTitle: "Chi tiết đơn hàng",
+      invoiceId: invoiceId,
+      userId: userId,
+      products: products,
+    });
+  } catch (error) {
+    console.error("Controller Error:", error);
+    // Xử lý lỗi: Render trang 500 hoặc thông báo lỗi
+    res.status(500).send("Lỗi khi tải chi tiết đơn hàng");
   }
 };

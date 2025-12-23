@@ -19,7 +19,6 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
-    console.log(req.body);
     const { branches } = req.body;
     delete req.body.branches;
 
@@ -66,7 +65,7 @@ module.exports.editPatch = async (req, res) => {
 
     await serviceModel.updateService(id, req.body);
 
-    if(req.body.service_status === 'active'){
+    if (req.body.service_status === "active") {
       await serviceModel.deleteBranchService(id);
       if (Array.isArray(branches) && branches.length > 0) {
         for (const branchId of branches) {
@@ -74,7 +73,6 @@ module.exports.editPatch = async (req, res) => {
         }
       }
     }
-
 
     res.json({
       code: "success",

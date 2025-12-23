@@ -1,0 +1,362 @@
+extends ../layouts/default.pug
+
+block main
+  .page-wrapper
+    .page-header
+      h1.page-title Chi tiết đơn hàng
+      p.page-subtitle Thông tin chi tiết về đơn hàng của bạn
+
+    .content-wrapper
+      // Thông tin cơ bản đơn hàng (có thể thêm sau)
+          
+
+      .section-8.mt-4
+        .container-fluid
+          .product-details
+            - const foods = products.filter(p => p.product_type === 'food');
+            - const medicines = products.filter(p => p.product_type === 'medicine');
+            - const accessories = products.filter(p => p.product_type === 'accessory');
+
+            h5.section-title
+              i.fa-solid.fa-box
+              |  Chi tiết sản phẩm
+
+            // -------- THỨC ĂN (FOOD) --------
+            if foods.length > 0
+              .product-category.mb-4
+                .category-header
+                  i.fa-solid.fa-bowl-food
+                  h6 Thức ăn (Food)
+                .table-responsive
+                  table.table.table-bordered.table-hover
+                    thead.table-light
+                      tr
+                        th STT
+                        th Mã sản phẩm
+                        th Tên sản phẩm
+                        th Độ tuổi tối thiểu
+                        th Độ tuổi tối đa
+                        th Loài
+                        th Giống
+                        th Trọng lượng
+                        th Giá bán
+                        th Số lượng
+                        th Ngày nhập
+                        th Hạn sử dụng
+                        th.text-end Thành tiền
+                    tbody
+                      if foods.length
+                        each item, idx in foods
+                          tr
+                            td.text-center #{idx + 1}
+                            td #{item.product_id}
+                            td #{item.product_name}
+                            td #{item.food_min_age} tháng
+                            td #{item.food_max_age} tháng
+                            td #{item.food_species}
+                            td #{item.food_breed}
+                            td #{item.food_weight}
+                            td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                            td.text-center #{item.quantity || 0}
+                            td #{item.food_entry_date || ''}
+                            td #{item.food_expiry_date || ''}
+                            td.text-end.fw-bold
+                              - const fTotal = (item.quantity || 0) * (item.product_price || 0);
+                              | #{fTotal.toLocaleString('vi-VN')}đ
+
+
+            // -------- THUỐC (MEDICINE) --------
+            if medicines.length > 0
+              .product-category.mb-4
+                .category-header.medicine
+                  i.fa-solid.fa-pills
+                  h6 Thuốc (Medicine)
+                .table-responsive
+                  table.table.table-bordered.table-hover
+                    thead.table-light
+                      tr
+                        th STT
+                        th Mã sản phẩm
+                        th Tên sản phẩm
+                        th Độ tuổi tối thiểu
+                        th Độ tuổi tối đa
+                        th Loài
+                        th Giống
+                        th Xuất xứ
+                        th Giá bán
+                        th Số lượng
+                        th Ngày nhập
+                        th Hạn sử dụng
+                        th.text-end Thành tiền
+                    tbody
+                      if medicines.length
+                        each item, idx in medicines
+                          tr
+                            td.text-center #{idx + 1}
+                            td #{item.product_id}
+                            td #{item.product_name}
+                            td #{item.med_min_age} tháng
+                            td #{item.med_max_age} tháng
+                            td #{item.med_species}
+                            td #{item.med_breed}
+                            td #{item.med_origin}
+                            td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                            td.text-center #{item.quantity || 0}
+                            td #{item.med_entry_date || ''}
+                            td #{item.med_expiry_date || ''}
+                            td.text-end.fw-bold
+                              - const mTotal = (item.quantity || 0) * (item.product_price || 0);
+                              | #{mTotal.toLocaleString('vi-VN')}đ
+                      
+
+            // -------- PHỤ KIỆN (ACCESSORY) --------
+            if accessories.length > 0
+              .product-category.mb-4
+                .category-header.accessory
+                  i.fa-solid.fa-vest
+                  h6 Phụ kiện (Accessory)
+                .table-responsive
+                  table.table.table-bordered.table-hover
+                    thead.table-light
+                      tr
+                        th STT
+                        th Mã sản phẩm
+                        th Tên sản phẩm
+                        th Chất liệu
+                        th Màu sắc
+                        th Kích thước
+                        th Giá bán
+                        th Số lượng
+                        th.text-end Thành tiền
+                    tbody
+                      if accessories.length
+                        each item, idx in accessories
+                          tr
+                            td.text-center #{idx + 1}
+                            td #{item.product_id}
+                            td #{item.product_name}
+                            td #{item.acc_material}
+                            td #{item.acc_color}
+                            td #{item.acc_size}
+                            td #{Number(item.product_price || 0).toLocaleString('vi-VN')}đ
+                            td.text-center #{item.quantity || 0}
+                            td.text-end.fw-bold
+                              - const aTotal = (item.quantity || 0) * (item.product_price || 0);
+                              | #{aTotal.toLocaleString('vi-VN')}đ
+
+  style.
+    /* Page Styles */
+    .page-wrapper {
+      padding: 40px 20px;
+      background: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      color: #718096;
+      margin: 0;
+    }
+
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Basic Info Section */
+    .section-basic .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-basic .card-body {
+      padding: 30px;
+    }
+
+    .section-basic .card-title {
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 1.25rem;
+    }
+
+    .section-basic p {
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .section-basic strong {
+      color: #4a5568;
+      min-width: 120px;
+      display: inline-block;
+    }
+
+    .badge {
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .badge-success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .badge-warning {
+      background: #ed8936;
+      color: white;
+    }
+
+    .badge-danger {
+      background: #f56565;
+      color: white;
+    }
+
+    /* Product Details Section */
+    .section-8 {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+
+    .section-title {
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 30px;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: #667eea;
+    }
+
+    /* Category Styles */
+    .product-category {
+      margin-bottom: 40px;
+    }
+
+    .category-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    .category-header h6 {
+      margin: 0;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .category-header.medicine {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .category-header.accessory {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    /* Table Styles */
+    .table-responsive {
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      border-top: none;
+    }
+
+    .table {
+      margin-bottom: 0;
+      border-collapse: collapse;
+    }
+
+    .table thead th {
+      background: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      color: #4a5568;
+      font-weight: 600;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f4f8;
+      color: #2d3748;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-end {
+      text-align: right;
+    }
+
+    .text-muted {
+      color: #a0aec0;
+    }
+
+    .fw-bold {
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page-wrapper {
+        padding: 20px 15px;
+      }
+
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .section-basic .card-body,
+      .section-8 {
+        padding: 20px;
+      }
+
+      .table-responsive {
+        font-size: 0.85rem;
+      }
+
+      .table thead th,
+      .table tbody td {
+        padding: 8px 12px;
+      }
+
+      .section-basic .row > .col-md-6 {
+        margin-bottom: 15px;
+      }
+    }

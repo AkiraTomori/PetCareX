@@ -102,7 +102,6 @@ module.exports.loginPost = async (req, res) => {
   });
 
   const roleDetails = await roleModel.findRoleById(existedAccount.role_id);
-  console.log(roleDetails);
   res.json({
     code: "success",
     message: "Đăng nhập thành công",
@@ -166,8 +165,6 @@ module.exports.forgotPassword = async (req, res) => {
 
 // module.exports.otpPasswordPost = async (req, res) => {
 //   const { email, otp } = req.body;
-//   console.log(email);
-//   console.log(otp);
 //   const existRecord = await ForgotPassword.findOne({
 //     email: email,
 //     otp: otp,

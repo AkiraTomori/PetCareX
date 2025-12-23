@@ -7,7 +7,6 @@ const serviceModel = require("../models/service.model");
 const moment = require("moment");
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
-  // console.log(token);
   if (!token) {
     res.redirect(`/`);
     return;
@@ -19,13 +18,12 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       decoded.email,
       decoded.id
     );
-    
+
     if (!existAccount) {
       res.clearCookie(token);
       res.redirect(`/`);
       return;
     }
-    // console.log(existAccount);
     if (existAccount.role_code === "CUSTOMER") {
       res.redirect(`/`);
       return;
@@ -40,17 +38,10 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       req.staffInfo = res.locals.staffInfo;
       return next();
     }
-    console.log(decoded.id);
     req.staffInfo = await staffModel.findInfoStaffByAccountId(decoded.id);
-    console.log("req.staffInfo:");
-    console.log(req.staffInfo);
     const roleInfo = await roleModel.findRoleById(existAccount.role_id);
-    console.log("roleInfo:");
-    console.log(roleInfo);
     const tmp = req.staffInfo;
     tmp.role_code = roleInfo.role_code;
-    console.log("tmp:");
-    console.log(tmp);
     res.locals.staffInfo = tmp;
 
     next();
@@ -90,6 +81,7 @@ module.exports.infoUser = async (req, res, next) => {
 
       req.infoUser = { ...existAccount, ...customerInfo };
       res.locals.infoUser = { ...existAccount, ...customerInfo };
+
       return next(); // Thêm return
     } catch (error) {
       req.infoUser = null;

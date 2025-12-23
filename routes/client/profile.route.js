@@ -14,6 +14,10 @@ route.patch("/pet/edit/:id", profileController.editPet);
 
 route.delete("/pet/delete/:id", profileController.deletePet);
 
+route.get("/orders", profileController.orderProfile);
+
+route.get("/orders/detail/:invoiceId", profileController.orderDetailProfile);
+
 // routes/client/service.route.js (ví dụ)
 route.get("/vaccine-package", packageController.myPackagesPage);
 route.get("/vaccine-package/:invoiceId/:no/:petId/:packageId", packageController.packageDetailPage);

@@ -747,7 +747,6 @@ if (staffEditForm) {
         phone_number: phone,
         email: email,
       };
-      console.log(finalData);
 
       fetch(`/${pathAdmin}/staff/edit/${staff_id}`, {
         method: "PATCH",
@@ -1394,11 +1393,9 @@ if (listButtonDelete) {
   });
 }
 
-
 // --- Vaccine Edit Form ---
 const vaccineEditForm = document.querySelector("#form-edit-vaccine");
 if (vaccineEditForm) {
-
   const validation = new JustValidate("#form-edit-vaccine", {
     errorFieldCssClass: "is-invalid",
     errorLabelCssClass: "invalid-feedback",
@@ -1695,7 +1692,6 @@ if (packageEditForm) {
     });
 }
 // --- End Vaccine Package Edit Form ---
-
 
 // Xử lý Phân trang (Pagination)
 const buttonsPagination = document.querySelectorAll("[button-pagination]");

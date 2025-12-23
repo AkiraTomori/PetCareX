@@ -2,7 +2,7 @@ const invoiceModel = require("../../models/invoice.model");
 const bookingModel = require("../../models/booking.model");
 const branchModel = require("../../models/branch.model");
 const staffModel = require("../../models/staff.model");
-
+const moment = require("moment");
 module.exports.inoculationList = async (req, res) => {
   let page = parseInt(req.query.page) || 1;
   if (page < 1) page = 1;
@@ -10,7 +10,11 @@ module.exports.inoculationList = async (req, res) => {
 
   try {
     // Gọi Model phân trang mới
-    const data = await invoiceModel.findInvoicePagination(page, limit, 'inoculation');
+    const data = await invoiceModel.findInvoicePagination(
+      page,
+      limit,
+      "inoculation"
+    );
 
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
@@ -20,7 +24,7 @@ module.exports.inoculationList = async (req, res) => {
       pageTitle: "Quản lý đơn vaccine",
       invoices: invoices,
       currentPage: page,
-      totalPages: totalPages
+      totalPages: totalPages,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn khám:", error);
@@ -35,7 +39,7 @@ module.exports.examinationList = async (req, res) => {
 
   try {
     // Gọi Model phân trang mới
-    const data = await invoiceModel.findInvoicePagination(page, limit, 'exam');
+    const data = await invoiceModel.findInvoicePagination(page, limit, "exam");
 
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
@@ -45,7 +49,7 @@ module.exports.examinationList = async (req, res) => {
       pageTitle: "Quản lý đơn khám bệnh",
       invoices: invoices,
       currentPage: page,
-      totalPages: totalPages
+      totalPages: totalPages,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn khám:", error);
@@ -59,7 +63,11 @@ module.exports.productList = async (req, res) => {
   const limit = 10; // Số đơn hàng mỗi trang
   try {
     // Gọi Model phân trang mới
-    const data = await invoiceModel.findInvoicePagination(page, limit, 'product');
+    const data = await invoiceModel.findInvoicePagination(
+      page,
+      limit,
+      "product"
+    );
 
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
@@ -69,10 +77,9 @@ module.exports.productList = async (req, res) => {
       pageTitle: "Quản lý đơn sản phẩm",
       invoices: invoices,
       currentPage: page,
-      totalPages: totalPages
+      totalPages: totalPages,
     });
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Lỗi lấy danh sách đơn sản phẩm:", error);
     return [];
   }
@@ -80,14 +87,22 @@ module.exports.productList = async (req, res) => {
 
 module.exports.productDetail = async (req, res) => {
   const orderId = req.params.id;
-  console.log(await invoiceModel.findAllInvoiceProducts(orderId));
+  const products = await invoiceModel.findAllInvoiceProducts(orderId);
+  for (const p of products) {
+    p.created_at = moment(p.created_at).format("DD/MM/YYYY HH:mm:ss");
+    if (p.med_entry_date) {
+      p.med_entry_date = moment(p.med_entry_date).format("DD/MM/YYYY");
+    }
+    if (p.med_expiry_date) {
+      p.med_expiry_date = moment(p.med_expiry_date).format("DD/MM/YYYY");
+    }
+  }
   res.render("admin/pages/order-product-detail.pug", {
     pageTitle: `Chi tiết đơn hàng #${orderId}`,
     orderId: orderId,
-    products: await invoiceModel.findAllInvoiceProducts(orderId),
+    products: products,
   });
 };
-
 
 module.exports.orderHome = async (req, res) => {
   try {
@@ -105,7 +120,7 @@ module.exports.orderHome = async (req, res) => {
       status: status,
       branchId: branchId,
       date: date,
-      keyword: keyword
+      keyword: keyword,
     });
 
     const branches = await branchModel.findAllBranch();
@@ -126,15 +141,14 @@ module.exports.orderHome = async (req, res) => {
       filterStatus: status,
       filterBranch: branchId,
       filterDate: date,
-      keyword: keyword
+      keyword: keyword,
     });
-
   } catch (error) {
     console.error("Lỗi controller booking:", error);
     // Render trang lỗi hoặc redirect
     res.render("admin/pages/dashboard");
   }
-}
+};
 
 module.exports.orderDetail = async (req, res) => {
   try {
@@ -147,7 +161,7 @@ module.exports.orderDetail = async (req, res) => {
 
     res.render("admin/pages/manage-booking-detail", {
       pageTitle: "Chi tiết Lịch hẹn",
-      booking: booking
+      booking: booking,
     });
   } catch (error) {
     console.error(error);
@@ -164,16 +178,16 @@ module.exports.updateOrderStatus = async (req, res) => {
 
     res.json({
       code: "success",
-      message: "Cập nhật trạng thái thành công!"
+      message: "Cập nhật trạng thái thành công!",
     });
   } catch (error) {
     console.error(error);
     res.json({
       code: "error",
-      message: "Lỗi cập nhật trạng thái!"
+      message: "Lỗi cập nhật trạng thái!",
     });
   }
-}
+};
 
 module.exports.detailExam = async (req, res) => {
   try {
@@ -181,7 +195,7 @@ module.exports.detailExam = async (req, res) => {
 
     // 1. Lấy chi tiết hóa đơn trước
     const data = await invoiceModel.getExamInvoiceDetail(id);
-    
+
     // Nếu không tìm thấy hóa đơn thì quay về danh sách
     if (!data.info) {
       return res.redirect(`/${res.locals.pathAdmin}/order/exam`);
@@ -196,9 +210,8 @@ module.exports.detailExam = async (req, res) => {
       pageTitle: "Chi tiết Đơn Khám",
       invoice: data.info,
       items: data.items,
-      staffList: staffList // Danh sách này đã được lọc sạch sẽ
+      staffList: staffList, // Danh sách này đã được lọc sạch sẽ
     });
-
   } catch (error) {
     console.error("Lỗi xem chi tiết đơn khám:", error);
     res.redirect(`/${res.locals.pathAdmin}/order/exam`);
@@ -214,18 +227,18 @@ module.exports.update = async (req, res) => {
       id: id,
       staffId: staffId,
       paymentMethod: paymentMethod,
-      status: status
+      status: status,
     });
 
     res.json({
       code: "success",
-      message: "Cập nhật hóa đơn thành công!"
+      message: "Cập nhật hóa đơn thành công!",
     });
   } catch (error) {
     console.error("Lỗi cập nhật hóa đơn:", error);
     res.json({
       code: "error",
-      message: "Lỗi cập nhật hóa đơn!"
+      message: "Lỗi cập nhật hóa đơn!",
     });
   }
 };
