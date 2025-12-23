@@ -14,6 +14,9 @@ const manageProductRouters = require("./manage-product.route");
 const customerRouters = require('./manage-customer.route.js');
 const managePetRouters = require("./manage-pet.route.js");
 const manageVaccineRouters = require('./manage-vaccine.route.js');
+const bookingRouters = require("./booking.route.js");
+
+route.use("/booking", authMiddleware.verifyAdminToken, bookingRouters);
 
 route.use("/manage/vaccine-pet", authMiddleware.verifyAdminToken, managePetRouters);
 
