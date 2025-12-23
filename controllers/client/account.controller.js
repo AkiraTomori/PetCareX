@@ -102,6 +102,7 @@ module.exports.loginPost = async (req, res) => {
   });
 
   const roleDetails = await roleModel.findRoleById(existedAccount.role_id);
+  console.log(roleDetails);
   res.json({
     code: "success",
     message: "Đăng nhập thành công",

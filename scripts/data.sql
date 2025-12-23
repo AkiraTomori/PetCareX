@@ -132,7 +132,7 @@ VALUES
     (20, 'dhnam@petcarex.vn', '079200000020', N'Nam', '1990-10-10', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R03'),
     (21, 'nthien@petcarex.vn', '079200000021', N'Nữ', '1995-03-08', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R02'),
     (22, 'lmquang@petcarex.vn', '079200000022', N'Nam', '1998-12-24', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R05'),
-    (23, 'ttvy@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04')
+    (23, 'ttvy@petcarex.vn', '079200000023', N'Nữ', '2002-05-05', '$2b$10$/ny8d1GifzmQXbtP/c/aUeHDnE9PVY.DMP8HECQDTG/GQco9zJfwm', 'R04');
 
 SET IDENTITY_INSERT Account OFF;
 
@@ -161,9 +161,15 @@ VALUES
     (17, N'Đỗ Hải Nam', '2018-05-05', 24000000, 7, '0909111232', 1, 20),
     (18, N'Nguyễn Thu Hiền', '2021-12-12', 18000000, 3, '0909111233', 1, 21),
     (19, N'Lý Minh Quang', '2022-07-07', 16500000, 2, '0909111234', 1, 22),
-    (20, N'Trần Thảo Vy', '2024-01-01', 10000000, 0, '0909111235', 1, 23);
+    (20, N'Trần Thảo Vy', '2024-01-01', 10000000, 0, '0909111235', 1, 23),
+
+    -- THÊM STAFF CHO 3 ACCOUNT ADMIN CÒN LẠI (account_id 2,3,4)
+    (21, N'Nguyễn TQ Đạt', '2020-01-01', 20000000, 3, '0933125581', NULL, 2),
+    (22, N'Trần Minh Huy', '2020-01-01', 20000000, 3, '0933125582', NULL, 3),
+    (23, N'Lê Phú Cường',  '2020-01-01', 20000000, 3, '0933125583', NULL, 4);
 
 SET IDENTITY_INSERT Staff OFF;
+
 
 -- Veterinarian (Bác sĩ)
 INSERT INTO Veterinarian
@@ -420,42 +426,23 @@ VALUES
     (20, '2024-06-13', '09:00:00', 'confirmed', 'exam', 20, 'B01');
 SET IDENTITY_INSERT Booking OFF;
 
--- Medical Detail (D, ET)
+-- Medical Detail (D, ET)  ✅ ĐÃ GỘP exam_type_id vào MedicalExamination
 INSERT INTO MedicalExamination
-    (booking_id, symptom_description, next_appointment, level, disease_id, staff_id)
+    (booking_id, symptom_description, next_appointment, level, disease_id, staff_id, exam_type_id)
 VALUES
-    (1, N'Mèo bỏ ăn, mệt mỏi', '2024-06-08', N'Bình thường', 'D08', 1),
-    (3, N'Chó bị ho khạc', NULL, N'Bình thường', 'D05', 7),
-    (5, N'Chó đi ngoài ra máu', '2024-06-05', N'Nghiêm trọng', 'D01', 3),
-    (8, N'Mèo bị nấm da vùng lưng', '2024-06-15', N'Bình thường', 'D03', 5),
-    (10, N'Hamster bị tiêu chảy', NULL, N'Bình thường', 'D08', 1),
-    (11, N'Chó gãi tai nhiều', NULL, N'Bình thường', 'D07', 9),
-    (13, N'Mèo chảy nước mắt', NULL, N'Nhẹ', 'D05', 15),
-    (15, N'Vẹt xù lông, ít nói', NULL, N'Bình thường', 'D05', 17),
-    (17, N'Chó đi khập khiễng', '2024-06-20', N'Nặng', 'D10', 13),
-    (19, N'Mèo nôn khan', NULL, N'Bình thường', 'D08', 1),
-    (20, N'Chó khó thở', '2024-06-14', N'Nguy kịch', 'D02', 3);
+    (1,  N'Mèo bỏ ăn, mệt mỏi',       '2024-06-08', N'Bình thường', 'D08', 1,  'ET01'), -- trước có ET01 + ET02
+    (3,  N'Chó bị ho khạc',           NULL,         N'Bình thường', 'D05', 7,  'ET01'), -- trước có ET01 + ET04
+    (5,  N'Chó đi ngoài ra máu',      '2024-06-05', N'Nghiêm trọng','D01', 3,  'ET01'), -- trước có ET01 + ET06
+    (8,  N'Mèo bị nấm da vùng lưng',  '2024-06-15', N'Bình thường', 'D03', 5,  'ET05'),
+    (10, N'Hamster bị tiêu chảy',     NULL,         N'Bình thường', 'D08', 1,  'ET01'),
+    (11, N'Chó gãi tai nhiều',        NULL,         N'Bình thường', 'D07', 9,  'ET01'), -- trước có ET01 + ET05
+    (13, N'Mèo chảy nước mắt',        NULL,         N'Nhẹ',         'D05', 15, 'ET01'),
+    (15, N'Vẹt xù lông, ít nói',      NULL,         N'Bình thường', 'D05', 17, 'ET01'),
+    (17, N'Chó đi khập khiễng',       '2024-06-20', N'Nặng',        'D10', 13, 'ET01'), -- trước có ET01 + ET04
+    (19, N'Mèo nôn khan',             NULL,         N'Bình thường', 'D08', 1,  'ET01'),
+    (20, N'Chó khó thở',              '2024-06-14', N'Nguy kịch',   'D02', 3,  'ET01'); -- trước có ET01 + ET03
 
-INSERT INTO MedicalExaminationType
-    (booking_id, exam_type_id)
-VALUES
-    (1, 'ET01'),
-    (1, 'ET02'),
-    (3, 'ET01'),
-    (3, 'ET04'),
-    (5, 'ET01'),
-    (5, 'ET06'),
-    (8, 'ET05'),
-    (10, 'ET01'),
-    (11, 'ET01'),
-    (11, 'ET05'),
-    (13, 'ET01'),
-    (15, 'ET01'),
-    (17, 'ET01'),
-    (17, 'ET04'),
-    (19, 'ET01'),
-    (20, 'ET01'),
-    (20, 'ET03');
+-- ❌ BỎ hẳn insert MedicalExaminationType (vì đã bỏ bảng trung gian)
 
 -- Inoculation Detail
 INSERT INTO Inoculation
@@ -499,15 +486,13 @@ VALUES
     (7, 1, 302, 1),
     (7, 2, 303, 1);
 
+-- ✅ Exam invoice detail: mỗi invoice khám chỉ 1 dịch vụ (phù hợp N-1)
 INSERT INTO MedicalExaminationInvoiceDetail
     (invoice_id, no, exam_type_id)
 VALUES
-    (1, 2, 'ET01'),
-    (1, 3, 'ET02'),
+    (1, 1, 'ET01'),
     (4, 1, 'ET01'),
-    (4, 2, 'ET04'),
-    (5, 1, 'ET01'),
-    (5, 2, 'ET06');
+    (5, 1, 'ET01');
 
 INSERT INTO InoculationSingleDetail
     (invoice_id, no, vaccine_id)

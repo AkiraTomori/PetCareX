@@ -426,8 +426,9 @@ module.exports.getStaffByBranchForInvoice = async (branchId) => {
 };
 
 module.exports.findInfoStaffByAccountId = async (accountId) => {
-  const pool = await db.connect();
-  const result = await pool
+  const db = await getDb();
+
+  const result = await db
     .request()
     .input("accountId", sql.Int, accountId)
     .query(`

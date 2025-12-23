@@ -1,6 +1,8 @@
 import random
 import string
 import datetime
+from collections import defaultdict
+
 
 # ===================== CONFIG: NUMBER OF ROWS PER TABLE =====================
 # Dimension giữ vừa phải, Fact chính (Booking / Invoice / Tiêm) ~ 70k để minh hoạ hiệu năng
@@ -51,7 +53,6 @@ NUM_BOOKING = 70000             # BẢNG LỚN 1 (đặt lịch rất nhiều: k
 
 # Khám & tiêm
 NUM_MEDICAL_EXAMINATION = 30000         # ~1/3 booking là khám
-NUM_MEDICAL_EXAMINATION_TYPE = 50000    # mỗi lần khám 1–2 loại dịch vụ
 NUM_INOCULATION = 25000                 # nhiều booking tiêm phòng
 NUM_VACCINE_INOCULATION = 15000         # log tiêm lẻ ~ 15k
 
@@ -66,6 +67,7 @@ NUM_INOCULATION_PACKAGE_SHOT = 20000    # BẢNG LỚN 4 (tiêm theo gói ~ 20k)
 # Đánh giá dịch vụ
 NUM_FEEDBACK = 100                      # ~rất ít feedback
 NUM_STAFF_FEEDBACK = 100
+NUM_BOOKING_PACKAGE = max(1000, NUM_INOCULATION_PACKAGE_SHOT // 4)  # ví dụ: 20000 shot -> ~5000 booking gói
 
 
 # ===================== HELPERS =====================
@@ -262,6 +264,17 @@ VALUES
 SET IDENTITY_INSERT Account OFF;""")
 add("")
 
+# ✅ thêm 4 staff tương ứng 4 admin account ở trên
+add("""SET IDENTITY_INSERT Staff ON;
+INSERT INTO Staff
+    (staff_id, full_name, start_date, salary, years_of_experience, phone_number, manage_id, account_id)
+VALUES
+    (1, N'Nguyễn Thanh Tiến', '2020-01-01', 20000000, 3, '0933125577', NULL, 1),
+    (2, N'Nguyễn TQ Đạt',     '2020-01-01', 20000000, 3, '0933125578', NULL, 2),
+    (3, N'Trần Minh Huy',     '2020-01-01', 20000000, 3, '0933125579', NULL, 3),
+    (4, N'Lê Phú Cường',      '2020-01-01', 20000000, 3, '0933125580', NULL, 4);
+SET IDENTITY_INSERT Staff OFF;""")
+add("")
 
 # ===================== EXTRA DIMENSION ROWS (optional) =====================
 
@@ -680,7 +693,7 @@ write_multi_insert(
 # ===================== STAFF & VETERINARIAN =====================
 
 staff_list = []
-staff_id_counter = 1
+staff_id_counter = 5
 
 for acc_id in staff_account_ids[:NUM_STAFF]:
     name = rand_vn_name()
@@ -701,12 +714,15 @@ for acc_id in staff_account_ids[:NUM_STAFF]:
     staff_id_counter += 1
 
 # set manage_id cho một số staff (quản lý có id nhỏ hơn)
+STAFF_ID_START = 5
+
 for s in staff_list:
-    if s['staff_id'] == 1 or random.random() < 0.3:
+    if s['staff_id'] == STAFF_ID_START or random.random() < 0.3:
         s['manage_id'] = 'NULL'
     else:
-        manager_id = random.randint(1, s['staff_id'] - 1)
+        manager_id = random.randint(STAFF_ID_START, s['staff_id'] - 1)
         s['manage_id'] = str(manager_id)
+
 
 add('-- Staff')
 staff_values = []
@@ -1224,30 +1240,80 @@ booking_ids = list(range(1, NUM_BOOKING + 1))
 exam_booking_ids = []
 inoc_booking_ids = []
 
+booking_meta = {}            # bid -> {pet_id, branch_id, status, type, is_package}
+package_booking_ids = []     # list booking_id là booking tiêm GÓI
+
 add('-- Booking')
 booking_values = []
 for bid in booking_ids:
     bdate = rand_date(2023, 2025)
     btime = rand_time()
-    status = random.choice(['pending','confirmed','cancelled'])
-    btype = random.choice(['exam','inoculation'])
+
+    btype = random.choice(['exam', 'inoculation'])
+
+    # status: thêm finished cho khớp CHECK
+    status = random.choices(
+        ['pending', 'confirmed', 'cancelled', 'finished'],
+        weights=[55, 25, 10, 10]
+    )[0]
+
     pet_id = random.choice(pet_ids)
     branch_id = random.choice(branch_ids)
+
+    is_pkg = (btype == 'inoculation' and random.random() < 0.35)  # 35% booking tiêm là gói
+    if is_pkg:
+        status = 'pending'  # đúng ý bạn: booking gói thường pending lúc mới tạo
+        package_booking_ids.append(bid)
+
     if btype == 'exam':
         exam_booking_ids.append(bid)
     else:
         inoc_booking_ids.append(bid)
+
+    booking_meta[bid] = {
+        'pet_id': pet_id,
+        'branch_id': branch_id,
+        'status': status,
+        'type': btype,
+        'is_package': is_pkg
+    }
+
     booking_values.append(
         "("
         f"{bid}, {format_date(bdate)}, {btime}, {sql_str(status)}, {sql_str(btype)}, {pet_id}, '{branch_id}'"
         ")"
     )
+
 write_multi_insert(
     "Booking",
     ["booking_id", "booking_date", "booking_time", "booking_status", "booking_type", "pet_id", "branch_id"],
     booking_values,
     identity=True
 )
+
+# BookingPackage (booking tiêm gói)
+bp_rows = []
+bp_index = defaultdict(list)  # (pet_id, vaccine_package_id) -> [booking_id]
+
+target_bp = min(NUM_BOOKING_PACKAGE, len(package_booking_ids))
+chosen_pkg_bookings = random.sample(package_booking_ids, target_bp) if package_booking_ids else []
+
+for bid in chosen_pkg_bookings:
+    vpid = random.choice(vaccine_package_ids)
+    bp_rows.append({'booking_id': bid, 'vaccine_package_id': vpid})
+
+    pet_id = booking_meta[bid]['pet_id']
+    bp_index[(pet_id, vpid)].append(bid)
+
+add('-- BookingPackage')
+bp_values = [f"({r['booking_id']}, '{r['vaccine_package_id']}')" for r in bp_rows]
+write_multi_insert(
+    "BookingPackage",
+    ["booking_id", "vaccine_package_id"],
+    bp_values
+)
+
+
 
 # MedicalExamination
 med_exam_rows = []
@@ -1258,6 +1324,7 @@ for bk_id in chosen_exam_bookings:
     next_app = rand_date(2024, 2025)
     level = random.choice(['nhẹ','vừa','nặng'])
     disease_id = random.choice(disease_ids)
+    exam_type_id = random.choice(examtype_ids)  # N-1: mỗi lần khám đúng 1 loại khám
     staff_id = random.choice(staff_ids)
     med_exam_rows.append({
         'booking_id': bk_id,
@@ -1265,6 +1332,7 @@ for bk_id in chosen_exam_bookings:
         'next_appointment': next_app,
         'level': level,
         'disease_id': disease_id,
+        'exam_type_id': exam_type_id,
         'staff_id': staff_id
     })
 
@@ -1274,38 +1342,13 @@ for r in med_exam_rows:
     me_values.append(
         "("
         f"{r['booking_id']}, {sql_str(r['symptom_description'])}, {format_date(r['next_appointment'])}, "
-        f"{sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']}"
+        f"{sql_str(r['level'])}, '{r['disease_id']}', {r['staff_id']}, '{r['exam_type_id']}'"
         ")"
     )
 write_multi_insert(
     "MedicalExamination",
-    ["booking_id", "symptom_description", "next_appointment", "level", "disease_id", "staff_id"],
+    ["booking_id", "symptom_description", "next_appointment", "level", "disease_id", "staff_id", "exam_type_id"],
     me_values
-)
-
-# MedicalExaminationType
-met_rows = []
-met_pairs = set()
-target_met = min(NUM_MEDICAL_EXAMINATION_TYPE, len(med_exam_rows) * len(examtype_ids))
-while len(met_rows) < target_met and med_exam_rows:
-    me = random.choice(med_exam_rows)
-    exam_type_id = random.choice(examtype_ids)
-    key = (me['booking_id'], exam_type_id)
-    if key in met_pairs:
-        continue
-    met_pairs.add(key)
-    met_rows.append({'booking_id': me['booking_id'], 'exam_type_id': exam_type_id})
-
-add('-- MedicalExaminationType')
-met_values = []
-for r in met_rows:
-    met_values.append(
-        f"({r['booking_id']}, '{r['exam_type_id']}')"
-    )
-write_multi_insert(
-    "MedicalExaminationType",
-    ["booking_id", "exam_type_id"],
-    met_values
 )
 
 # Inoculation
@@ -1398,7 +1441,7 @@ invoice_line_no = {iid: 0 for iid in invoice_ids}
 for iid in product_invoice_ids:
     if len(pid_rows) >= NUM_PRODUCT_INVOICE_DETAIL:
         break
-    lines = random.randint(1, 3)
+    lines = 1
     for _ in range(lines):
         if len(pid_rows) >= NUM_PRODUCT_INVOICE_DETAIL:
             break
@@ -1425,7 +1468,7 @@ meid_rows = []
 for iid in exam_invoice_ids:
     if len(meid_rows) >= NUM_MEDICAL_EXAM_INVOICE_DETAIL:
         break
-    lines = random.randint(1, 3)
+    lines = 1
     for _ in range(lines):
         if len(meid_rows) >= NUM_MEDICAL_EXAM_INVOICE_DETAIL:
             break
@@ -1451,7 +1494,7 @@ isd_rows = []
 for iid in inoc_invoice_ids:
     if len(isd_rows) >= NUM_INOCULATION_SINGLE_DETAIL:
         break
-    lines = random.randint(1, 3)
+    lines = 1
     for _ in range(lines):
         if len(isd_rows) >= NUM_INOCULATION_SINGLE_DETAIL:
             break
@@ -1502,33 +1545,65 @@ write_multi_insert(
 ips_rows = []
 ips_pairs = set()
 target_ips = min(NUM_INOCULATION_PACKAGE_SHOT, len(ipd_rows) * len(vaccine_ids))
+
 while len(ips_rows) < target_ips and ipd_rows:
     d = random.choice(ipd_rows)
     vid = random.choice(vaccine_ids)
     pet_id = random.choice(pet_ids)
+
     key = (d['invoice_id'], d['no'], vid, pet_id)
     if key in ips_pairs:
         continue
     ips_pairs.add(key)
+
+    # cố gắng gán booking_id nếu pet + package có booking gói
+    pkg_id = d['vaccine_package_id']
+    booking_id = None
+    if random.random() < 0.35:  # không phải shot nào cũng đã có lịch
+        candidates = bp_index.get((pet_id, pkg_id), [])
+        if candidates:
+            booking_id = random.choice(candidates)
+
+    # shot_status logic:
+    # - chưa gán booking => pending
+    # - booking cancelled => cancelled
+    # - booking finished => done
+    # - còn lại => pending
+    if booking_id is None:
+        shot_status = 'pending'
+    else:
+        bst = booking_meta[booking_id]['status']
+        if bst == 'cancelled':
+            shot_status = 'cancelled'
+        elif bst == 'finished':
+            shot_status = 'done'
+        else:
+            shot_status = 'pending'
+
     ips_rows.append({
         'invoice_id': d['invoice_id'],
         'no': d['no'],
-        'vaccine_package_id': d['vaccine_package_id'],
+        'vaccine_package_id': pkg_id,
         'vaccine_id': vid,
-        'pet_id': pet_id
+        'pet_id': pet_id,
+        'booking_id': booking_id,
+        'shot_status': shot_status
     })
 
 add('-- InoculationPackageShot')
 ips_values = []
 for r in ips_rows:
+    bk_sql = "NULL" if r['booking_id'] is None else str(r['booking_id'])
     ips_values.append(
-        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']})"
+        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']}, {bk_sql}, {sql_str(r['shot_status'])})"
     )
+
 write_multi_insert(
     "InoculationPackageShot",
-    ["invoice_id", "no", "vaccine_package_id", "vaccine_id", "pet_id"],
+    ["invoice_id", "no", "vaccine_package_id", "vaccine_id", "pet_id", "booking_id", "shot_status"],
     ips_values
 )
+
 
 # ===================== FEEDBACK & STAFFFEEDBACK =====================
 

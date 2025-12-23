@@ -4,6 +4,7 @@ GO
 USE PetCareX;
 GO
 
+DROP TABLE IF EXISTS BookingPackage;
 
 DROP TABLE IF EXISTS StaffFeedback;
 DROP TABLE IF EXISTS Feedback;
@@ -15,7 +16,7 @@ DROP TABLE IF EXISTS ProductInvoiceDetail;
 DROP TABLE IF EXISTS Invoice;
 DROP TABLE IF EXISTS VaccineInoculation;
 DROP TABLE IF EXISTS Inoculation;
-DROP TABLE IF EXISTS MedicalExaminationType;
+-- DROP TABLE IF EXISTS MedicalExaminationType;
 DROP TABLE IF EXISTS MedicalExamination;
 DROP TABLE IF EXISTS Booking;
 DROP TABLE IF EXISTS Pet;
@@ -363,29 +364,32 @@ CREATE TABLE MedicalExamination
 	level NVARCHAR(20),
 	disease_id VARCHAR(10),
 	staff_id INT,
+	exam_type_id VARCHAR(10) NOT NULL,
 	CONSTRAINT FK_MedicalExamination_Booking FOREIGN KEY (booking_id)
         REFERENCES Booking(booking_id),
 	CONSTRAINT FK_MedicalExamination_Disease FOREIGN KEY (disease_id)
         REFERENCES Disease(disease_id),
 	CONSTRAINT FK_MedicalExamination_Staff FOREIGN KEY (staff_id)
-        REFERENCES Staff(staff_id)
+        REFERENCES Staff(staff_id),
+	CONSTRAINT FK_MedicalExamination_ExaminationType FOREIGN KEY (exam_type_id)
+    	REFERENCES ExaminationType(exam_type_id)
 );
 
-CREATE TABLE MedicalExaminationType
-(
-	booking_id INT,
-	exam_type_id VARCHAR(10),
-	PRIMARY KEY (booking_id, exam_type_id),
-	CONSTRAINT FK_MedicalExaminationType_MedicalExamination FOREIGN KEY (booking_id)
-        REFERENCES MedicalExamination(booking_id),
-	CONSTRAINT FK_MedicalExaminationType_ExaminationType FOREIGN KEY (exam_type_id)
-        REFERENCES ExaminationType(exam_type_id)
-);
+-- CREATE TABLE MedicalExaminationType
+-- (
+-- 	booking_id INT,
+-- 	exam_type_id VARCHAR(10),
+-- 	PRIMARY KEY (booking_id, exam_type_id),
+-- 	CONSTRAINT FK_MedicalExaminationType_MedicalExamination FOREIGN KEY (booking_id)
+--         REFERENCES MedicalExamination(booking_id),
+-- 	CONSTRAINT FK_MedicalExaminationType_ExaminationType FOREIGN KEY (exam_type_id)
+--         REFERENCES ExaminationType(exam_type_id)
+-- );
 
 CREATE TABLE Inoculation
 (
 	booking_id INT PRIMARY KEY,
-	staff_id INT NOT NULL,
+	staff_id INT,
 	CONSTRAINT FK_Inoculation_Booking FOREIGN KEY (booking_id)
         REFERENCES Booking(booking_id),
 	CONSTRAINT FK_Inoculation_Staff FOREIGN KEY (staff_id)

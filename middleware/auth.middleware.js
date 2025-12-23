@@ -24,28 +24,20 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       res.redirect(`/`);
       return;
     }
+    console.log(existAccount);
     if (existAccount.role_code === "CUSTOMER") {
       res.redirect(`/`);
       return;
-    }
-    if (existAccount.role_code === "ADMIN") {
-      res.locals.staffInfo = {
-        role_code: "ADMIN",
-        account_id: existAccount.account_id,
-        email: existAccount.email,
-        full_name: "Admin", // tuỳ bạn
-      };
-      req.staffInfo = res.locals.staffInfo;
-      return next();
     }
     req.staffInfo = await staffModel.findInfoStaffByAccountId(decoded.id);
     const roleInfo = await roleModel.findRoleById(existAccount.role_id);
     const tmp = req.staffInfo;
     tmp.role_code = roleInfo.role_code;
     res.locals.staffInfo = tmp;
-
+    console.log(res.locals.staffInfo);
     next();
   } catch (error) {
+    console.log(error);
     res.clearCookie("token");
     res.redirect(`/`);
   }

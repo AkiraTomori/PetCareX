@@ -389,12 +389,9 @@ BEGIN
             -- Bước B: Tự động chép dịch vụ từ Booking sang Hóa đơn
             -- Logic: Lấy từ bảng MedicalExaminationType (Nơi lưu dịch vụ lúc đặt lịch)
             INSERT INTO MedicalExaminationInvoiceDetail (invoice_id, no, exam_type_id)
-            SELECT 
-                @new_invoice_id, 
-                ROW_NUMBER() OVER (ORDER BY exam_type_id), -- Tự đánh số thứ tự 1, 2, 3...
-                exam_type_id
-            FROM MedicalExaminationType
-            WHERE booking_id = @booking_id;
+            SELECT @new_invoice_id, 1, me.exam_type_id
+            FROM MedicalExamination me
+            WHERE me.booking_id = @booking_id;
 
             -- Bước C: Tính lại tổng tiền ngay lập tức
             -- Procedure này sẽ cộng giá của các dịch vụ vừa insert ở trên
