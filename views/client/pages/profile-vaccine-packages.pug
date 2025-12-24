@@ -24,11 +24,6 @@ block main
                      else 
                          span.badge.bg-danger Đã hủy
               .card-body
-                h6.mb-3 Tiến độ: #{pack.progress}
-                .progress.mb-4(style="height: 10px;")
-                   - var percent = (pack.vaccines.filter(v => v.status == 'completed').length / pack.vaccines.length) * 100
-                   .progress-bar.bg-success(role="progressbar" style=`width: ${percent}%` aria-valuenow=`${percent}` aria-valuemin="0" aria-valuemax="100")
-                
                 .table-responsive
                   table.table.table-hover
                     thead.table-light
@@ -39,7 +34,7 @@ block main
                     tbody
                       each v in pack.vaccines
                         tr
-                          td= v.vaccine_name
+                          td= v.vaccine_name  
                           td
                             if v.status == 'completed'
                               span.badge.bg-success Hoàn thành
@@ -64,9 +59,7 @@ block main
         i.bi.bi-inbox.display-1.text-muted
         p.mt-3 Chưa có gói tiêm nào.
 
-  //- Modal Đặt lịch (Reuse simple version or include full)
-  //- We can reuse the same modal structure if we include the same partials or just copy simplified one here
-  //- For speed, let's copy the booking modal structure but simplified for "Single Shot" context effectively
+
   .modal.fade#bookingModal(tabindex='-1')
     .modal-dialog.modal-dialog-centered.modal-lg
       .modal-content.rounded-4.border-0.shadow-lg
@@ -82,31 +75,19 @@ block main
                 | Đang đặt lịch cho mũi: 
                 strong#displayVaccineName
              
-             //- Reuse logic to show fields, but we might likely need to fetch branches/doctors again if this is a standalone page. 
-             //- To avoid fetching tons of data here, let's assume valid data or just simple input for now.
-             //- OR: Ideally, this page should receive branches data too.
-             //- If we didn't pass branches to this view, we can't render the select fully.
-             //- Let's check the controller 'myPackages' pass data. -> It did NOT pass allBranches.
-             //- QUICK FIX: I will update controller myPackages to pass branches/species too.
              
-             .mb-3
-                label.form-label Chi nhánh
-                select.form-select(name="branch" required)
+                .mb-3
+                  label.form-label Chi nhánh
+                  select.form-select(name="branch" required)
                     option(value="") Chọn chi nhánh...
-                    //- Need branches here.
-             .mb-3
-                label.form-label Ngày hẹn
-                input.form-control(type="date" name="appointmentDate" required)
-             .mb-3
-                label.form-label Giờ hẹn
-                input.form-control(type="time" name="appointmentTime" required)
-             .mb-3
-                button.btn.btn-primary.w-100(type="submit") Xác nhận
+                    each branch in branches
+                      option(value=branch.branch_id)= branch.branch_name
+                .mb-3
+                  label.form-label Ngày hẹn
+                  input.form-control(type="date" name="appointmentDate" required)
+                .mb-3
+                  label.form-label Giờ hẹn
+                  input.form-control(type="time" name="appointmentTime" required)
+                .mb-3
+                  button.btn.btn-primary.w-100(type="submit") Xác nhận
 
-    script.
-        function openScheduleModal(vaccineName, invoiceId) {
-            document.getElementById('modalVaccineName').value = vaccineName;
-            document.getElementById('displayVaccineName').innerText = vaccineName;
-        }
-        
-        // Handle form submit... code handled in scripts.

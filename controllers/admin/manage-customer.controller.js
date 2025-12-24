@@ -98,6 +98,7 @@ module.exports.detailCustomer = async (req, res) => {
       if (pet.date_of_birth)
         pet.date_of_birth = moment(pet.date_of_birth).format("DD-MM-YYYY");
     }
+    console.log("Chi tiết khách hàng:", infoDetail);
 
     res.render("admin/pages/manage-customer-detail.pug", {
       pageTitle: "Chi tiết khách hàng",

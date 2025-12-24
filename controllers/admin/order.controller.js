@@ -98,25 +98,23 @@ module.exports.productDetail = async (req, res) => {
   }
   // Tính tổng tiền từ database hoặc từ các sản phẩm
   let total = 0;
-  
+
   if (products && products.length > 0) {
     // Ưu tiên lấy total_price từ database
-    if (products[0].total_price !== null && products[0].total_price !== undefined) {
+    if (
+      products[0].total_price !== null &&
+      products[0].total_price !== undefined
+    ) {
       total = products[0].total_price;
     } else {
       // Nếu không có, tính tổng từ các sản phẩm
-      products.forEach(product => {
-        const itemTotal = (product.quantity || 0) * (product.product_price || 0);
+      products.forEach((product) => {
+        const itemTotal =
+          (product.quantity || 0) * (product.product_price || 0);
         total += itemTotal;
       });
     }
   }
-  
-  console.log('Order details:', {
-    orderId,
-    total,
-    products
-  });
 };
 
 module.exports.detailExam = async (req, res) => {
@@ -223,6 +221,6 @@ module.exports.detailInoculation = async (req, res) => {
     });
   } catch (error) {
     console.error("Lỗi xem chi tiết đơn tiêm:", error);
-    res.redirect(`/${res.locals.pathAdmin}/order/inoculation`);
+    // res.redirect(`/${res.locals.pathAdmin}/order/inoculation`);
   }
 };

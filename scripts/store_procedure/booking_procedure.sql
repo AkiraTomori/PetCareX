@@ -54,7 +54,7 @@ BEGIN
 
         -- ✅ insert MedicalExamination kèm exam_type_id (KHÔNG dùng MedicalExaminationType nữa)
         INSERT INTO MedicalExamination (booking_id, symptom_description, staff_id, level, exam_type_id)
-        VALUES (@BookingId, @Symptoms, @DoctorId, N'Chờ khám', @ServiceType);
+        VALUES (@BookingId, @Symptoms, @DoctorId, NULL, @ServiceType);
 
         COMMIT;
 

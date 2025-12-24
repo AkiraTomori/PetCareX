@@ -3,8 +3,10 @@ const getDb = require("../config/database.config");
 
 module.exports.getALlVaccinesAndPackages = async () => {
   const db = await getDb();
-  const packages = await db.request().query("SELECT * FROM VaccinePackage");
-  const vaccines = await db.request().query("SELECT * FROM Vaccine");
+  const packages = await db.request().query("SELECT * FROM VaccinePackage ");
+  const vaccines = await db
+    .request()
+    .query("SELECT * FROM Vaccine where expiry_date >= GETDATE()");
   return { packages: packages.recordset, vaccines: vaccines.recordset };
 };
 
@@ -267,5 +269,77 @@ module.exports.getVaccineOrigin = async () => {
   } catch (error) {
     console.error("Lỗi lấy danh sách xuất xứ vắc xin:", error);
     throw error;
+  }
+};
+
+module.exports.findVaccinesByIds = async (vaccineIds) => {
+  try {
+    if (!vaccineIds || vaccineIds.length === 0) return [];
+
+    const db = await getDb();
+    const idsString = vaccineIds.join(",");
+    const query = `SELECT * FROM Vaccine WHERE vaccine_id IN (${idsString})`;
+    const result = await db.request().query(query);
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi lấy vắc xin theo IDs:", error);
+    throw error;
+  }
+};
+
+// Lấy các chi nhánh có stock cho vaccine
+module.exports.getBranchesByVaccineId = async (vaccineId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request().input("VaccineId", sql.Int, vaccineId)
+      .query(`
+        SELECT B.*, VB.stock
+        FROM Branch B
+        INNER JOIN VaccineBranch VB ON B.branch_id = VB.branch_id
+        WHERE VB.vaccine_id = @VaccineId AND VB.stock > 0
+      `);
+
+    // Nếu không có data trong VaccineBranch, trả về tất cả chi nhánh
+    if (result.recordset.length === 0) {
+      const allBranches = await db.request().query(`
+        SELECT *, 999 as stock FROM Branch WHERE branch_status = 'active'
+      `);
+      return allBranches.recordset;
+    }
+
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi lấy chi nhánh có vaccine:", error);
+    throw error;
+  }
+};
+
+// Kiểm tra vaccine có tồn kho ở ít nhất 1 chi nhánh
+module.exports.hasStockInAnyBranch = async (vaccineId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request().input("VaccineId", sql.Int, vaccineId)
+      .query(`
+        SELECT COUNT(*) as count
+        FROM VaccineBranch
+        WHERE vaccine_id = @VaccineId AND stock > 0
+      `);
+
+    // Nếu không có data trong VaccineBranch, coi như có stock (fallback)
+    if (result.recordset[0].count === 0) {
+      // Kiểm tra xem bảng VaccineBranch có data không
+      const checkTable = await db.request().query(`
+        SELECT COUNT(*) as total FROM VaccineBranch
+      `);
+
+      if (checkTable.recordset[0].total === 0) {
+        return true; // Fallback: cho phép hiển thị
+      }
+    }
+
+    return result.recordset[0].count > 0;
+  } catch (error) {
+    console.error("Lỗi kiểm tra tồn kho vaccine:", error);
+    return true; // Fallback: cho phép hiển thị nếu có lỗi
   }
 };

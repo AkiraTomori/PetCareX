@@ -23,6 +23,32 @@ BEGIN
     END CATCH
 END;
 
+
+CREATE OR ALTER PROCEDURE sp_FindCustomerByPhone
+    @phone_number char(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            C.customer_id, 
+            C.full_name, 
+            C.phone_number, 
+            CA.loyalty
+        FROM Customer C
+        JOIN CustomerAccount CA ON C.account_id = CA.account_id
+        WHERE C.phone_number = @phone_number;
+        
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR (@ErrorMessage, 16, 1);
+    END CATCH
+END;
+
+
+
 go
 CREATE OR ALTER PROCEDURE sp_GetPetsByCustomerID
     @customer_id INT
@@ -312,14 +338,21 @@ AS
 BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
+        -- 1. Kiểm tra trùng số điện thoại
         IF EXISTS (SELECT 1 FROM Customer WHERE phone_number = @PhoneNumber)
         BEGIN
             THROW 51000, N'Số điện thoại đã tồn tại.', 1;
         END
+
+        -- 2. Thêm mới
         INSERT INTO Customer (full_name, phone_number)
         VALUES (@FullName, @PhoneNumber);
+
+        -- 3. Trả về ID vừa tạo và thông báo
         SELECT 
+            CAST(SCOPE_IDENTITY() AS INT) AS customer_id, -- Lấy ID vừa sinh ra
             N'Thêm thành công' AS message;
+            
     END TRY
     BEGIN CATCH
         DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
@@ -425,7 +458,6 @@ BEGIN
 END;
 
 
-GO
 CREATE OR ALTER PROCEDURE sp_AddPet
     @PetName NVARCHAR(50),      
     @SpeciesId VARCHAR(10),       
@@ -436,9 +468,12 @@ CREATE OR ALTER PROCEDURE sp_AddPet
     @CustomerId INT 
 AS
 BEGIN
-    
+    -- Thực hiện Insert
     INSERT INTO Pet (pet_name, species_id, breed, date_of_birth, gender, health_condition, customer_id)
     VALUES (@PetName, @SpeciesId, @Breed, @DateOfBirth, @Gender, @HealthCondition, @CustomerId);
+
+    -- Trả về ID vừa tạo (ép kiểu về INT cho chắc chắn)
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS new_pet_id;
 END;
 GO
 

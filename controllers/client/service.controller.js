@@ -5,6 +5,7 @@ const staffModel = require("../../models/staff.model");
 const vaccineModel = require("../../models/vaccine.model");
 const bookingModel = require("../../models/booking.model");
 const invoiceModel = require("../../models/invoice.model");
+const customerModel = require("../../models/customer.model");
 const moment = require("moment");
 
 module.exports.product = async (req, res) => {
@@ -12,24 +13,24 @@ module.exports.product = async (req, res) => {
     const limit = 7;
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
-    const keyword = req.query.keyword || '';
+    const keyword = req.query.keyword || "";
 
     // Lấy chi nhánh được chọn từ query string, mặc định là B01
     const selectedBranchId = req.query.branch || "B01";
 
     let total, productsData;
-    
+
     // Nếu có keyword, tìm kiếm trên toàn bộ data
     if (keyword.trim()) {
       [total, productsData] = await Promise.all([
         productModel.countSearchProducts(keyword),
-        productModel.searchAllProducts(keyword, offset, limit)
+        productModel.searchAllProducts(keyword, offset, limit),
       ]);
     } else {
       // Nếu không có keyword, lấy tất cả sản phẩm với phân trang
       [total, productsData] = await Promise.all([
         productModel.getTotalProducts(),
-        productModel.getAllProducts(offset, limit)
+        productModel.getAllProducts(offset, limit),
       ]);
     }
 
@@ -55,22 +56,25 @@ module.exports.product = async (req, res) => {
         page_numbers.push({
           value: i,
           isCurrent: i === page,
-          isEllipsis: false
+          isEllipsis: false,
         });
-      } 
+      }
       // Thêm dấu ... khi có khoảng cách
       else if (i === page - 2 || i === page + 2) {
         // Chỉ thêm ellipsis nếu chưa có trong danh sách
-        if (page_numbers.length === 0 || !page_numbers[page_numbers.length - 1].isEllipsis) {
+        if (
+          page_numbers.length === 0 ||
+          !page_numbers[page_numbers.length - 1].isEllipsis
+        ) {
           page_numbers.push({
-            value: '...',
+            value: "...",
             isCurrent: false,
-            isEllipsis: true
+            isEllipsis: true,
           });
         }
       }
     }
-    
+
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
       products: productsWithStock,
@@ -115,7 +119,53 @@ module.exports.examine = async (req, res) => {
 
 module.exports.postExamine = async (req, res) => {
   try {
-    const result = await bookingModel.createBookingExam(req.body, req.infoUser);
+    const { phone } = req.body;
+    const existedCustomer = await customerModel.findCustomerWithPhone(phone);
+    if (!existedCustomer) {
+      const newCustomer = await customerModel.createCustomerInfo({
+        phone_number: phone,
+        full_name: req.body.fullName,
+      });
+      const {
+        pet_name,
+        species_id,
+        gender,
+        breed,
+        date_of_birth,
+        health_condition,
+      } = req.body;
+      const newPet = petModel.addPet({
+        pet_name,
+        species_id,
+        gender,
+        breed,
+        date_of_birth,
+        health_condition,
+        customer_id: newCustomer.customer_id,
+      });
+
+      if (newPet) {
+        req.body.petId = newPet.new_pet_id;
+      }
+    }
+
+    const bookingData = {
+      "branch-service-booking": req.body["branch-service-booking"],
+      "date-service-booking": req.body["date-service-booking"],
+      "time-service-booking": req.body["time-service-booking"],
+      doctorId: req.body.doctorId,
+      fullName: req.body.fullName,
+      phone: req.body.phone,
+      symptoms: req.body.symptoms,
+      serviceType: req.body.serviceType,
+      bookingType: "exam",
+      petId: req.body.petId,
+    };
+
+    const result = await bookingModel.createBookingExam(
+      bookingData,
+      req.infoUser
+    );
     if (result) {
       return res.json({
         code: "success",
@@ -137,9 +187,20 @@ module.exports.postExamine = async (req, res) => {
 
 module.exports.inoculate = async (req, res) => {
   const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
+
+  // Lọc vaccines: chỉ giữ vaccine còn hạn VÀ có stock ở ít nhất 1 chi nhánh
+  const validVaccines = [];
   for (const v of vaccines) {
-    v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
-    v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+    const hasStock = await vaccineModel.hasStockInAnyBranch(v.vaccine_id);
+    if (hasStock) {
+      v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
+      v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+      // Lấy danh sách chi nhánh có stock cho vaccine này
+      const branches = await vaccineModel.getBranchesByVaccineId(v.vaccine_id);
+
+      v.availableBranches = branches;
+      validVaccines.push(v);
+    }
   }
 
   let userPets = [];
@@ -150,22 +211,71 @@ module.exports.inoculate = async (req, res) => {
   // Pagination for vaccines
   const vaccinePage = parseInt(req.query.vaccinePage) || 1;
   const limitVaccines = 10;
-  const totalVaccines = vaccines.length;
+  const totalVaccines = validVaccines.length;
   const totalPagesVaccines = Math.ceil(totalVaccines / limitVaccines);
   const startVaccines = (vaccinePage - 1) * limitVaccines;
   const endVaccines = startVaccines + limitVaccines;
-  const paginatedVaccines = vaccines.slice(startVaccines, endVaccines);
+  const paginatedVaccines = validVaccines.slice(startVaccines, endVaccines);
 
-  // Pagination for packages
+  // Pagination for packages - chỉ hiển thị gói có tất cả vaccine còn hạn VÀ có stock
   const packagePage = parseInt(req.query.packagePage) || 1;
   const limitPackages = 10;
   const detailedPackages = [];
+
   for (const p of packages) {
     const vaccinesInPackage = await vaccineModel.getVaccineByPackageId(
       p.vaccine_package_id
     );
-    detailedPackages.push({ ...p, vaccines: vaccinesInPackage });
+
+    // Kiểm tra tất cả vaccine trong gói còn hạn sử dụng VÀ có stock
+    let allVaccinesValid = true;
+    const validPackageVaccines = [];
+
+    for (const v of vaccinesInPackage) {
+      const expiryDate = new Date(v.expiry_date);
+      const today = new Date();
+      const hasStock = await vaccineModel.hasStockInAnyBranch(v.vaccine_id);
+
+      if (expiryDate >= today && hasStock) {
+        // Lấy chi nhánh có stock cho vaccine này
+        v.availableBranches = await vaccineModel.getBranchesByVaccineId(
+          v.vaccine_id
+        );
+        validPackageVaccines.push(v);
+      } else {
+        allVaccinesValid = false;
+        break;
+      }
+    }
+
+    // Chỉ thêm gói nếu tất cả vaccine còn hạn và có stock
+    if (allVaccinesValid && validPackageVaccines.length > 0) {
+      // Tìm các chi nhánh có TẤT CẢ vaccine trong gói
+      const branchMap = {};
+      for (const v of validPackageVaccines) {
+        for (const branch of v.availableBranches) {
+          if (!branchMap[branch.branch_id]) {
+            branchMap[branch.branch_id] = {
+              ...branch,
+              vaccineCount: 0,
+            };
+          }
+          branchMap[branch.branch_id].vaccineCount++;
+        }
+      }
+
+      // Chỉ giữ chi nhánh có đầy đủ vaccine trong gói
+      p.availableBranches = Object.values(branchMap).filter(
+        (b) => b.vaccineCount === validPackageVaccines.length
+      );
+
+      // Chỉ thêm gói nếu có ít nhất 1 chi nhánh có đủ vaccine
+      if (p.availableBranches.length > 0) {
+        detailedPackages.push({ ...p, vaccines: validPackageVaccines });
+      }
+    }
   }
+
   const totalPackages = detailedPackages.length;
   const totalPagesPackages = Math.ceil(totalPackages / limitPackages);
   const startPackages = (packagePage - 1) * limitPackages;
@@ -173,7 +283,6 @@ module.exports.inoculate = async (req, res) => {
   const paginatedPackages = detailedPackages.slice(startPackages, endPackages);
 
   const view = req.query.view || "single";
-
   const allBranches = await branchModel.findAllBranch();
   const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {

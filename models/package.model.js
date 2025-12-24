@@ -1,58 +1,20 @@
 const mssql = require("mssql");
 const getDb = require("../config/database.config");
 
-/**
- * Lấy danh sách "gói tiêm đã mua" theo customer.
- * Mỗi dòng đại diện 1 gói cụ thể trong 1 invoice detail (invoice_id + no)
- * và theo 1 pet_id (vì InoculationPackageShot gắn pet_id).
- */
-module.exports.getPackagesByCustomer = async (customerId) => {
-  const pool = await getDb();
+module.exports.getUnusedVaccines = async (customerId) => {
+  try {
+    const db = await getDb();
 
-  const query = `
-    SELECT 
-      i.invoice_id,
-      i.invoice_status,
-      i.created_at,
-      i.branch_id,
+    const result = await db
+      .request()
+      .input("customer_id", mssql.Int, customerId)
+      .execute("sp_GetUnusedVaccinesByCustomer");
 
-      ipd.no,  -- VERY IMPORTANT: phân biệt từng dòng package detail trong invoice
-      ipd.vaccine_package_id,
-      vp.vaccine_package_name,
-
-      ips.pet_id,
-      p.pet_name,
-
-      SUM(CASE WHEN ips.shot_status = 'done' THEN 1 ELSE 0 END) AS done_shots,
-      SUM(CASE WHEN ips.shot_status = 'scheduled' THEN 1 ELSE 0 END) AS scheduled_shots,
-      SUM(CASE WHEN ips.shot_status = 'pending' THEN 1 ELSE 0 END) AS pending_shots,
-      COUNT(*) AS total_shots
-    FROM Invoice i
-    JOIN InoculationPackageDetail ipd
-      ON ipd.invoice_id = i.invoice_id
-    JOIN VaccinePackage vp
-      ON vp.vaccine_package_id = ipd.vaccine_package_id
-    JOIN InoculationPackageShot ips
-      ON ips.invoice_id = ipd.invoice_id
-     AND ips.no = ipd.no
-     AND ips.vaccine_package_id = ipd.vaccine_package_id
-    JOIN Pet p
-      ON p.pet_id = ips.pet_id
-    WHERE i.customer_id = @customerId
-      AND i.invoice_type = 'inoculation'
-    GROUP BY
-      i.invoice_id, i.invoice_status, i.created_at, i.branch_id,
-      ipd.no, ipd.vaccine_package_id, vp.vaccine_package_name,
-      ips.pet_id, p.pet_name
-    ORDER BY i.created_at DESC, i.invoice_id DESC, ipd.no ASC;
-  `;
-
-  const result = await pool
-    .request()
-    .input("customerId", mssql.Int, customerId)
-    .query(query);
-
-  return result.recordset;
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi khi lấy vaccine chưa sử dụng:", error);
+    throw error;
+  }
 };
 
 /**

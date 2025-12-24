@@ -1,0 +1,462 @@
+extends ../layouts/default.pug
+
+block main
+  .page-wrapper
+    .page-header
+      h1.page-title Chi tiết lịch khám
+      p.page-subtitle Thông tin chi tiết về lịch khám của bạn
+
+    .content-wrapper
+      // Thông tin đặt lịch và thú cưng
+      .section-basic.mb-4
+        .card
+          .card-body
+            .row
+              .col-md-6
+                h5.card-title
+                  i.fa-solid.fa-calendar-check
+                  |  Thông tin đặt lịch
+                p
+                  strong Mã đặt lịch:
+                  |  ##{booking.booking_id}
+                p
+                  strong Ngày khám:
+                  |  #{booking.booking_date ? new Date(booking.booking_date).toLocaleDateString('vi-VN') : 'N/A'}
+                p
+                  strong Giờ khám:
+                  |  #{booking.booking_time || 'N/A'}
+                p
+                  strong Trạng thái:
+                  |  
+                  if booking.booking_status === 'confirmed'
+                    span.badge.badge-info Đã xác nhận
+                  else if booking.booking_status === 'pending'
+                    span.badge.badge-warning Chờ xác nhận
+                  else if booking.booking_status === 'finished'
+                    span.badge.badge-success Đã hoàn thành
+                  else if booking.booking_status === 'cancelled'
+                    span.badge.badge-danger Đã hủy
+                  else
+                    span.badge.badge-secondary #{booking.booking_status}
+                p
+                  strong Chi nhánh:
+                  |  #{booking.branch_name || 'N/A'}
+                p
+                  strong Địa chỉ:
+                  |  #{booking.branch_address || 'N/A'}
+                p
+                  strong Số điện thoại:
+                  |  #{booking.branch_phone || 'N/A'}
+              
+              .col-md-6
+                h5.card-title
+                  i.fa-solid.fa-paw
+                  |  Thông tin thú cưng
+                p
+                  strong Tên thú cưng:
+                  |  #{booking.pet_name || 'N/A'}
+                p
+                  strong Loài:
+                  |  #{booking.species_name || 'N/A'}
+                p
+                  strong Giống:
+                  |  #{booking.pet_breed || 'N/A'}
+                p
+                  strong Giới tính:
+                  |  #{booking.pet_gender || 'N/A'}
+                p
+                  strong Ngày sinh:
+                  |  #{booking.pet_dob ? new Date(booking.pet_dob).toLocaleDateString('vi-VN') : 'N/A'}
+                p
+                  strong Tình trạng sức khỏe:
+                  |  #{booking.health_condition || 'N/A'}
+
+      // Thông tin khám bệnh (nếu đã khám)
+      if booking.booking_status === 'finished' && (booking.exam_type_id || booking.symptom_description)
+        .section-exam-info.mb-4
+          .card
+            .card-body
+              h5.card-title
+                i.fa-solid.fa-stethoscope
+                |  Thông tin khám bệnh
+              .row
+                .col-md-6
+                  p
+                    strong Loại khám:
+                    |  #{booking.exam_type_name || 'N/A'}
+                  p
+                    strong Mã loại khám:
+                    |  #{booking.exam_type_code || 'N/A'}
+                  p
+                    strong Triệu chứng:
+                    |  #{booking.symptom_description || 'Không có'}
+                  p
+                    strong Mức độ:
+                    |  
+                    if booking.exam_level
+                      if booking.exam_level.toLowerCase() === 'critical' || booking.exam_level.toLowerCase() === 'nghiêm trọng'
+                        span.badge.badge-danger #{booking.exam_level}
+                      else if booking.exam_level.toLowerCase() === 'moderate' || booking.exam_level.toLowerCase() === 'trung bình'
+                        span.badge.badge-warning #{booking.exam_level}
+                      else if booking.exam_level.toLowerCase() === 'mild' || booking.exam_level.toLowerCase() === 'nhẹ'
+                        span.badge.badge-info #{booking.exam_level}
+                      else
+                        span.badge.badge-secondary #{booking.exam_level}
+                    else
+                      | N/A
+                .col-md-6
+                  p
+                    strong Bệnh chẩn đoán:
+                    |  #{booking.disease_name || 'Chưa xác định'}
+                  if booking.disease_description
+                    p
+                      strong Mô tả bệnh:
+                      |  #{booking.disease_description}
+                  p
+                    strong Lịch tái khám:
+                    |  #{booking.next_appointment ? new Date(booking.next_appointment).toLocaleDateString('vi-VN') : 'Không có'}
+                  p
+                    strong Bác sĩ thú y:
+                    |  #{booking.staff_name || 'N/A'}
+                  if booking.degree || booking.specialty
+                    p
+                      strong Bằng cấp:
+                      |  #{booking.degree || 'N/A'}
+                    p
+                      strong Chuyên môn:
+                      |  #{booking.specialty || 'N/A'}
+
+      // Thông tin hóa đơn (nếu đã thanh toán)
+      if booking.booking_status === 'finished' && booking.invoice_id
+        .section-invoice.mt-4
+          .card
+            .card-body
+              h5.card-title
+                i.fa-solid.fa-file-invoice-dollar
+                |  Thông tin hóa đơn
+              .row
+                .col-md-6
+                  p
+                    strong Mã hóa đơn:
+                    |  ##{booking.invoice_id}
+                  p
+                    strong Ngày tạo:
+                    |  #{booking.invoice_date ? new Date(booking.invoice_date).toLocaleString('vi-VN') : 'N/A'}
+                  p
+                    strong Phương thức thanh toán:
+                    |  
+                    if booking.payment_method === 'cash'
+                      | Tiền mặt
+                    else if booking.payment_method === 'card'
+                      | Thẻ
+                    else
+                      | #{booking.payment_method || 'N/A'}
+                .col-md-6
+                  p
+                    strong Trạng thái thanh toán:
+                    |  
+                    if booking.invoice_status === 'paid'
+                      span.badge.badge-success Đã thanh toán
+                    else if booking.invoice_status === 'pending'
+                      span.badge.badge-warning Chờ thanh toán
+                    else if booking.invoice_status === 'cancelled'
+                      span.badge.badge-danger Đã hủy
+                    else
+                      span.badge.badge-secondary #{booking.invoice_status}
+                  p
+                    strong Nhân viên thu ngân:
+                    |  #{booking.invoice_staff_name || 'N/A'}
+                  p.total-price
+                    strong Tổng tiền:
+                    |  
+                    span.price-value #{booking.total_price ? Number(booking.total_price).toLocaleString('vi-VN') : '0'}đ
+
+              // Chi tiết dịch vụ khám
+              if booking.exam_type_name
+                .invoice-details.mt-4
+                  h6.section-subtitle
+                    i.fa-solid.fa-list
+                    |  Chi tiết dịch vụ
+                  .table-responsive
+                    table.table.table-bordered.table-hover
+                      thead.table-light
+                        tr
+                          th.text-center STT
+                          th Loại khám
+                          th Mã loại khám
+                          th.text-end Đơn giá
+                      tbody
+                        tr
+                          td.text-center 1
+                          td #{booking.exam_type_name}
+                          td #{booking.exam_type_code || 'N/A'}
+                          td.text-end.fw-bold
+                            | #{booking.exam_price ? Number(booking.exam_price).toLocaleString('vi-VN') : '0'}đ
+
+      // Nút quay lại
+      .section-actions.mt-4.text-center
+        a.btn.btn-back(href="/profile/booking-history")
+          i.fa-solid.fa-arrow-left
+          |  Quay lại lịch sử đặt lịch
+
+  style.
+    /* Page Styles */
+    .page-wrapper {
+      padding: 40px 20px;
+      background: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      color: #718096;
+      margin: 0;
+    }
+
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Card Styles */
+    .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      background: white;
+    }
+
+    .card-body {
+      padding: 30px;
+    }
+
+    .card-title {
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: #667eea;
+    }
+
+    .section-subtitle {
+      color: #2d3748;
+      font-weight: 600;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle i {
+      color: #667eea;
+    }
+
+    /* Text Styles */
+    p {
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: #4a5568;
+    }
+
+    strong {
+      color: #2d3748;
+      min-width: 160px;
+      display: inline-block;
+    }
+
+    /* Badge Styles */
+    .badge {
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .badge-warning {
+      background: #ed8936;
+      color: white;
+    }
+
+    .badge-danger {
+      background: #f56565;
+      color: white;
+    }
+
+    .badge-info {
+      background: #4299e1;
+      color: white;
+    }
+
+    .badge-secondary {
+      background: #718096;
+      color: white;
+    }
+
+    /* Total Price Style */
+    .total-price {
+      font-size: 1.1rem;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .price-value {
+      color: #e53e3e;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-left: 10px;
+    }
+
+    /* Table Styles */
+    .table-responsive {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .table {
+      margin-bottom: 0;
+      border-collapse: collapse;
+    }
+
+    .table thead th {
+      background: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      color: #4a5568;
+      font-weight: 600;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f4f8;
+      color: #2d3748;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-end {
+      text-align: right;
+    }
+
+    .fw-bold {
+      font-weight: 600;
+    }
+
+    /* Button Styles */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      color: white;
+      text-decoration: none;
+    }
+
+    .btn-back i {
+      font-size: 0.9rem;
+    }
+
+    /* Sections */
+    .section-basic,
+    .section-exam-info,
+    .section-invoice {
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page-wrapper {
+        padding: 20px 15px;
+      }
+
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      strong {
+        min-width: 120px;
+      }
+
+      .table-responsive {
+        font-size: 0.85rem;
+      }
+
+      .table thead th,
+      .table tbody td {
+        padding: 8px 12px;
+      }
+
+      .price-value {
+        font-size: 1.1rem;
+      }
+
+      .row > .col-md-6 {
+        margin-bottom: 20px;
+      }
+    }

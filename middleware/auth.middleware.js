@@ -24,7 +24,6 @@ module.exports.verifyAdminToken = async (req, res, next) => {
       res.redirect(`/`);
       return;
     }
-    console.log(existAccount);
     if (existAccount.role_code === "CUSTOMER") {
       res.redirect(`/`);
       return;
@@ -34,7 +33,6 @@ module.exports.verifyAdminToken = async (req, res, next) => {
     const tmp = req.staffInfo;
     tmp.role_code = roleInfo.role_code;
     res.locals.staffInfo = tmp;
-    console.log(res.locals.staffInfo);
     next();
   } catch (error) {
     console.log(error);
