@@ -98,7 +98,6 @@ module.exports.examine = async (req, res) => {
     const allSpecies = await petModel.getAllSpecies();
     const allExamsTypes = await petModel.getAllExamTypes();
 
-    // Lấy danh sách thú cưng của user hiện tại
     let userPets = [];
     if (req.infoUser && req.infoUser.customer_id) {
       userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
@@ -119,69 +118,130 @@ module.exports.examine = async (req, res) => {
 
 module.exports.postExamine = async (req, res) => {
   try {
-    const { phone } = req.body;
-    const existedCustomer = await customerModel.findCustomerWithPhone(phone);
-    if (!existedCustomer) {
-      const newCustomer = await customerModel.createCustomerInfo({
-        phone_number: phone,
-        full_name: req.body.fullName,
+    if (!req.body["branch-service-booking"] || !req.body["date-service-booking"] || !req.body["time-service-booking"]) {
+      return res.status(400).json({
+        code: "error",
+        message: "Thông tin lịch hẹn không đầy đủ!",
       });
-      const {
-        pet_name,
-        species_id,
-        gender,
-        breed,
-        date_of_birth,
-        health_condition,
-      } = req.body;
-      const newPet = petModel.addPet({
-        pet_name,
-        species_id,
-        gender,
-        breed,
-        date_of_birth,
-        health_condition,
-        customer_id: newCustomer.customer_id,
-      });
+    }
 
-      if (newPet) {
-        req.body.petId = newPet.new_pet_id;
+    let customerId;
+    let petId = req.body.petId ? parseInt(req.body.petId) : null;
+
+    if (req.infoUser && req.infoUser.customer_id) {
+      customerId = req.infoUser.customer_id;
+    } else {
+      const { phone, fullName } = req.body;
+
+      if (!phone || !fullName) {
+        return res.status(400).json({
+          code: "error",
+          message: "Thông tin khách hàng không đầy đủ (SĐT, Họ tên)!",
+        });
       }
+
+      const existedCustomer = await customerModel.findCustomerWithPhone(phone);
+
+      if (!existedCustomer) {
+        try {
+          const newCustomer = await customerModel.createCustomerInfo({
+            phone_number: phone,
+            full_name: fullName,
+          });
+          customerId = newCustomer.customer_id;
+
+          if (req.body.pet_name && req.body.species_id) {
+            const {
+              pet_name,
+              species_id,
+              gender,
+              breed,
+              date_of_birth,
+              health_condition,
+            } = req.body;
+            
+            if (!pet_name.trim()) {
+              return res.status(400).json({
+                code: "error",
+                message: "Tên thú cưng không được để trống!",
+              });
+            }
+
+            const newPet = await petModel.addPet({
+              pet_name: pet_name.trim(),
+              species_id,
+              gender: gender || null,
+              breed: breed || null,
+              date_of_birth: date_of_birth || null,
+              health_condition: health_condition || null,
+              customer_id: customerId,
+            });
+
+            if (newPet && newPet.success && newPet.new_pet_id) {
+              petId = newPet.new_pet_id;
+            } else {
+              return res.status(400).json({
+                code: "error",
+                message: "Lỗi khi tạo thú cưng! Vui lòng thử lại.",
+              });
+            }
+          }
+        } catch (createError) {
+          return res.status(400).json({
+            code: "error",
+            message: "Lỗi khi tạo khách hàng: " + (createError.message || "Vui lòng thử lại"),
+          });
+        }
+      } else {
+        customerId = existedCustomer.customer_id;
+      }
+    }
+
+    if (!petId) {
+      return res.status(400).json({
+        code: "error",
+        message: "Vui lòng chọn hoặc tạo thú cưng!",
+      });
     }
 
     const bookingData = {
       "branch-service-booking": req.body["branch-service-booking"],
       "date-service-booking": req.body["date-service-booking"],
       "time-service-booking": req.body["time-service-booking"],
-      doctorId: req.body.doctorId,
-      fullName: req.body.fullName,
-      phone: req.body.phone,
-      symptoms: req.body.symptoms,
+      doctorId: req.body.doctorId || null,
+      symptoms: req.body.symptoms || "",
       serviceType: req.body.serviceType,
       bookingType: "exam",
-      petId: req.body.petId,
+      petId: petId,
     };
 
     const result = await bookingModel.createBookingExam(
       bookingData,
-      req.infoUser
+      { customer_id: customerId }
     );
-    if (result) {
+    
+    if (result && result.Success === 1) {
       return res.json({
         code: "success",
         message: "Đặt lịch khám thành công!",
+        bookingId: result.BookingId,
+        data: {
+          customerId: customerId,
+          petId: petId,
+          bookingId: result.BookingId,
+        }
       });
     } else {
       return res.status(400).json({
         code: "error",
-        message: result.message || "Đặt lịch khám thất bại!",
+        message: result?.Message || "Đặt lịch khám thất bại!",
       });
     }
   } catch (error) {
-    console.error("Lỗi khi đặt lịch khám:", error);
-    return res
-      .status(500)
-      .json({ code: "error", message: "Đặt lịch khám thất bại!" });
+    return res.status(500).json({
+      code: "error",
+      message: "Lỗi server! Vui lòng thử lại sau.",
+    });
   }
 };
 

@@ -1,9 +1,9 @@
 USE PetCareX
 GO
 
-
+GO
 CREATE OR ALTER PROCEDURE sp_CreateBookingExam
-    @AccountId INT,
+    @CustomerId INT,
     @BranchId VARCHAR(10),
     @AppointmentDate DATE,
     @AppointmentTime TIME(0),
@@ -18,12 +18,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        DECLARE @CustomerId INT;
-        SELECT @CustomerId = customer_id
-        FROM Customer
-        WHERE account_id = @AccountId;
-
-        IF @CustomerId IS NULL
+        IF NOT EXISTS (SELECT 1 FROM Customer WHERE customer_id = @CustomerId)
         BEGIN
             ROLLBACK;
             SELECT 0 AS Success, NULL AS BookingId, N'Lỗi: Không tìm thấy hồ sơ khách hàng.' AS Message;
@@ -37,7 +32,6 @@ BEGIN
             RETURN;
         END
 
-        -- ✅ check loại khám tồn tại
         IF NOT EXISTS (SELECT 1 FROM ExaminationType WHERE exam_type_id = @ServiceType)
         BEGIN
             ROLLBACK;
@@ -52,7 +46,6 @@ BEGIN
 
         SET @BookingId = SCOPE_IDENTITY();
 
-        -- ✅ insert MedicalExamination kèm exam_type_id (KHÔNG dùng MedicalExaminationType nữa)
         INSERT INTO MedicalExamination (booking_id, symptom_description, staff_id, level, exam_type_id)
         VALUES (@BookingId, @Symptoms, @DoctorId, NULL, @ServiceType);
 

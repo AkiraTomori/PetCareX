@@ -511,24 +511,24 @@ if (formExamine) {
 
       console.log(finalData);
 
-      // fetch("/service/examine", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: JSON.stringify(finalData),
-      // })
-      //   .then((response) => response.json())
-      //   .then((data) => {
-      //     if (data.code == "success") {
-      //       setNotificationInSession("success", data.message);
-      //       window.location.reload();
-      //     } else {
-      //       console.log("Đặt lịch khám thất bại:");
-      //       setNotificationInSession("error", data.message);
-      //       window.location.reload();
-      //     }
-      //   });
+      fetch("/service/examine", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(finalData),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.code == "success") {
+            setNotificationInSession("success", data.message);
+            window.location.reload();
+          } else {
+            console.log("Đặt lịch khám thất bại:");
+            setNotificationInSession("error", data.message);
+            window.location.reload();
+          }
+        });
     });
 }
 function showBooking(name, price) {
