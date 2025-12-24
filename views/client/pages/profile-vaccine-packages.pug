@@ -2,10 +2,10 @@ extends ../layouts/default.pug
 
 block main
   .container.py-5
-    h2.mb-4.text-primary 
+    h2.mb-4.text-primary
       i.bi.bi-box2-heart.me-2
       | Gói tiêm của tôi
-    
+
     if packages && packages.length > 0
       .row
         each pack in packages
@@ -17,12 +17,13 @@ block main
                     h5.mb-0.fw-bold.text-success= pack.vaccine_package_name
                     small.text-muted Mã hóa đơn: ##{pack.invoice_id} | Ngày mua: #{new Date(pack.created_at).toLocaleDateString('vi-VN')}
                   div
-                     if pack.invoice_status == 'pending'
-                        span.badge.bg-warning.text-dark Chờ thanh toán
-                     else if pack.invoice_status == 'paid'
-                         span.badge.bg-success Đã thanh toán
-                     else 
-                         span.badge.bg-danger Đã hủy
+                    if pack.invoice_status == 'pending'
+                      span.badge.bg-warning.text-dark Chờ thanh toán
+                    else if pack.invoice_status == 'paid'
+                      span.badge.bg-success Đã thanh toán
+                    else
+                      span.badge.bg-danger Đã hủy
+
               .card-body
                 .table-responsive
                   table.table.table-hover
@@ -33,33 +34,47 @@ block main
                         th Hành động
                     tbody
                       each v in pack.vaccines
+                        - const state = v.shot_state || 'unused'
                         tr
-                          td= v.vaccine_name  
+                          td= v.vaccine_name
+
                           td
-                            if v.status == 'completed'
-                              span.badge.bg-success Hoàn thành
+                            if state == 'done'
+                              span.badge.bg-success Đã tiêm
+                            else if state == 'scheduled'
+                              span.badge.bg-info.text-dark Đã đặt lịch
+                              if v.booking_date && v.booking_time
+                                br
+                                small.text-muted #{new Date(v.booking_date).toLocaleDateString('vi-VN')} #{String(v.booking_time).slice(0,5)}
+                            else if state == 'cancelled'
+                              span.badge.bg-danger Đã hủy
                             else
-                              span.badge.bg-secondary Chưa tiêm
+                              span.badge.bg-secondary Chưa dùng
+
                           td
-                            if v.status == 'pending' && pack.invoice_status == 'paid'
-                               //- Logic đặt lịch mũi tiếp theo (Reuse modal logic or link to inoculate page)
-                               //- For simplicity, maybe just link back to booking modal handled in this page or redirect
-                               button.btn.btn-sm.btn-primary(
-                                   onclick=`openScheduleModal('${v.vaccine_name}', '${pack.invoice_id}')`
-                                   data-bs-toggle="modal"
-                                   data-bs-target="#bookingModal"
-                               ) Đặt lịch
-                            else if pack.invoice_status != 'paid'
-                                span.text-muted Cần thanh toán
+                            if pack.invoice_status != 'paid'
+                              span.text-muted Cần thanh toán
+                            else if state == 'unused'
+                              button.btn.btn-sm.btn-primary(
+                                type="button"
+                                onclick=`openScheduleModal(${pack.pet_id}, ${v.vaccine_id}, ${JSON.stringify(pack.vaccine_package_id)}, ${JSON.stringify(v.vaccine_name)})`
+                                data-bs-toggle="modal"
+                                data-bs-target="#bookingModal"
+                              ) Đặt lịch (dùng gói)
+                            else if state == 'scheduled'
+                              a.btn.btn-sm.btn-outline-secondary(
+                                href=`/booking/${v.booking_id || ''}`
+                                class=!v.booking_id ? 'disabled' : ''
+                              ) Xem lịch
                             else
-                                span.text-success
-                                    i.bi.bi-check-lg
+                              span.text-success
+                                i.bi.bi-check-lg
     else
       .text-center.py-5
         i.bi.bi-inbox.display-1.text-muted
         p.mt-3 Chưa có gói tiêm nào.
 
-
+  // Modal
   .modal.fade#bookingModal(tabindex='-1')
     .modal-dialog.modal-dialog-centered.modal-lg
       .modal-content.rounded-4.border-0.shadow-lg
@@ -67,27 +82,101 @@ block main
           h5.modal-title Đặt lịch tiêm kế tiếp
           button.btn-close(type='button' data-bs-dismiss='modal')
         .modal-body
-          form#form-next-shot
-             input(type='hidden' name='bookingType' value='single')
-             input#modalVaccineName(type='hidden' name='selectedItemName')
-             //- More fields...
-             .alert.alert-info
-                | Đang đặt lịch cho mũi: 
-                strong#displayVaccineName
-             
-             
-                .mb-3
-                  label.form-label Chi nhánh
-                  select.form-select(name="branch" required)
-                    option(value="") Chọn chi nhánh...
-                    each branch in branches
-                      option(value=branch.branch_id)= branch.branch_name
-                .mb-3
-                  label.form-label Ngày hẹn
-                  input.form-control(type="date" name="appointmentDate" required)
-                .mb-3
-                  label.form-label Giờ hẹn
-                  input.form-control(type="time" name="appointmentTime" required)
-                .mb-3
-                  button.btn.btn-primary.w-100(type="submit") Xác nhận
+          form#form-next-shot(method='post' action='/service/inoculate')
+            // gửi kèm url để POST xong quay về trang này
+            input(type='hidden' name='returnTo' value=returnTo)
+
+            input#petId(type='hidden' name='petId')
+            input#vaccineId(type='hidden' name='vaccineId')
+            input#vaccinePackageId(type='hidden' name='vaccinePackageId')
+            input(type='hidden' name='bookingAction' value='use')
+            input(type='hidden' name='bookingType' value='inoculation')
+
+            .alert.alert-info
+              | Đang đặt lịch cho mũi:
+              strong#displayVaccineName
+
+            .mb-3
+              label.form-label Chi nhánh
+              select.form-select(name='branch' required)
+                option(value='') Chọn chi nhánh...
+                each branch in branches
+                  option(value=branch.branch_id)= branch.branch_name
+
+            .mb-3
+              label.form-label Ngày hẹn
+              input.form-control(type='date' name='appointmentDate' required)
+
+            .mb-3
+              label.form-label Giờ hẹn
+              select.form-select(name='appointmentTime' required)
+                option(value='') Chọn giờ...
+                option(value='08:00') 08:00
+                option(value='10:00') 10:00
+                option(value='14:00') 14:00
+                option(value='15:00') 15:00
+
+
+            .mb-3
+              button.btn.btn-primary.w-100(type='submit') Xác nhận
+
+  script.
+    function openScheduleModal(petId, vaccineId, vaccinePackageId, vaccineName) {
+      document.getElementById('petId').value = petId;
+      document.getElementById('vaccineId').value = vaccineId;
+      document.getElementById('vaccinePackageId').value = vaccinePackageId;
+      document.getElementById('displayVaccineName').textContent = vaccineName;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('form-next-shot');
+      if (!form) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+
+        try {
+          const fd = new FormData(form);
+
+          // map đúng field backend đang destructure
+          fd.set('bookingMode', 'package');
+          fd.set('bookingItemId', fd.get('vaccinePackageId'));
+
+          // gửi dạng x-www-form-urlencoded (để express.urlencoded parse được)
+          const params = new URLSearchParams();
+          fd.forEach((v, k) => params.append(k, v));
+
+          const res = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: params.toString(),
+            credentials: 'same-origin'
+          });
+
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || data.Success === 0) {
+            alert((data && data.Message) ? data.Message : 'Đặt lịch thất bại');
+            return;
+          }
+
+          const modalEl = document.getElementById('bookingModal');
+          const modal = window.bootstrap?.Modal?.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+          modal.hide();
+
+          location.reload();
+        } catch (err) {
+          console.error(err);
+          alert('Có lỗi xảy ra khi đặt lịch');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    });
+
 

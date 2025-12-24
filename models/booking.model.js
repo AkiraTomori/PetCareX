@@ -164,7 +164,9 @@ module.exports.createBookingInoculate = async (data, user) => {
       .input("AppointmentTime", sql.VarChar(8), data.appointmentTime)
       .input("PetId", sql.Int, parseInt(data.petId, 10))
       .input("VaccineId", sql.Int, parseInt(data.vaccineId, 10))
+      .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId || null)
       .input("BookingType", sql.NVarChar(20), data.bookingType || "inoculation")
+      .input("BookingAction", sql.NVarChar(20), data.bookingAction || "buy")
       .execute("sp_CreateBookingInoculate");
 
     return result.recordset?.[0];

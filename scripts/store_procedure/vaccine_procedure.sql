@@ -351,3 +351,112 @@ BEGIN
         );
 END;
 GO
+
+CREATE OR ALTER PROCEDURE sp_GetUnusedVaccinesByCustomer
+    @customer_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH Pack AS (
+        SELECT DISTINCT
+            i.invoice_id,
+            ipd.no,
+            ipd.vaccine_package_id,
+            ips.pet_id
+        FROM Invoice i
+        JOIN InoculationPackageDetail ipd
+          ON ipd.invoice_id = i.invoice_id
+        JOIN InoculationPackageShot ips
+          ON ips.invoice_id = ipd.invoice_id
+         AND ips.no = ipd.no
+         AND ips.vaccine_package_id = ipd.vaccine_package_id
+        JOIN Pet p
+          ON p.pet_id = ips.pet_id
+        WHERE i.invoice_type = 'inoculation'
+          AND i.invoice_status IN ('pending','paid')
+          AND i.customer_id = @customer_id
+    )
+    SELECT
+        pk.invoice_id,
+        pk.no,
+        i.created_at,
+        i.invoice_status,
+        pk.vaccine_package_id,
+        vp.vaccine_package_name,
+        vp.vaccine_package_discount,
+        pk.pet_id,
+        p.pet_name,
+
+        total_shots =
+            (SELECT COUNT(*)
+             FROM InoculationPackageShot x
+             WHERE x.invoice_id = pk.invoice_id
+               AND x.no = pk.no
+               AND x.pet_id = pk.pet_id
+               AND x.vaccine_package_id = pk.vaccine_package_id),
+
+        done_shots =
+            (SELECT COUNT(*)
+             FROM InoculationPackageShot x
+             LEFT JOIN Booking b ON b.booking_id = x.booking_id
+             WHERE x.invoice_id = pk.invoice_id
+               AND x.no = pk.no
+               AND x.pet_id = pk.pet_id
+               AND x.vaccine_package_id = pk.vaccine_package_id
+               AND (
+                    b.booking_status = 'finished'  -- đã tiêm xong :contentReference[oaicite:3]{index=3}
+                    OR x.shot_status = 'done'      -- nếu bạn có cập nhật shot_status
+               )),
+
+        unused_shots =
+            (SELECT COUNT(*)
+             FROM InoculationPackageShot x
+             WHERE x.invoice_id = pk.invoice_id
+               AND x.no = pk.no
+               AND x.pet_id = pk.pet_id
+               AND x.vaccine_package_id = pk.vaccine_package_id
+               AND x.booking_id IS NULL),
+
+        list_vaccines_json =
+        (
+            SELECT
+                x.vaccine_id,
+                v.vaccine_name,
+                v.unit_price,
+                v.vaccine_dosage,
+
+                x.shot_status,
+                x.booking_id,
+
+                b.booking_status,
+                b.booking_date,
+                b.booking_time,
+                b.branch_id,
+                br.branch_name,
+
+                shot_state =
+                    CASE
+                        WHEN x.booking_id IS NULL THEN 'unused'
+                        WHEN b.booking_status = 'finished' OR x.shot_status = 'done' THEN 'done'
+                        WHEN b.booking_status = 'cancelled' THEN 'cancelled'
+                        ELSE 'scheduled' -- pending/confirmed
+                    END
+            FROM InoculationPackageShot x
+            JOIN Vaccine v ON v.vaccine_id = x.vaccine_id
+            LEFT JOIN Booking b ON b.booking_id = x.booking_id
+            LEFT JOIN Branch br ON br.branch_id = b.branch_id
+            WHERE x.invoice_id = pk.invoice_id
+              AND x.no = pk.no
+              AND x.pet_id = pk.pet_id
+              AND x.vaccine_package_id = pk.vaccine_package_id
+            ORDER BY x.vaccine_id
+            FOR JSON PATH
+        )
+    FROM Pack pk
+    JOIN Invoice i ON i.invoice_id = pk.invoice_id
+    JOIN VaccinePackage vp ON vp.vaccine_package_id = pk.vaccine_package_id
+    JOIN Pet p ON p.pet_id = pk.pet_id
+    ORDER BY i.created_at DESC, pk.invoice_id DESC;
+END
+GO

@@ -1556,29 +1556,53 @@ while len(ips_rows) < target_ips and ipd_rows:
         continue
     ips_pairs.add(key)
 
+    # cố gắng gán booking_id nếu pet + package có booking gói
     pkg_id = d['vaccine_package_id']
+    booking_id = None
+    if random.random() < 0.35:  # không phải shot nào cũng đã có lịch
+        candidates = bp_index.get((pet_id, pkg_id), [])
+        if candidates:
+            booking_id = random.choice(candidates)
+
+    # shot_status logic:
+    # - chưa gán booking => pending
+    # - booking cancelled => cancelled
+    # - booking finished => done
+    # - còn lại => pending
+    if booking_id is None:
+        shot_status = 'pending'
+    else:
+        bst = booking_meta[booking_id]['status']
+        if bst == 'cancelled':
+            shot_status = 'cancelled'
+        elif bst == 'finished':
+            shot_status = 'done'
+        else:
+            shot_status = 'pending'
 
     ips_rows.append({
         'invoice_id': d['invoice_id'],
         'no': d['no'],
         'vaccine_package_id': pkg_id,
         'vaccine_id': vid,
-        'pet_id': pet_id
+        'pet_id': pet_id,
+        'booking_id': booking_id,
+        'shot_status': shot_status
     })
 
 add('-- InoculationPackageShot')
 ips_values = []
 for r in ips_rows:
+    bk_sql = "NULL" if r['booking_id'] is None else str(r['booking_id'])
     ips_values.append(
-        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']})"
+        f"({r['invoice_id']}, {r['no']}, '{r['vaccine_package_id']}', {r['vaccine_id']}, {r['pet_id']}, {bk_sql}, {sql_str(r['shot_status'])})"
     )
 
 write_multi_insert(
     "InoculationPackageShot",
-    ["invoice_id", "no", "vaccine_package_id", "vaccine_id", "pet_id"],
+    ["invoice_id", "no", "vaccine_package_id", "vaccine_id", "pet_id", "booking_id", "shot_status"],
     ips_values
 )
-
 
 
 # ===================== FEEDBACK & STAFFFEEDBACK =====================

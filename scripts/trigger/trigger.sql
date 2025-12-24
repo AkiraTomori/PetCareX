@@ -425,7 +425,6 @@ AFTER UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
-
     IF NOT UPDATE(booking_status) RETURN;
 
     DECLARE
@@ -437,7 +436,8 @@ BEGIN
         @old_status NVARCHAR(20),
         @pkg_id VARCHAR(10),
         @invoice_id INT,
-        @vaccine_id INT;
+        @vaccine_id INT,
+        @booking_action VARCHAR(20);
 
     DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
         SELECT  i.booking_id,
@@ -445,7 +445,8 @@ BEGIN
                 p.customer_id,
                 i.branch_id,
                 i.booking_status,
-                d.booking_status
+                d.booking_status,
+                i.booking_action     -- ✅ lấy booking_action
         FROM inserted i
         JOIN deleted  d ON d.booking_id = i.booking_id
         JOIN Pet      p ON p.pet_id     = i.pet_id
@@ -453,105 +454,101 @@ BEGIN
           AND ISNULL(i.booking_status,'') <> ISNULL(d.booking_status,'');
 
     OPEN cur;
-    FETCH NEXT FROM cur INTO @booking_id, @pet_id, @customer_id, @branch_id, @new_status, @old_status;
+    FETCH NEXT FROM cur INTO @booking_id, @pet_id, @customer_id, @branch_id, @new_status, @old_status, @booking_action;
 
     WHILE @@FETCH_STATUS = 0
     BEGIN
-        --------------------------------------------------------------------
-        -- A) CONFIRMED
-        --------------------------------------------------------------------
         IF (@new_status = 'confirmed' AND @old_status <> 'confirmed')
         BEGIN
-            -- Booking này có thuộc gói không?
             SELECT @pkg_id = bp.vaccine_package_id
             FROM BookingPackage bp
             WHERE bp.booking_id = @booking_id;
 
-            ----------------------------------------------------------------
-            -- A1) PACKAGE
-            ----------------------------------------------------------------
             IF (@pkg_id IS NOT NULL)
             BEGIN
-                -- booking chọn mũi nào (bạn đang lưu vaccine_id trong VaccineInoculation)
                 SELECT TOP 1 @vaccine_id = vi.vaccine_id
                 FROM VaccineInoculation vi
                 WHERE vi.booking_id = @booking_id;
 
                 IF (@vaccine_id IS NULL)
-                BEGIN
-                    IF @@TRANCOUNT > 0 ROLLBACK;
                     THROW 50000, N'Booking gói thiếu VaccineInoculation (vaccine_id).', 1;
-                END
 
-                -- đảm bảo vaccine_id thuộc gói
+                -- đảm bảo vaccine thuộc gói
                 IF NOT EXISTS (
-                    SELECT 1
-                    FROM VaccinePackageItem
-                    WHERE vaccine_package_id = @pkg_id
-                      AND vaccine_id = @vaccine_id
+                    SELECT 1 FROM VaccinePackageItem
+                    WHERE vaccine_package_id = @pkg_id AND vaccine_id = @vaccine_id
                 )
-                BEGIN
-                    IF @@TRANCOUNT > 0 ROLLBACK;
                     THROW 50001, N'Vaccine được chọn không thuộc gói đã chọn.', 1;
-                END
 
-                -- tìm invoice gói đã tồn tại của pet (paid/pending)
-                SET @invoice_id = NULL;
-
-                SELECT TOP 1 @invoice_id = i.invoice_id
-                FROM Invoice i
-                JOIN InoculationPackageDetail ipd
-                  ON ipd.invoice_id = i.invoice_id
-                JOIN InoculationPackageShot ips
-                  ON ips.invoice_id = ipd.invoice_id AND ips.no = ipd.no
-                WHERE i.invoice_type = 'inoculation'
-                  AND i.invoice_status IN ('pending','paid')
-                  AND ipd.vaccine_package_id = @pkg_id
-                  AND ips.pet_id = @pet_id
-                ORDER BY i.invoice_id DESC;
-
-                -- LẦN ĐẦU: chưa có invoice => tạo invoice + detail + shots
-                IF (@invoice_id IS NULL)
+                ----------------------------------------------------------------
+                -- ✅ BUY: luôn tạo invoice mới (=> mua 2 gói giống nhau OK)
+                ----------------------------------------------------------------
+                IF (@booking_action = 'buy')
                 BEGIN
                     INSERT INTO Invoice(created_at, invoice_status, total_price, invoice_type, customer_id, branch_id)
-                    VALUES (SYSUTCDATETIME(), 'paid', 0, 'inoculation', @customer_id, @branch_id);
+                    VALUES (SYSUTCDATETIME(), 'pending', 0, 'inoculation', @customer_id, @branch_id);
 
                     SET @invoice_id = SCOPE_IDENTITY();
 
-                    -- 1 invoice chỉ 1 gói: no=1
                     INSERT INTO InoculationPackageDetail(invoice_id, no, vaccine_package_id)
                     VALUES (@invoice_id, 1, @pkg_id);
 
-                    -- tạo đủ danh sách mũi trong gói (booking_id để NULL)
                     INSERT INTO InoculationPackageShot(invoice_id, no, vaccine_package_id, vaccine_id, pet_id, booking_id)
                     SELECT @invoice_id, 1, @pkg_id, vpi.vaccine_id, @pet_id, NULL
                     FROM VaccinePackageItem vpi
                     WHERE vpi.vaccine_package_id = @pkg_id;
 
                     EXEC sp_UpdateInvoiceTotal @invoice_id;
+
+                    UPDATE InoculationPackageShot
+                    SET booking_id = @booking_id
+                    WHERE invoice_id = @invoice_id
+                      AND no = 1
+                      AND pet_id = @pet_id
+                      AND vaccine_package_id = @pkg_id
+                      AND vaccine_id = @vaccine_id
+                      AND booking_id IS NULL;
+
+                    IF (@@ROWCOUNT = 0)
+                        THROW 50002, N'Không gắn được booking vào mũi trong gói (mũi không tồn tại).', 1;
                 END
-
-                -- gán booking vào đúng shot (vaccine_id user đã chọn)
-                UPDATE InoculationPackageShot
-                SET booking_id = @booking_id
-                WHERE invoice_id = @invoice_id
-                  AND no = 1
-                  AND pet_id = @pet_id
-                  AND vaccine_package_id = @pkg_id
-                  AND vaccine_id = @vaccine_id
-                  AND booking_id IS NULL;
-
-                IF (@@ROWCOUNT = 0)
+                ----------------------------------------------------------------
+                -- ✅ USE: tìm “gói đã mua” còn slot trống cho vaccine này
+                ----------------------------------------------------------------
+                ELSE
                 BEGIN
-                    IF @@TRANCOUNT > 0 ROLLBACK;
-                    THROW 50002, N'Không gắn được booking vào mũi trong gói (mũi đã được đặt hoặc không tồn tại).', 1;
+                    SET @invoice_id = NULL;
+
+                    SELECT TOP 1 @invoice_id = ips.invoice_id
+                    FROM InoculationPackageShot ips
+                    JOIN Invoice i ON i.invoice_id = ips.invoice_id
+                    WHERE i.invoice_type = 'inoculation'
+                      AND i.invoice_status IN ('pending','paid')
+                      AND ips.pet_id = @pet_id
+                      AND ips.vaccine_package_id = @pkg_id
+                      AND ips.vaccine_id = @vaccine_id
+                      AND ips.booking_id IS NULL
+                    ORDER BY i.created_at ASC, i.invoice_id ASC;  -- dùng gói cũ trước (FIFO)
+
+                    IF (@invoice_id IS NULL)
+                        THROW 50003, N'Không còn mũi tương ứng trong các gói đã mua (hoặc chưa mua gói).', 1;
+
+                    UPDATE InoculationPackageShot
+                    SET booking_id = @booking_id
+                    WHERE invoice_id = @invoice_id
+                      AND no = 1
+                      AND pet_id = @pet_id
+                      AND vaccine_package_id = @pkg_id
+                      AND vaccine_id = @vaccine_id
+                      AND booking_id IS NULL;
+
+                    IF (@@ROWCOUNT = 0)
+                        THROW 50004, N'Không gắn được booking vào mũi trong gói (slot đã bị dùng).', 1;
                 END
             END
-            ----------------------------------------------------------------
-            -- A2) SINGLE
-            ----------------------------------------------------------------
             ELSE
             BEGIN
+                -- SINGLE: giữ logic cũ của bạn
                 DECLARE @invoice_single INT;
 
                 INSERT INTO Invoice(created_at, invoice_status, total_price, invoice_type, customer_id, branch_id)
@@ -569,10 +566,6 @@ BEGIN
                 EXEC sp_UpdateInvoiceTotal @invoice_single;
             END
         END
-
-        --------------------------------------------------------------------
-        -- B) CANCELLED (optional): nếu muốn “hủy lịch gói” thì tháo booking khỏi shot
-        --------------------------------------------------------------------
         ELSE IF (@new_status = 'cancelled' AND @old_status = 'confirmed')
         BEGIN
             UPDATE InoculationPackageShot
@@ -580,12 +573,13 @@ BEGIN
             WHERE booking_id = @booking_id;
         END
 
-        FETCH NEXT FROM cur INTO @booking_id, @pet_id, @customer_id, @branch_id, @new_status, @old_status;
+        FETCH NEXT FROM cur INTO @booking_id, @pet_id, @customer_id, @branch_id, @new_status, @old_status, @booking_action;
     END
 
     CLOSE cur;
     DEALLOCATE cur;
 END
 GO
+
 
 

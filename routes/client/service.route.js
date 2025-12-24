@@ -10,7 +10,7 @@ route.post("/examine", serviceController.postExamine);
 route.get("/inoculate", serviceController.inoculate);
 
 route.post("/inoculate", serviceController.postInoculate);
-
+// route.post("/inoculate/use", serviceController.createUseBooking);
 route.get("/product", serviceController.product)
 
 route.get("/cart", serviceController.cart);

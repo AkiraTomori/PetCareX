@@ -478,8 +478,9 @@ module.exports.postInoculate = async (req, res) => {
       appointmentDate,
       appointmentTime,
       petId,
+      bookingAction
     } = req.body;
-
+    console.log(req.body);
     const data = {
       branch,
       appointmentDate,
@@ -487,6 +488,7 @@ module.exports.postInoculate = async (req, res) => {
       petId,
       vaccineId: parseInt(vaccineId, 10),
       vaccinePackageId: bookingMode === "package" ? bookingItemId : null,
+      bookingAction: bookingAction || 'buy' // 'buy' hoặc 'use'
     };
 
     const rs = await bookingModel.createBookingInoculate(data, user);
@@ -498,3 +500,25 @@ module.exports.postInoculate = async (req, res) => {
     return res.status(500).json({ Success: 0, Message: "SERVER_ERROR" });
   }
 };
+
+// POST /booking/inoculation/use
+module.exports.createUseBooking = async (req, res) => {
+  const accountId = req.infoUser.account_id; // hoặc req.user
+  const { branch, appointmentDate, appointmentTime, petId, vaccineId, vaccinePackageId } = req.body;
+
+  // gọi sp_CreateBookingInoculate với booking_action='use'
+  const result = await bookingModel.createBookingInoculate({
+    AccountId: accountId,
+    BranchId: branch,
+    AppointmentDate: appointmentDate,
+    AppointmentTime: appointmentTime,
+    PetId: Number(petId),
+    VaccineId: Number(vaccineId),
+    VaccinePackageId: vaccinePackageId,
+    BookingAction: 'use'
+  });
+
+  // redirect về trang gói tiêm
+  return res.redirect('/profile/vaccine-packages');
+};
+

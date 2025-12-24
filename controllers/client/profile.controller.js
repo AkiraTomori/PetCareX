@@ -17,22 +17,10 @@ module.exports.myPackagesPage = async (req, res) => {
     const customerId = req.infoUser.customer_id;
     const packages = await packageModel.getUnusedVaccines(customerId);
 
-    // Process each package to get vaccine details
     for (const pack of packages) {
       try {
-        const listVaccines = JSON.parse(pack.list_vaccines_json || "[]");
-        const vaccineIds = listVaccines.map((v) => v.vaccine_id);
-
-        // Get vaccine details for this package
-        const vaccinesInPackage = await vaccineModel.findVaccinesByIds(
-          vaccineIds
-        );
-        pack.vaccines = (vaccinesInPackage || []).map((v) => ({
-          ...v,
-          status: "pending",
-        }));
-      } catch (parseError) {
-        console.error("Error parsing list_vaccines_json:", parseError);
+        pack.vaccines = JSON.parse(pack.list_vaccines_json || "[]");
+      } catch (e) {
         pack.vaccines = [];
       }
     }
@@ -41,8 +29,8 @@ module.exports.myPackagesPage = async (req, res) => {
 
     return res.render("client/pages/profile-vaccine-packages", {
       pageTitle: "Gói tiêm của tôi",
-      packages: packages,
-      branches: branches,
+      packages,
+      branches,
     });
   } catch (err) {
     console.error("myPackagesPage error:", err);
@@ -53,6 +41,7 @@ module.exports.myPackagesPage = async (req, res) => {
     });
   }
 };
+
 
 module.exports.editProfile = async (req, res) => {
   try {

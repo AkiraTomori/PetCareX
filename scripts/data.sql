@@ -192,18 +192,19 @@ SET IDENTITY_INSERT Vaccine ON;
 INSERT INTO Vaccine
     (vaccine_id, vaccine_name, origin, entry_date, expiry_date, unit_price, vaccine_dosage)
 VALUES
-    (1, N'Vanguard 5', N'Mỹ', '2024-01-01', '2025-01-01', 150000, N'1 ml'),
-    (2, N'Rabisin (Dại)', N'Pháp', '2024-02-01', '2026-02-01', 80000, N'1 ml'),
-    (3, N'Felocell 4 (Mèo)', N'Mỹ', '2024-03-01', '2025-03-01', 180000, N'1 ml'),
-    (4, N'Recombitek C4', N'Pháp', '2024-01-15', '2025-01-15', 200000, N'1 ml'),
-    (5, N'Tricat Trio', N'Hà Lan', '2024-04-01', '2025-04-01', 160000, N'1 ml'),
-    (6, N'Bio-Rabies', N'Việt Nam', '2024-01-01', '2025-06-01', 50000, N'1 ml'),
-    (7, N'Eurican', N'Pháp', '2024-05-01', '2025-05-01', 250000, N'1 ml'),
-    (8, N'Leucorifelin', N'Pháp', '2024-02-20', '2025-02-20', 190000, N'1 ml'),
-    (9, N'Nobivac DHPPi', N'Hà Lan', '2024-03-10', '2025-03-10', 170000, N'1 ml'),
-    (10, N'Bronchi-Shield', N'Mỹ', '2024-01-05', '2025-01-05', 120000, N'0.5 ml');
+    (1,  N'Vanguard 5',        N'Mỹ',       '2024-01-01', '2027-01-01', 150000, N'1 ml'),
+    (2,  N'Rabisin (Dại)',     N'Pháp',     '2024-02-01', '2027-02-01',  80000, N'1 ml'),
+    (3,  N'Felocell 4 (Mèo)',  N'Mỹ',       '2024-03-01', '2027-03-01', 180000, N'1 ml'),
+    (4,  N'Recombitek C4',     N'Pháp',     '2024-01-15', '2027-01-15', 200000, N'1 ml'),
+    (5,  N'Tricat Trio',       N'Hà Lan',   '2024-04-01', '2027-04-01', 160000, N'1 ml'),
+    (6,  N'Bio-Rabies',        N'Việt Nam', '2024-01-01', '2027-06-01',  50000, N'1 ml'),
+    (7,  N'Eurican',           N'Pháp',     '2024-05-01', '2027-05-01', 250000, N'1 ml'),
+    (8,  N'Leucorifelin',      N'Pháp',     '2024-02-20', '2027-02-20', 190000, N'1 ml'),
+    (9,  N'Nobivac DHPPi',     N'Hà Lan',   '2024-03-10', '2027-03-10', 170000, N'1 ml'),
+    (10, N'Bronchi-Shield',    N'Mỹ',       '2024-01-05', '2027-01-05', 120000, N'0.5 ml');
 
 SET IDENTITY_INSERT Vaccine OFF;
+
 
 -- Vaccine Package Items (VP)
 INSERT INTO VaccinePackageItem
