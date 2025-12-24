@@ -260,3 +260,81 @@ module.exports.bookingHistory = async (req, res) => {
     res.status(500).send("Lỗi khi tải lịch sử đặt dịch vụ");
   }
 };
+
+module.exports.examBookingDetailProfile = async (req, res) => {
+  try {
+    const bookingId = req.params.bookingId;
+    const userId = req.infoUser.customer_id;
+
+    if (!bookingId) {
+      return res.status(400).send("Thiếu mã đặt lịch");
+    }
+
+    const bookingDetail = await bookingModel.getExamBookingDetail(bookingId);
+
+    if (!bookingDetail) {
+      return res.status(404).send("Không tìm thấy thông tin đặt lịch");
+    }
+
+    // Verify that this booking belongs to the logged-in user
+    if (bookingDetail.customer_id !== userId) {
+      return res.status(403).send("Bạn không có quyền xem thông tin này");
+    }
+
+    // Format time
+    if (bookingDetail.booking_time) {
+      bookingDetail.booking_time = moment(
+        bookingDetail.booking_time,
+        "HH:mm:ss"
+      ).format("HH:mm");
+    }
+    console.log("Booking Detail:", bookingDetail);
+    res.render("client/pages/profile-exam-booking-history-detail", {
+      pageTitle: "Chi tiết lịch khám",
+      booking: bookingDetail,
+    });
+  } catch (error) {
+    console.error("Controller Error:", error);
+    res.status(500).send("Lỗi khi tải chi tiết lịch khám");
+  }
+};
+
+module.exports.inoculationBookingDetailProfile = async (req, res) => {
+  try {
+    const bookingId = parseInt(req.params.bookingId);
+    const userId = req.infoUser.customer_id;
+
+    if (!bookingId) {
+      return res.status(400).send("Thiếu mã đặt lịch");
+    }
+
+    const bookingDetail = await bookingModel.getInoculationBookingDetail(
+      bookingId
+    );
+
+    if (!bookingDetail) {
+      return res.status(404).send("Không tìm thấy thông tin đặt lịch");
+    }
+
+    // Verify that this booking belongs to the logged-in user
+    if (bookingDetail.customer_id !== userId) {
+      return res.status(403).send("Bạn không có quyền xem thông tin này");
+    }
+
+    // Format time
+    if (bookingDetail.booking_time) {
+      bookingDetail.booking_time = moment(
+        bookingDetail.booking_time,
+        "HH:mm:ss"
+      ).format("HH:mm");
+    }
+
+    res.render("client/pages/profile-inoculation-booking-history-detail", {
+      pageTitle: "Chi tiết lịch tiêm chủng",
+      booking: bookingDetail,
+    });
+  } catch (error) {
+    console.error("Controller Error:", error);
+    res.status(500).send("Lỗi khi tải chi tiết lịch tiêm chủng");
+  }
+};

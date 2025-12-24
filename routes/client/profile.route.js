@@ -20,6 +20,16 @@ route.get("/orders/detail/:invoiceId", profileController.orderDetailProfile);
 
 route.get("/booking-history", profileController.bookingHistory);
 
+route.get(
+  "/exam-booking-history/detail/:bookingId",
+  profileController.examBookingDetailProfile
+);
+
+route.get(
+  "/inoculation-booking-history/detail/:bookingId",
+  profileController.inoculationBookingDetailProfile
+);
+
 route.get("/vaccine-package", profileController.myPackagesPage);
 
 // routes/client/service.route.js (ví dụ)

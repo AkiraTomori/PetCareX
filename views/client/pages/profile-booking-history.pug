@@ -51,18 +51,30 @@ block main
                         span.status-badge.status-completed
                           i.fas.fa-check-double
                           span Đã hoàn thành
+                      else if booking.booking_status === 'finished'
+                        span.status-badge.status-finished
+                          i.fas.fa-check-double
+                          span Đã hoàn thành
                       else
                         span.status-badge.status-cancelled
                           i.fas.fa-times-circle
                           span Đã hủy
                     td.text-center
                       .action-buttons
-                        a.btn-action(
-                          href=`/profile/booking-history/detail?booking_id=${booking.booking_id}`,
-                          title='Xem chi tiết',
-                          data-toggle='tooltip'
-                        )
-                          i.fas.fa-eye
+                        if booking.booking_type == "exam"
+                          a.btn-action(
+                            href=`/profile/exam-booking-history/detail/${booking.booking_id}`,
+                            title='Xem chi tiết',
+                            data-toggle='tooltip'
+                          )
+                            i.fas.fa-eye
+                        else 
+                          a.btn-action(
+                            href=`/profile/inoculation-booking-history/detail/${booking.booking_id}`,
+                            title='Xem chi tiết',
+                            data-toggle='tooltip'
+                          )
+                            i.fas.fa-eye
               else
                 tr.empty-row
                   td(colspan="7")

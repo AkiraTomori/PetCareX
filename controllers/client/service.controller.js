@@ -187,9 +187,20 @@ module.exports.postExamine = async (req, res) => {
 
 module.exports.inoculate = async (req, res) => {
   const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
+
+  // Lọc vaccines: chỉ giữ vaccine còn hạn VÀ có stock ở ít nhất 1 chi nhánh
+  const validVaccines = [];
   for (const v of vaccines) {
-    v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
-    v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+    const hasStock = await vaccineModel.hasStockInAnyBranch(v.vaccine_id);
+    if (hasStock) {
+      v.entry_date = moment(v.entry_date).format("DD/MM/YYYY");
+      v.expiry_date = moment(v.expiry_date).format("DD/MM/YYYY");
+      // Lấy danh sách chi nhánh có stock cho vaccine này
+      const branches = await vaccineModel.getBranchesByVaccineId(v.vaccine_id);
+
+      v.availableBranches = branches;
+      validVaccines.push(v);
+    }
   }
 
   let userPets = [];
@@ -200,22 +211,71 @@ module.exports.inoculate = async (req, res) => {
   // Pagination for vaccines
   const vaccinePage = parseInt(req.query.vaccinePage) || 1;
   const limitVaccines = 10;
-  const totalVaccines = vaccines.length;
+  const totalVaccines = validVaccines.length;
   const totalPagesVaccines = Math.ceil(totalVaccines / limitVaccines);
   const startVaccines = (vaccinePage - 1) * limitVaccines;
   const endVaccines = startVaccines + limitVaccines;
-  const paginatedVaccines = vaccines.slice(startVaccines, endVaccines);
+  const paginatedVaccines = validVaccines.slice(startVaccines, endVaccines);
 
-  // Pagination for packages
+  // Pagination for packages - chỉ hiển thị gói có tất cả vaccine còn hạn VÀ có stock
   const packagePage = parseInt(req.query.packagePage) || 1;
   const limitPackages = 10;
   const detailedPackages = [];
+
   for (const p of packages) {
     const vaccinesInPackage = await vaccineModel.getVaccineByPackageId(
       p.vaccine_package_id
     );
-    detailedPackages.push({ ...p, vaccines: vaccinesInPackage });
+
+    // Kiểm tra tất cả vaccine trong gói còn hạn sử dụng VÀ có stock
+    let allVaccinesValid = true;
+    const validPackageVaccines = [];
+
+    for (const v of vaccinesInPackage) {
+      const expiryDate = new Date(v.expiry_date);
+      const today = new Date();
+      const hasStock = await vaccineModel.hasStockInAnyBranch(v.vaccine_id);
+
+      if (expiryDate >= today && hasStock) {
+        // Lấy chi nhánh có stock cho vaccine này
+        v.availableBranches = await vaccineModel.getBranchesByVaccineId(
+          v.vaccine_id
+        );
+        validPackageVaccines.push(v);
+      } else {
+        allVaccinesValid = false;
+        break;
+      }
+    }
+
+    // Chỉ thêm gói nếu tất cả vaccine còn hạn và có stock
+    if (allVaccinesValid && validPackageVaccines.length > 0) {
+      // Tìm các chi nhánh có TẤT CẢ vaccine trong gói
+      const branchMap = {};
+      for (const v of validPackageVaccines) {
+        for (const branch of v.availableBranches) {
+          if (!branchMap[branch.branch_id]) {
+            branchMap[branch.branch_id] = {
+              ...branch,
+              vaccineCount: 0,
+            };
+          }
+          branchMap[branch.branch_id].vaccineCount++;
+        }
+      }
+
+      // Chỉ giữ chi nhánh có đầy đủ vaccine trong gói
+      p.availableBranches = Object.values(branchMap).filter(
+        (b) => b.vaccineCount === validPackageVaccines.length
+      );
+
+      // Chỉ thêm gói nếu có ít nhất 1 chi nhánh có đủ vaccine
+      if (p.availableBranches.length > 0) {
+        detailedPackages.push({ ...p, vaccines: validPackageVaccines });
+      }
+    }
   }
+
   const totalPackages = detailedPackages.length;
   const totalPagesPackages = Math.ceil(totalPackages / limitPackages);
   const startPackages = (packagePage - 1) * limitPackages;
@@ -223,7 +283,6 @@ module.exports.inoculate = async (req, res) => {
   const paginatedPackages = detailedPackages.slice(startPackages, endPackages);
 
   const view = req.query.view || "single";
-
   const allBranches = await branchModel.findAllBranch();
   const allSpecies = await petModel.getAllSpecies();
   res.render("client/pages/inoculate", {

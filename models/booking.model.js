@@ -207,3 +207,257 @@ module.exports.getUserBookings = async (
     throw error;
   }
 };
+
+module.exports.getExamBookingDetail = async (bookingId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request().input("BookingId", sql.Int, bookingId)
+      .query(`
+        SELECT
+          -- Booking information
+          B.booking_id,
+          B.booking_date,
+          B.booking_time,
+          B.booking_status,
+          B.booking_type,
+          
+          -- Pet information
+          P.pet_id,
+          P.pet_name,
+          P.breed AS pet_breed,
+          P.date_of_birth AS pet_dob,
+          P.gender AS pet_gender,
+          P.health_condition,
+          
+          -- Species
+          SP.species_name,
+          
+          -- Branch information
+          BR.branch_id,
+          BR.branch_name,
+          BR.address AS branch_address,
+          BR.phone_number AS branch_phone,
+          
+          -- Customer information
+          C.customer_id,
+          C.full_name AS customer_name,
+          C.phone_number AS customer_phone,
+          
+          -- Medical Examination information
+          ME.symptom_description,
+          ME.next_appointment,
+          ME.level AS exam_level,
+          
+          -- Disease information
+          D.disease_id,
+          D.disease_name,
+          D.disease_description,
+          
+          -- Examination Type
+          ET.exam_type_id,
+          ET.exam_type_name,
+          ET.exam_type_code,
+          ET.exam_price,
+          
+          -- Veterinarian/Staff information
+          S.staff_id,
+          S.full_name AS staff_name,
+          S.phone_number AS staff_phone,
+          
+          -- Veterinarian specific info
+          V.degree,
+          V.specialty,
+          
+          -- Invoice information (if exists)
+          I.invoice_id,
+          I.created_at AS invoice_date,
+          I.payment_method,
+          I.invoice_status,
+          I.total_price,
+          I.invoice_type,
+          
+          -- Invoice Staff
+          InvStaff.staff_id AS invoice_staff_id,
+          InvStaff.full_name AS invoice_staff_name
+          
+        FROM Booking B
+        JOIN Pet P ON B.pet_id = P.pet_id
+        JOIN Species SP ON P.species_id = SP.species_id
+        JOIN Branch BR ON B.branch_id = BR.branch_id
+        JOIN Customer C ON P.customer_id = C.customer_id
+        LEFT JOIN MedicalExamination ME ON B.booking_id = ME.booking_id
+        LEFT JOIN Disease D ON ME.disease_id = D.disease_id
+        LEFT JOIN ExaminationType ET ON ME.exam_type_id = ET.exam_type_id
+        LEFT JOIN Staff S ON ME.staff_id = S.staff_id
+        LEFT JOIN Veterinarian V ON S.staff_id = V.vet_id
+        LEFT JOIN Invoice I ON I.invoice_id = (
+          SELECT TOP 1 invoice_id
+          FROM Invoice
+          WHERE customer_id = C.customer_id
+          AND invoice_type = 'exam'
+          AND invoice_id IN (
+            SELECT invoice_id 
+            FROM MedicalExaminationInvoiceDetail
+          )
+          AND created_at >= B.booking_date
+          ORDER BY created_at ASC
+        )
+        LEFT JOIN Staff InvStaff ON I.staff_id = InvStaff.staff_id
+        WHERE B.booking_id = @BookingId
+      `);
+
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Error fetching exam booking detail:", error);
+    throw error;
+  }
+};
+
+module.exports.getInoculationBookingDetail = async (bookingId) => {
+  try {
+    const db = await getDb();
+    const result = await db.request().input("BookingId", sql.Int, bookingId)
+      .query(`
+        SELECT
+          -- Booking information
+          B.booking_id,
+          B.booking_date,
+          B.booking_time,
+          B.booking_status,
+          B.booking_type,
+          
+          -- Pet information
+          P.pet_id,
+          P.pet_name,
+          P.breed AS pet_breed,
+          P.date_of_birth AS pet_dob,
+          P.gender AS pet_gender,
+          P.health_condition,
+          
+          -- Species
+          SP.species_name,
+          
+          -- Branch information
+          BR.branch_id,
+          BR.branch_name,
+          BR.address AS branch_address,
+          BR.phone_number AS branch_phone,
+          
+          -- Customer information
+          C.customer_id,
+          C.full_name AS customer_name,
+          C.phone_number AS customer_phone,
+          
+          -- Inoculation information
+          INOC.staff_id,
+          
+          -- Staff information
+          S.staff_id,
+          S.full_name AS staff_name,
+          S.phone_number AS staff_phone,
+          
+          -- Check if it's a package booking
+          BP.vaccine_package_id,
+          VP.vaccine_package_name,
+          VP.vaccine_package_discount,
+          
+          -- Invoice information (if exists)
+          I.invoice_id,
+          I.created_at AS invoice_date,
+          I.payment_method,
+          I.invoice_status,
+          I.total_price,
+          I.invoice_type,
+          
+          -- Invoice Staff
+          InvStaff.staff_id AS invoice_staff_id,
+          InvStaff.full_name AS invoice_staff_name
+          
+        FROM Booking B
+        JOIN Pet P ON B.pet_id = P.pet_id
+        JOIN Species SP ON P.species_id = SP.species_id
+        JOIN Branch BR ON B.branch_id = BR.branch_id
+        JOIN Customer C ON P.customer_id = C.customer_id
+        LEFT JOIN Inoculation INOC ON B.booking_id = INOC.booking_id
+        LEFT JOIN Staff S ON INOC.staff_id = S.staff_id
+        LEFT JOIN BookingPackage BP ON B.booking_id = BP.booking_id
+        LEFT JOIN VaccinePackage VP ON BP.vaccine_package_id = VP.vaccine_package_id
+        LEFT JOIN Invoice I ON I.invoice_id = (
+          SELECT TOP 1 invoice_id
+          FROM Invoice
+          WHERE customer_id = C.customer_id
+          AND invoice_type = 'inoculation'
+          AND (
+            invoice_id IN (SELECT invoice_id FROM InoculationSingleDetail)
+            OR invoice_id IN (SELECT invoice_id FROM InoculationPackageDetail)
+          )
+          AND created_at >= B.booking_date
+          ORDER BY created_at ASC
+        )
+        LEFT JOIN Staff InvStaff ON I.staff_id = InvStaff.staff_id
+        WHERE B.booking_id = @BookingId
+      `);
+
+    const booking = result.recordset[0];
+
+    if (!booking) {
+      return null;
+    }
+
+    // Get vaccine details based on booking type
+    if (booking.vaccine_package_id) {
+      // Package booking - get all shots from InoculationPackageShot
+      const shotsResult = await db
+        .request()
+        .input("BookingId", sql.Int, bookingId).query(`
+          SELECT 
+            IPS.vaccine_id,
+            IPS.shot_status,
+            IPS.booking_id AS shot_booking_id,
+            V.vaccine_name,
+            V.origin,
+            V.unit_price,
+            V.vaccine_dosage,
+            V.expiry_date
+          FROM InoculationPackageShot IPS
+          JOIN Vaccine V ON IPS.vaccine_id = V.vaccine_id
+          WHERE IPS.invoice_id = (
+            SELECT TOP 1 invoice_id
+            FROM Invoice
+            WHERE customer_id = (SELECT customer_id FROM Pet WHERE pet_id = (SELECT pet_id FROM Booking WHERE booking_id = @BookingId))
+            AND invoice_type = 'inoculation'
+            AND invoice_id IN (SELECT invoice_id FROM InoculationPackageDetail)
+            ORDER BY created_at ASC
+          )
+          AND IPS.pet_id = (SELECT pet_id FROM Booking WHERE booking_id = @BookingId)
+        `);
+
+      booking.vaccines = shotsResult.recordset;
+      booking.is_package = true;
+    } else {
+      // Single vaccine booking - get from VaccineInoculation
+      const vaccineResult = await db
+        .request()
+        .input("BookingId", sql.Int, bookingId).query(`
+          SELECT 
+            VI.vaccine_id,
+            V.vaccine_name,
+            V.origin,
+            V.unit_price,
+            V.vaccine_dosage,
+            V.expiry_date
+          FROM VaccineInoculation VI
+          JOIN Vaccine V ON VI.vaccine_id = V.vaccine_id
+          WHERE VI.booking_id = @BookingId
+        `);
+
+      booking.vaccines = vaccineResult.recordset;
+      booking.is_package = false;
+    }
+
+    return booking;
+  } catch (error) {
+    console.error("Error fetching inoculation booking detail:", error);
+    throw error;
+  }
+};

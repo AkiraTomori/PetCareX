@@ -548,7 +548,7 @@ BEGIN
 END;
 
 
-
+go
 
 CREATE OR ALTER PROCEDURE sp_GetBookingDetail
     @BookingId INT
