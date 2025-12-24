@@ -62,10 +62,7 @@ block main
                                 data-bs-target="#bookingModal"
                               ) Đặt lịch (dùng gói)
                             else if state == 'scheduled'
-                              a.btn.btn-sm.btn-outline-secondary(
-                                href=`/booking/${v.booking_id || ''}`
-                                class=!v.booking_id ? 'disabled' : ''
-                              ) Xem lịch
+                              span.text-muted Hãy đi tiêm đúng lịch nhé!
                             else
                               span.text-success
                                 i.bi.bi-check-lg
