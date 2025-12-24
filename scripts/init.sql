@@ -523,15 +523,15 @@ CREATE TABLE StaffFeedback
 GO
 
 
-ALTER TABLE InoculationPackageShot
-ADD booking_id INT NULL,
-    shot_status NVARCHAR(20) NOT NULL CONSTRAINT DF_IPS_shot_status DEFAULT 'pending';
-GO
+-- ALTER TABLE InoculationPackageShot
+-- ADD booking_id INT NULL,
+--     shot_status NVARCHAR(20) NOT NULL CONSTRAINT DF_IPS_shot_status DEFAULT 'pending';
+-- GO
 
-ALTER TABLE InoculationPackageShot
-ADD CONSTRAINT FK_IPS_Booking
-FOREIGN KEY (booking_id) REFERENCES Booking(booking_id);
-GO
+-- ALTER TABLE InoculationPackageShot
+-- ADD CONSTRAINT FK_IPS_Booking
+-- FOREIGN KEY (booking_id) REFERENCES Booking(booking_id);
+-- GO
 
 GO
 CREATE TABLE BookingPackage (

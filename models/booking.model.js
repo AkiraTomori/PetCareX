@@ -111,40 +111,40 @@ module.exports.createBookingInoculateSingle = async (data, user) => {
   return result.recordset[0];
 };
 
-module.exports.createBookingPackageFirstShot = async (data, user) => {
-  const db = await getDb();
+// module.exports.createBookingPackageFirstShot = async (data, user) => {
+//   const db = await getDb();
 
-  const result = await db
-    .request()
-    .input("AccountId", sql.Int, user.account_id)
-    .input("BranchId", sql.VarChar(10), data.branch)
-    .input("AppointmentDate", sql.Date, data.appointmentDate)
-    .input("AppointmentTime", sql.Time(0), data.appointmentTime)
-    .input("PetId", sql.Int, parseInt(data.petId))
-    .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId) // <-- gói
-    .input("FirstVaccineId", sql.Int, parseInt(data.firstVaccineId))   // <-- mũi đầu (nếu bạn cho chọn)
-    .execute("sp_CreateBookingPackage_FirstShot");
+//   const result = await db
+//     .request()
+//     .input("AccountId", sql.Int, user.account_id)
+//     .input("BranchId", sql.VarChar(10), data.branch)
+//     .input("AppointmentDate", sql.Date, data.appointmentDate)
+//     .input("AppointmentTime", sql.Time(0), data.appointmentTime)
+//     .input("PetId", sql.Int, parseInt(data.petId))
+//     .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId) // <-- gói
+//     .input("FirstVaccineId", sql.Int, parseInt(data.firstVaccineId))   // <-- mũi đầu (nếu bạn cho chọn)
+//     .execute("sp_CreateBookingPackage_FirstShot");
 
-  return result.recordset[0];
-};
+//   return result.recordset[0];
+// };
 
-module.exports.createBookingPackageNextShot = async (data, user) => {
-  const db = await getDb();
+// module.exports.createBookingPackageNextShot = async (data, user) => {
+//   const db = await getDb();
 
-  const result = await db
-    .request()
-    .input("AccountId", sql.Int, user.account_id)
-    .input("BranchId", sql.VarChar(10), data.branch)
-    .input("AppointmentDate", sql.Date, data.appointmentDate)
-    .input("AppointmentTime", sql.Time(0), data.appointmentTime)
-    .input("PetId", sql.Int, parseInt(data.petId))
-    .input("InvoiceId", sql.Int, parseInt(data.invoiceId))
-    .input("No", sql.Int, parseInt(data.no))
-    .input("VaccineId", sql.Int, parseInt(data.vaccineId))
-    .execute("sp_CreateBookingPackage_NextShot");
+//   const result = await db
+//     .request()
+//     .input("AccountId", sql.Int, user.account_id)
+//     .input("BranchId", sql.VarChar(10), data.branch)
+//     .input("AppointmentDate", sql.Date, data.appointmentDate)
+//     .input("AppointmentTime", sql.Time(0), data.appointmentTime)
+//     .input("PetId", sql.Int, parseInt(data.petId))
+//     .input("InvoiceId", sql.Int, parseInt(data.invoiceId))
+//     .input("No", sql.Int, parseInt(data.no))
+//     .input("VaccineId", sql.Int, parseInt(data.vaccineId))
+//     .execute("sp_CreateBookingPackage_NextShot");
 
-  return result.recordset[0];
-};
+//   return result.recordset[0];
+// };
 
 module.exports.createBookingInoculate = async (data, user) => {
   try {
