@@ -1,0 +1,179 @@
+extends ../layouts/default.pug
+
+block styles
+  link(rel="stylesheet" href="/admin/assets/css/manage-booking-create.css")
+
+block main
+  h1.box-title Tạo Lịch Đặt Khám
+
+  //- Form Section
+  section.section-examine
+    .container
+      .inner-wrap
+        .inner-head
+          h2.inner-title Điền Thông Tin Khách Hàng & Đặt Lịch
+
+        form#admin-booking-form-create
+
+          //- BƯỚC 1: TRA CỨU/NHẬP THÔNG TIN KHÁCH HÀNG
+          .form-section
+            h3.section-header 
+              span.step-number 1
+              | Thông Tin Khách Hàng
+            
+            //- Hàng 1: SĐT & Nút Tra Cứu
+            .inner-row
+              .inner-item
+                label.inner-label Số điện thoại khách <span style="color: red">*</span>
+                .input-group
+                  input.inner-input(
+                    type="tel"
+                    id="customer-phone"
+                    name="phone"
+                    placeholder="0909xxxxxx"
+                    required
+                  )
+                  button.btn.btn-primary(type="button" id="btn-search-customer")
+                    i.fa-solid.fa-magnifying-glass
+                    |  Tra Cứu
+
+              .inner-item
+                label.inner-label Họ tên khách <span style="color: red">*</span>
+                input.inner-input(
+                  type="text"
+                  id="customer-fullname"
+                  name="fullName"
+                  placeholder="Nguyễn Văn A"
+                  required
+                )
+
+            //- Thông báo tìm kiếm
+            #search-result(style="display: none;")
+              .alert.alert-info(style="margin-top: 15px; padding: 12px; border-radius: 4px; background-color: #e7f3ff; border-left: 4px solid #0d6efd; color: #0d6efd;")
+                span#search-result-text Đã tìm thấy khách hàng
+              
+
+          //- BƯỚC 2: CHỌN DỊCH VỤ & THỜI GIAN
+          .form-section
+            h3.section-header
+              span.step-number 2
+              | Lịch Hẹn
+            
+            //- Hàng 1: Chi nhánh & Ngày hẹn
+            .inner-row
+              .inner-item
+                label.inner-label Chi nhánh <span style="color: red">*</span>
+                select.inner-input(id="branch-service-booking" name="branchId" required)
+                  option(value="" disabled selected) -- Chọn chi nhánh --
+                  if branches
+                    each branch in branches
+                      option(value=branch.branch_id) #{branch.branch_name}
+
+              .inner-item
+                label.inner-label Ngày hẹn <span style="color: red">*</span>
+                input.inner-input(
+                  type="date"
+                  id="date-service-booking"
+                  name="date-service-booking"
+                  required
+                  disabled
+                )
+
+            //- Hàng 3: Bác sĩ & Giờ khám
+            .inner-row
+              .inner-item
+                label.inner-label Bác sĩ phụ trách (Tùy chọn)
+                select.inner-input(id="doctor-service-booking" name="doctorId" disabled)
+                  option(value="") -- Vui lòng chọn bác sĩ --
+
+              .inner-item
+                label.inner-label Giờ khám mong muốn <span style="color: red">*</span>
+                select.inner-input(
+                  id="time-service-booking"
+                  name="time-service-booking"
+                  required
+                  disabled
+                )
+                  option(value="" disabled selected) -- Chọn khung giờ --
+
+          //- BƯỚC 3: CHỌN THÚ CƯNG & LOẠI KHÁM
+          .form-section
+            h3.section-header
+              span.step-number 3
+              | Thông Tin Thú Cưng
+            
+            //- Thú cưng (Hiện thị danh sách của khách)
+            .inner-row
+              .inner-item
+                label.inner-label Chọn thú cưng <span style="color: red">*</span>
+                select.inner-input(id="petSelect" name="petId" required disabled)
+                  option(value="" disabled selected) -- Chọn thú cưng --
+                .text-muted.small.mt-2 
+                  span#pet-list-hint (Tra cứu khách để xem danh sách thú cưng)
+
+              .inner-item
+                label.inner-label Loại khám <span style="color: red">*</span>
+                select.inner-input(id="examTypeSelect" name="serviceType" required disabled)
+                  option(value="" disabled selected) -- Chọn loại khám --
+                  if allExamsTypes
+                    each examType in allExamsTypes
+                      option(value=examType.exam_type_id) #{examType.exam_type_name}
+
+            //- Triệu chứng/Ghi chú
+            .inner-row
+              .inner-item.full-width
+                label.inner-label Triệu chứng / Ghi chú thêm
+                textarea.inner-input(
+                  id="symptoms"
+                  name="symptoms"
+                  rows="3"
+                  placeholder="Mô tả tình trạng sức khỏe hiện tại..."
+                )
+
+          //- BƯỚC 4: TẠO PET MỚI (Nếu khách chưa có)
+          #new-pet-section.form-section(style="display: none;")
+            h3.section-header
+              span.step-number 4
+              | Thêm Thú Cưng Mới (Nếu cần)
+            
+            .inner-row
+              .inner-item
+                label.inner-label Tên thú cưng
+                input.inner-input(
+                  type="text"
+                  id="new-pet-name"
+                  name="newPetName"
+                  placeholder="Vd: Mèo Miu"
+                )
+
+              .inner-item
+                label.inner-label Loài thú cưng
+                select.inner-input(id="new-pet-species" name="newPetSpecies")
+                  option(value="" disabled selected) -- Chọn loài --
+                  if allSpecies
+                    each species in allSpecies
+                      option(value=species.species_id) #{species.species_name}
+
+            .inner-row
+              .inner-item
+                label.inner-label Giới tính
+                select.inner-input(id="new-pet-gender" name="newPetGender")
+                  option(value="" disabled selected) -- Chọn giới tính --
+                  option(value="M") Đực
+                  option(value="F") Cái
+
+              .inner-item
+                label.inner-label Ngày sinh (Tùy chọn)
+                input.inner-input(
+                  type="date"
+                  id="new-pet-dob"
+                  name="newPetDOB"
+                )
+
+          //- NUTS SUBMIT
+          .inner-button-wrap
+            button.btn.btn-secondary(type="button" onclick="history.back()") Hủy
+            button.btn.btn-primary(type="submit") Tạo Lịch Khám
+
+block script
+  script(src="/admin/assets/js/manage-booking-create.js")
