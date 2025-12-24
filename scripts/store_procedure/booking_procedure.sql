@@ -54,7 +54,7 @@ BEGIN
 
         -- ✅ insert MedicalExamination kèm exam_type_id (KHÔNG dùng MedicalExaminationType nữa)
         INSERT INTO MedicalExamination (booking_id, symptom_description, staff_id, level, exam_type_id)
-        VALUES (@BookingId, @Symptoms, @DoctorId, N'Chờ khám', @ServiceType);
+        VALUES (@BookingId, @Symptoms, @DoctorId, NULL, @ServiceType);
 
         COMMIT;
 
@@ -509,3 +509,126 @@ BEGIN
     END CATCH
 END
 GO
+
+
+
+
+CREATE OR ALTER PROCEDURE sp_GetBookingsByCustomerPagination
+    @Page INT,
+    @Limit INT,
+    @user_id INT             
+AS
+BEGIN
+    DECLARE @Offset INT;
+    SET @Offset = (@Page - 1) * @Limit;
+    SELECT *
+    FROM (
+        SELECT 
+            B.booking_id,
+            B.booking_date,
+            B.booking_time,
+            B.booking_status,
+            B.booking_type,
+            P.pet_id,
+            BR.branch_name,
+            ROW_NUMBER() OVER (ORDER BY B.booking_date DESC, B.booking_time DESC) AS RowNum
+        FROM Booking AS B
+            LEFT JOIN Branch AS BR ON B.branch_id = BR.branch_id
+            INNER JOIN Pet AS P ON B.pet_id = P.pet_id -- Join bảng Pet để lấy customer_id
+        WHERE P.customer_id = @user_id 
+    ) AS SubQuery
+    WHERE RowNum > @Offset 
+      AND RowNum <= (@Offset + @Limit);
+
+    -- 2. Lấy tổng số lượng booking (để tính TotalPages)
+    SELECT COUNT(*) AS Total
+    FROM Booking AS B
+    INNER JOIN Pet AS P ON B.pet_id = P.pet_id
+    WHERE P.customer_id = @user_id
+END;
+
+
+
+
+CREATE OR ALTER PROCEDURE sp_GetBookingDetail
+    @BookingId INT
+AS
+BEGIN
+    DECLARE @BookingType VARCHAR(20);
+    SELECT @BookingType = booking_type
+    FROM Booking
+    WHERE booking_id = @BookingId;
+
+    -- === TRƯỜNG HỢP 1: KHÁM BỆNH (EXAM) ===
+    IF @BookingType = 'exam' OR @BookingType = 'examination' 
+    BEGIN
+        SELECT 
+            -- Thông tin chung
+            B.booking_id, B.booking_date, B.booking_time, B.booking_status, B.booking_type,
+            P.pet_name AS pet_name,
+            BR.branch_name,
+            
+            -- Thông tin chi tiết khám
+            ME.symptom_description,
+            ME.level,
+            ME.next_appointment,
+            D.disease_name,             -- Tên bệnh
+            D.disease_description,
+            S.full_name AS staff_name,  -- Bác sĩ khám
+            
+            -- Danh sách dịch vụ (chuẩn hóa tên cột để dễ map ở backend)
+            ET.exam_type_name AS service_name,
+            ET.exam_price AS service_price,
+            ET.exam_type_code AS service_code,
+            NULL AS origin -- Cột này của vaccine, exam không có nên để NULL hoặc bỏ qua
+            
+        FROM Booking B
+            JOIN Pet P ON B.pet_id = P.pet_id
+            JOIN Branch BR ON B.branch_id = BR.branch_id
+            -- Join nhóm Khám
+            LEFT JOIN MedicalExamination ME ON B.booking_id = ME.booking_id
+            LEFT JOIN Staff S ON ME.staff_id = S.staff_id
+            LEFT JOIN Disease D ON ME.disease_id = D.disease_id
+            -- Join lấy loại khám
+            LEFT JOIN MedicalExaminationType MET ON B.booking_id = MET.booking_id
+            LEFT JOIN ExaminationType ET ON MET.exam_type_id = ET.exam_type_id
+        WHERE B.booking_id = @BookingId;
+    END
+
+    -- === TRƯỜNG HỢP 2: TIÊM CHỦNG (INOCULATION) ===
+    ELSE IF @BookingType = 'inoculation'
+    BEGIN
+        SELECT 
+            -- Thông tin chung
+            B.booking_id, B.booking_date, B.booking_time, B.booking_status, B.booking_type,
+            P.pet_name AS pet_name,
+            BR.branch_name,
+            
+            -- Các cột của khám để NULL (vì không dùng đến)
+            NULL AS symptom_description,
+            NULL AS level,
+            NULL AS next_appointment,
+            NULL AS disease_name,
+            NULL AS disease_description,
+            
+            S.full_name AS staff_name, -- Người tiêm
+            
+            -- Danh sách Vaccine (Map về cùng tên cột service_name để code backend dùng chung)
+            V.vaccine_name AS service_name,
+            V.unit_price AS service_price,
+            NULL AS service_code,
+            V.origin AS origin,
+            V.vaccine_dosage AS dosage
+            
+        FROM Booking B
+            JOIN Pet P ON B.pet_id = P.pet_id
+            JOIN Branch BR ON B.branch_id = BR.branch_id
+            -- Join nhóm Tiêm
+            LEFT JOIN Inoculation I ON B.booking_id = I.booking_id
+            LEFT JOIN Staff S ON I.staff_id = S.staff_id
+            -- Join lấy Vaccine
+            LEFT JOIN VaccineInoculation VI ON B.booking_id = VI.booking_id
+            LEFT JOIN Vaccine V ON VI.vaccine_id = V.vaccine_id
+        WHERE B.booking_id = @BookingId;
+    END
+END;

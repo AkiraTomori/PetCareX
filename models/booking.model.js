@@ -5,12 +5,9 @@ module.exports.createBookingExam = async (data, user) => {
   try {
     const db = await getDb();
 
-
     const result = await db
       .request()
       .input("AccountId", sql.Int, user.account_id)
-
-      // 2. Thông tin lịch hẹn
       .input("BranchId", sql.VarChar(10), data["branch-service-booking"])
       .input("AppointmentDate", sql.Date, data["date-service-booking"])
       .input("AppointmentTime", sql.VarChar(8), data["time-service-booking"])
@@ -20,11 +17,11 @@ module.exports.createBookingExam = async (data, user) => {
         data.doctorId ? parseInt(data.doctorId) : null
       )
 
-      .input("PetId", sql.Int, parseInt(data.petId)) 
-      
+      .input("PetId", sql.Int, parseInt(data.petId))
+
       // 4. Các thông tin khác
       .input("Symptoms", sql.NVarChar(255), data.symptoms)
-      .input("ServiceType", sql.VarChar(10), data.serviceType) 
+      .input("ServiceType", sql.VarChar(10), data.serviceType)
 
       .execute("sp_CreateBookingExam");
 
@@ -38,7 +35,7 @@ module.exports.createBookingExam = async (data, user) => {
 module.exports.findAllBookings = async (filters) => {
   try {
     const db = await getDb();
-    
+
     // Xử lý tham số đầu vào (tránh undefined)
     const page = filters.page || 1;
     const limit = filters.limit || 10;
@@ -47,7 +44,8 @@ module.exports.findAllBookings = async (filters) => {
     const date = filters.date || null;
     const keyword = filters.keyword || null;
 
-    const request = db.request()
+    const request = db
+      .request()
       .input("Page", sql.Int, page)
       .input("Limit", sql.Int, limit)
       .input("Status", sql.VarChar(20), status)
@@ -59,9 +57,8 @@ module.exports.findAllBookings = async (filters) => {
 
     return {
       bookings: result.recordsets[0], // Danh sách kết quả
-      total: result.recordsets[1][0].Total // Tổng số dòng
+      total: result.recordsets[1][0].Total, // Tổng số dòng
     };
-
   } catch (error) {
     console.error("Lỗi lấy danh sách đặt lịch:", error);
     throw error;
@@ -71,10 +68,11 @@ module.exports.findAllBookings = async (filters) => {
 module.exports.getBookingById = async (id) => {
   try {
     const db = await getDb();
-    const result = await db.request()
+    const result = await db
+      .request()
       .input("BookingId", sql.Int, id)
       .execute("sp_GetBookingDetail");
-      
+
     return result.recordset[0];
   } catch (error) {
     throw error;
@@ -84,10 +82,13 @@ module.exports.getBookingById = async (id) => {
 module.exports.updateStatus = async (id, status) => {
   try {
     const db = await getDb();
-    await db.request()
+    await db
+      .request()
       .input("Status", sql.VarChar(20), status)
-      .query(`UPDATE Booking SET booking_status = @Status WHERE booking_id = ${id}`);
-      
+      .query(
+        `UPDATE Booking SET booking_status = @Status WHERE booking_id = ${id}`
+      );
+
     return true;
   } catch (error) {
     throw error;
@@ -104,7 +105,7 @@ module.exports.createBookingInoculateSingle = async (data, user) => {
     .input("AppointmentDate", sql.Date, data.appointmentDate)
     .input("AppointmentTime", sql.Time(0), data.appointmentTime) // <-- TIME(0)
     .input("PetId", sql.Int, parseInt(data.petId))
-    .input("VaccineId", sql.Int, parseInt(data.vaccineId))       // <-- BỔ SUNG
+    .input("VaccineId", sql.Int, parseInt(data.vaccineId)) // <-- BỔ SUNG
     .input("BookingType", sql.NVarChar(20), "inoculation")
     .execute("sp_CreateBookingInoculate_Single");
 
@@ -122,7 +123,7 @@ module.exports.createBookingPackageFirstShot = async (data, user) => {
     .input("AppointmentTime", sql.Time(0), data.appointmentTime)
     .input("PetId", sql.Int, parseInt(data.petId))
     .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId) // <-- gói
-    .input("FirstVaccineId", sql.Int, parseInt(data.firstVaccineId))   // <-- mũi đầu (nếu bạn cho chọn)
+    .input("FirstVaccineId", sql.Int, parseInt(data.firstVaccineId)) // <-- mũi đầu (nếu bạn cho chọn)
     .execute("sp_CreateBookingPackage_FirstShot");
 
   return result.recordset[0];
@@ -173,5 +174,36 @@ module.exports.createBookingInoculate = async (data, user) => {
   }
 };
 
+module.exports.getUserBookings = async (
+  userId,
+  page = 1,
+  limit = 10,
+  bookingType = null
+) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("Page", sql.Int, page)
+      .input("Limit", sql.Int, limit)
+      .input("user_id", sql.Int, userId)
+      .execute("sp_GetBookingsByCustomerPagination");
 
+    const bookings = result.recordsets[0];
+    const totalCount = result.recordsets[1][0]
+      ? result.recordsets[1][0].Total
+      : 0;
 
+    return {
+      data: bookings,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
+  } catch (error) {
+    throw error;
+  }
+};

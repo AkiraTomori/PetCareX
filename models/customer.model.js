@@ -1,20 +1,23 @@
 const sql = require("mssql");
 const getDb = require("../config/database.config");
 
-
-module.exports.getCustomerStatistics = async (branch_id = null, days_inactive = 90) => {
+module.exports.getCustomerStatistics = async (
+  branch_id = null,
+  days_inactive = 90
+) => {
   try {
     const db = await getDb();
-    const result = await db.request()
-      .input('branch_id', sql.VarChar(10), branch_id)
-      .input('days_inactive', sql.Int, days_inactive)
-      .execute('sp_getCustomerStatistics');
+    const result = await db
+      .request()
+      .input("branch_id", sql.VarChar(10), branch_id)
+      .input("days_inactive", sql.Int, days_inactive)
+      .execute("sp_getCustomerStatistics");
     return result.recordset[0];
   } catch (error) {
     console.error("Lỗi khi lấy thống kê khách hàng:", error);
     throw error;
   }
-};  
+};
 module.exports.findCustomersPagination = async (page, limit, filters = {}) => {
   try {
     const db = await getDb();
@@ -44,6 +47,22 @@ module.exports.findCustomerWithID = async (id) => {
       .request()
       .input("customer_id", sql.Int, id)
       .execute("sp_FindCustomerByID");
+
+    return result.recordset[0];
+  } catch (error) {
+    console.error("Lỗi khi tìm khách hàng:", error);
+    throw error;
+  }
+};
+
+module.exports.findCustomerWithPhone = async (phone) => {
+  try {
+    const db = await getDb();
+
+    const result = await db
+      .request()
+      .input("phone_number", sql.Char(10), phone)
+      .execute("sp_FindCustomerByPhone");
 
     return result.recordset[0];
   } catch (error) {
@@ -163,7 +182,6 @@ module.exports.createCustomerInfo = async (customerData) => {
     throw error;
   }
 };
-
 
 module.exports.getCustomerMembershipStatistics = async (
   year,

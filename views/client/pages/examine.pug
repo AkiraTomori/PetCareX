@@ -22,7 +22,6 @@ block main
           p.inner-desc Quý khách vui lòng điền đầy đủ thông tin để dịch vụ chúng tôi phục vụ tốt nhất.
 
         form#examine-form-create
-          //- input(type="hidden" name="serviceType" value="KhamBenh")
 
           //- Hàng 1: Chi nhánh & Ngày hẹn (Date Only)
           .inner-row
@@ -53,12 +52,11 @@ block main
           .inner-row
             .inner-item
               label.inner-label Họ tên chủ nuôi <span style="color: red">*</span>
-              input.inner-input(type="text" name="fullName" placeholder="Nguyễn Văn A" required)
+              input.inner-input(type="text" name="fullName" placeholder="Nguyễn Văn A" value=infoUser.full_name required readonly)
             
             .inner-item
               label.inner-label Số điện thoại <span style="color: red">*</span>
-              input.inner-input(type="tel" name="phone" placeholder="0909xxxxxx" required)
-
+              input.inner-input(type="tel" name="phone" placeholder="0909xxxxxx" value=infoUser.phone_number required readonly)
           //- Hàng 4: Chọn thú cưng & Loại khám
           .inner-row
             .inner-item

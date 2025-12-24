@@ -18,9 +18,14 @@ route.get("/orders", profileController.orderProfile);
 
 route.get("/orders/detail/:invoiceId", profileController.orderDetailProfile);
 
-// routes/client/service.route.js (ví dụ)
-route.get("/vaccine-package", packageController.myPackagesPage);
-route.get("/vaccine-package/:invoiceId/:no/:petId/:packageId", packageController.packageDetailPage);
+route.get("/booking-history", profileController.bookingHistory);
 
+route.get("/vaccine-package", profileController.myPackagesPage);
+
+// routes/client/service.route.js (ví dụ)
+route.get(
+  "/vaccine-package/:invoiceId/:no/:petId/:packageId",
+  packageController.packageDetailPage
+);
 
 module.exports = route;

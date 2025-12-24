@@ -5,6 +5,7 @@ const staffModel = require("../../models/staff.model");
 const vaccineModel = require("../../models/vaccine.model");
 const bookingModel = require("../../models/booking.model");
 const invoiceModel = require("../../models/invoice.model");
+const customerModel = require("../../models/customer.model");
 const moment = require("moment");
 
 module.exports.product = async (req, res) => {
@@ -12,24 +13,24 @@ module.exports.product = async (req, res) => {
     const limit = 7;
     const page = parseInt(req.query.page || "1", 10);
     const offset = (page - 1) * limit;
-    const keyword = req.query.keyword || '';
+    const keyword = req.query.keyword || "";
 
     // Lấy chi nhánh được chọn từ query string, mặc định là B01
     const selectedBranchId = req.query.branch || "B01";
 
     let total, productsData;
-    
+
     // Nếu có keyword, tìm kiếm trên toàn bộ data
     if (keyword.trim()) {
       [total, productsData] = await Promise.all([
         productModel.countSearchProducts(keyword),
-        productModel.searchAllProducts(keyword, offset, limit)
+        productModel.searchAllProducts(keyword, offset, limit),
       ]);
     } else {
       // Nếu không có keyword, lấy tất cả sản phẩm với phân trang
       [total, productsData] = await Promise.all([
         productModel.getTotalProducts(),
-        productModel.getAllProducts(offset, limit)
+        productModel.getAllProducts(offset, limit),
       ]);
     }
 
@@ -55,22 +56,25 @@ module.exports.product = async (req, res) => {
         page_numbers.push({
           value: i,
           isCurrent: i === page,
-          isEllipsis: false
+          isEllipsis: false,
         });
-      } 
+      }
       // Thêm dấu ... khi có khoảng cách
       else if (i === page - 2 || i === page + 2) {
         // Chỉ thêm ellipsis nếu chưa có trong danh sách
-        if (page_numbers.length === 0 || !page_numbers[page_numbers.length - 1].isEllipsis) {
+        if (
+          page_numbers.length === 0 ||
+          !page_numbers[page_numbers.length - 1].isEllipsis
+        ) {
           page_numbers.push({
-            value: '...',
+            value: "...",
             isCurrent: false,
-            isEllipsis: true
+            isEllipsis: true,
           });
         }
       }
     }
-    
+
     res.render("client/pages/buy-product", {
       pageTitle: "Mua sản phẩm",
       products: productsWithStock,
@@ -115,7 +119,53 @@ module.exports.examine = async (req, res) => {
 
 module.exports.postExamine = async (req, res) => {
   try {
-    const result = await bookingModel.createBookingExam(req.body, req.infoUser);
+    const { phone } = req.body;
+    const existedCustomer = await customerModel.findCustomerWithPhone(phone);
+    if (!existedCustomer) {
+      const newCustomer = await customerModel.createCustomerInfo({
+        phone_number: phone,
+        full_name: req.body.fullName,
+      });
+      const {
+        pet_name,
+        species_id,
+        gender,
+        breed,
+        date_of_birth,
+        health_condition,
+      } = req.body;
+      const newPet = petModel.addPet({
+        pet_name,
+        species_id,
+        gender,
+        breed,
+        date_of_birth,
+        health_condition,
+        customer_id: newCustomer.customer_id,
+      });
+
+      if (newPet) {
+        req.body.petId = newPet.new_pet_id;
+      }
+    }
+
+    const bookingData = {
+      "branch-service-booking": req.body["branch-service-booking"],
+      "date-service-booking": req.body["date-service-booking"],
+      "time-service-booking": req.body["time-service-booking"],
+      doctorId: req.body.doctorId,
+      fullName: req.body.fullName,
+      phone: req.body.phone,
+      symptoms: req.body.symptoms,
+      serviceType: req.body.serviceType,
+      bookingType: "exam",
+      petId: req.body.petId,
+    };
+
+    const result = await bookingModel.createBookingExam(
+      bookingData,
+      req.infoUser
+    );
     if (result) {
       return res.json({
         code: "success",

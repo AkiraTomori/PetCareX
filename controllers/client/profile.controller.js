@@ -1,9 +1,57 @@
 const customerModel = require("../../models/customer.model");
 const petModel = require("../../models/pet.model");
 const invoiceModel = require("../../models/invoice.model");
+const bookingModel = require("../../models/booking.model");
+const packageModel = require("../../models/package.model");
+const vaccineModel = require("../../models/vaccine.model");
+const branchModel = require("../../models/branch.model");
+
+const moment = require("moment");
 
 module.exports.profile = (req, res) => {
   res.render("client/pages/profile", { pageTitle: "Chi tiết khách hàng" });
+};
+
+module.exports.myPackagesPage = async (req, res) => {
+  try {
+    const customerId = req.infoUser.customer_id;
+    const packages = await packageModel.getUnusedVaccines(customerId);
+
+    // Process each package to get vaccine details
+    for (const pack of packages) {
+      try {
+        const listVaccines = JSON.parse(pack.list_vaccines_json || "[]");
+        const vaccineIds = listVaccines.map((v) => v.vaccine_id);
+
+        // Get vaccine details for this package
+        const vaccinesInPackage = await vaccineModel.findVaccinesByIds(
+          vaccineIds
+        );
+        pack.vaccines = (vaccinesInPackage || []).map((v) => ({
+          ...v,
+          status: "pending",
+        }));
+      } catch (parseError) {
+        console.error("Error parsing list_vaccines_json:", parseError);
+        pack.vaccines = [];
+      }
+    }
+
+    const branches = await branchModel.findAllBranch();
+
+    return res.render("client/pages/profile-vaccine-packages", {
+      pageTitle: "Gói tiêm của tôi",
+      packages: packages,
+      branches: branches,
+    });
+  } catch (err) {
+    console.error("myPackagesPage error:", err);
+    return res.render("client/pages/profile-vaccine-packages", {
+      pageTitle: "Gói tiêm của tôi",
+      packages: [],
+      branches: [],
+    });
+  }
 };
 
 module.exports.editProfile = async (req, res) => {
@@ -172,7 +220,6 @@ module.exports.orderDetailProfile = async (req, res) => {
   try {
     const invoiceId = req.params.invoiceId;
     const userId = req.infoUser.customer_id;
-    console.log("Invoice ID:", invoiceId);
     const products = await invoiceModel.findAllInvoiceProducts(invoiceId);
     res.render("client/pages/profile-order-detail", {
       pageTitle: "Chi tiết đơn hàng",
@@ -184,5 +231,32 @@ module.exports.orderDetailProfile = async (req, res) => {
     console.error("Controller Error:", error);
     // Xử lý lỗi: Render trang 500 hoặc thông báo lỗi
     res.status(500).send("Lỗi khi tải chi tiết đơn hàng");
+  }
+};
+
+module.exports.bookingHistory = async (req, res) => {
+  try {
+    const customer_id = req.infoUser.customer_id;
+    const page = parseInt(req.query.page) || 1;
+    const limit = 5;
+    const bookings = await bookingModel.getUserBookings(
+      customer_id,
+      page,
+      limit
+    );
+    for (const booking of bookings.data) {
+      booking.booking_time = moment(booking.booking_time, "HH:mm:ss").format(
+        "HH:mm"
+      );
+    }
+    res.render("client/pages/profile-booking-history", {
+      pageTitle: "Lịch sử đặt dịch vụ",
+      bookings: bookings.data,
+      currentPage: bookings.pagination.page,
+      totalPages: bookings.pagination.totalPages,
+    });
+  } catch (error) {
+    console.error("Controller Error:", error);
+    res.status(500).send("Lỗi khi tải lịch sử đặt dịch vụ");
   }
 };

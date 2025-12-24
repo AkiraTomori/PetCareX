@@ -20,38 +20,34 @@ block main
               .profile-card
                 .profile-name
                   h3 #{infoDetail.full_name}
-                  p.text-muted Mã KH: #{infoDetail.customer_id}
+                  p.text-muted Mã TKKH: #{infoDetail.account_id}
                 
                 .membership-badge
                   .badge-container
-                    if true
+                    if infoDetail.membership_type == "VIP"
                       .membership-card.gold
                         <i class="fa-solid fa-crown"></i>
                         div
                           .membership-tier Hạng Vàng
-                          .membership-name GOLD MEMBER
-                    else if false
+                          .membership-name VIP MEMBER
+                    else if infoDetail.membership_type == "Friendly"
                       .membership-card.silver
                         <i class="fa-solid fa-medal"></i>
                         div
                           .membership-tier Hạng Bạc
-                          .membership-name SILVER MEMBER
+                          .membership-name FRIENDLY MEMBER
                     else
                       .membership-card.bronze
                         <i class="fa-solid fa-star"></i>
                         div
                           .membership-tier Hạng Đồng
-                          .membership-name BRONZE MEMBER
+                          .membership-name BASIC MEMBER
 
                 .loyalty-score
                   .score-header
                     <i class="fa-solid fa-gift"></i>
                     span Điểm tích lũy
-                  .score-value #{infoDetail.loyalty} điểm
-                  .progress.mt-2
-                    .progress-bar.bg-warning(role="progressbar" style="width: 62.5%" aria-valuenow="1250" aria-valuemin="0" aria-valuemax="2000")
-                  small.text-muted Còn 750 điểm để lên hạng Platinum
-
+                  .score-value #{infoDetail.loyalty || 0} điểm
             //- Cột phải - Thông tin chi tiết
             .col-md-8
               //- Thông tin cá nhân

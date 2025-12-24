@@ -269,3 +269,18 @@ module.exports.getVaccineOrigin = async () => {
     throw error;
   }
 };
+
+module.exports.findVaccinesByIds = async (vaccineIds) => {
+  try {
+    if (!vaccineIds || vaccineIds.length === 0) return [];
+
+    const db = await getDb();
+    const idsString = vaccineIds.join(",");
+    const query = `SELECT * FROM Vaccine WHERE vaccine_id IN (${idsString})`;
+    const result = await db.request().query(query);
+    return result.recordset;
+  } catch (error) {
+    console.error("Lỗi lấy vắc xin theo IDs:", error);
+    throw error;
+  }
+};
