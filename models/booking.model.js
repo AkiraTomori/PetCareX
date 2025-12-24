@@ -7,7 +7,7 @@ module.exports.createBookingExam = async (data, user) => {
 
     const result = await db
       .request()
-      .input("AccountId", sql.Int, user.account_id)
+      .input("CustomerId", sql.Int, user.customer_id)
       .input("BranchId", sql.VarChar(10), data["branch-service-booking"])
       .input("AppointmentDate", sql.Date, data["date-service-booking"])
       .input("AppointmentTime", sql.VarChar(8), data["time-service-booking"])
@@ -19,7 +19,6 @@ module.exports.createBookingExam = async (data, user) => {
 
       .input("PetId", sql.Int, parseInt(data.petId))
 
-      // 4. Các thông tin khác
       .input("Symptoms", sql.NVarChar(255), data.symptoms)
       .input("ServiceType", sql.VarChar(10), data.serviceType)
 

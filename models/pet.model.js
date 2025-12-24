@@ -44,7 +44,14 @@ module.exports.addPet = async (petData) => {
       .input("HealthCondition", sql.NVarChar, petData.health_condition || null)
       .input("CustomerId", sql.Int, petData.customer_id)
       .execute("sp_AddPet");
-    return result.rowsAffected[0] > 0;
+    
+    if (result.recordset && result.recordset.length > 0) {
+      return {
+        new_pet_id: result.recordset[0].new_pet_id,
+        success: true
+      };
+    }
+    return { success: false };
   } catch (error) {
     console.error("Lỗi khi thêm thú cưng:", error);
     throw error;

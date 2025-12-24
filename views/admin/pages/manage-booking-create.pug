@@ -99,8 +99,7 @@ block main
               span.step-number 3
               | Thông Tin Thú Cưng
             
-            //- Thú cưng (Hiện thị danh sách của khách)
-            .inner-row
+            #pet-select-section.inner-row
               .inner-item
                 label.inner-label Chọn thú cưng <span style="color: red">*</span>
                 select.inner-input(id="petSelect" name="petId" required disabled)
@@ -116,6 +115,66 @@ block main
                     each examType in allExamsTypes
                       option(value=examType.exam_type_id) #{examType.exam_type_name}
 
+            #pet-new-section(style="display: none;")
+              .inner-row
+                .inner-item
+                  label.inner-label Tên thú cưng <span style="color: red">*</span>
+                  input.inner-input(
+                    type="text"
+                    id="new-pet-name"
+                    placeholder="Vd: Mèo Miu"
+                    required
+                  )
+
+                .inner-item
+                  label.inner-label Loài thú cưng <span style="color: red">*</span>
+                  select.inner-input(id="new-pet-species" required)
+                    option(value="" disabled selected) -- Chọn loài --
+                    if allSpecies
+                      each species in allSpecies
+                        option(value=species.species_id) #{species.species_name}
+
+              .inner-row
+                .inner-item
+                  label.inner-label Giới tính
+                  select.inner-input(id="new-pet-gender")
+                    option(value="" disabled selected) -- Chọn giới tính --
+                    option(value="Đực") Đực
+                    option(value="Cái") Cái
+
+                .inner-item
+                  label.inner-label Ngày sinh (Tùy chọn)
+                  input.inner-input(
+                    type="date"
+                    id="new-pet-dob"
+                  )
+
+              .inner-row
+                .inner-item
+                  label.inner-label Giống loại (Tùy chọn)
+                  input.inner-input(
+                    type="text"
+                    id="new-pet-breed"
+                    placeholder="Vd: Anh lông dài"
+                  )
+
+                .inner-item
+                  label.inner-label Tình trạng sức khỏe
+                  select.inner-input(id="new-pet-health")
+                    option(value="" disabled selected) -- Chọn tình trạng --
+                    option(value="Khỏe") Khỏe
+                    option(value="Trung bình") Trung bình
+                    option(value="Yếu") Yếu
+
+              .inner-row
+                .inner-item
+                  label.inner-label Loại khám <span style="color: red">*</span>
+                  select.inner-input(id="examTypeSelect-new" name="serviceType" required)
+                    option(value="" disabled selected) -- Chọn loại khám --
+                    if allExamsTypes
+                      each examType in allExamsTypes
+                        option(value=examType.exam_type_id) #{examType.exam_type_name}
+
             //- Triệu chứng/Ghi chú
             .inner-row
               .inner-item.full-width
@@ -125,46 +184,6 @@ block main
                   name="symptoms"
                   rows="3"
                   placeholder="Mô tả tình trạng sức khỏe hiện tại..."
-                )
-
-          //- BƯỚC 4: TẠO PET MỚI (Nếu khách chưa có)
-          #new-pet-section.form-section(style="display: none;")
-            h3.section-header
-              span.step-number 4
-              | Thêm Thú Cưng Mới (Nếu cần)
-            
-            .inner-row
-              .inner-item
-                label.inner-label Tên thú cưng
-                input.inner-input(
-                  type="text"
-                  id="new-pet-name"
-                  name="newPetName"
-                  placeholder="Vd: Mèo Miu"
-                )
-
-              .inner-item
-                label.inner-label Loài thú cưng
-                select.inner-input(id="new-pet-species" name="newPetSpecies")
-                  option(value="" disabled selected) -- Chọn loài --
-                  if allSpecies
-                    each species in allSpecies
-                      option(value=species.species_id) #{species.species_name}
-
-            .inner-row
-              .inner-item
-                label.inner-label Giới tính
-                select.inner-input(id="new-pet-gender" name="newPetGender")
-                  option(value="" disabled selected) -- Chọn giới tính --
-                  option(value="M") Đực
-                  option(value="F") Cái
-
-              .inner-item
-                label.inner-label Ngày sinh (Tùy chọn)
-                input.inner-input(
-                  type="date"
-                  id="new-pet-dob"
-                  name="newPetDOB"
                 )
 
           //- NUTS SUBMIT
