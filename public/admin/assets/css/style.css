@@ -3036,3 +3036,274 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Admin Booking Form - manage-booking-create.pug ===== */
+
+.section-examine {
+  padding: 30px 0;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.section-examine .container {
+  max-width: 900px;
+}
+
+.section-examine .inner-wrap {
+  background: white;
+  border-radius: 8px;
+  padding: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.section-examine .inner-head {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.section-examine .inner-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.section-examine .inner-desc {
+  font-size: 16px;
+  color: #666;
+  margin: 0;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 30px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #eee;
+}
+
+.form-section:last-child {
+  border-bottom: none;
+}
+
+.section-header {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0d6efd;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Input Row */
+.inner-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.inner-row.full-width {
+  grid-template-columns: 1fr;
+}
+
+.inner-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.inner-item.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Labels & Inputs */
+.inner-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.inner-label span {
+  color: red;
+}
+
+.inner-input,
+.form-control,
+.form-select {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.inner-input:focus,
+.form-control:focus,
+.form-select:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+.inner-input:disabled,
+.form-select:disabled {
+  background-color: #f0f0f0;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.inner-input:not(:disabled),
+.form-select:not(:disabled) {
+  background-color: white;
+  color: #333;
+  cursor: pointer;
+}
+
+textarea.inner-input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Input Group (với button) */
+.input-group {
+  display: flex;
+  gap: 10px;
+}
+
+.input-group .inner-input {
+  flex: 1;
+}
+
+.input-group .btn {
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+/* Buttons */
+.inner-button-wrap {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 1px solid #eee;
+}
+
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background-color: #0d6efd;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #0a58ca;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #5c636a;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Text Helper */
+.text-muted {
+  color: #6c757d;
+}
+
+.text-danger {
+  color: #dc3545;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.mt-2 {
+  margin-top: 8px;
+}
+
+.mt-1 {
+  margin-top: 4px;
+}
+
+.me-2 {
+  margin-right: 8px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .inner-row {
+    grid-template-columns: 1fr;
+  }
+
+  .section-examine .inner-wrap {
+    padding: 20px;
+  }
+
+  .section-examine .inner-title {
+    font-size: 24px;
+  }
+
+  .inner-button-wrap {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* JustValidate Error Styling */
+.is-invalid {
+  border-color: #dc3545 !important;
+  background-color: #fff5f5;
+}
+
+.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
+}
+
+.invalid-feedback {
+  display: block;
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 4px;
+}
