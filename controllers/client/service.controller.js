@@ -94,6 +94,10 @@ module.exports.product = async (req, res) => {
 
 module.exports.examine = async (req, res) => {
   try {
+    if (!req.infoUser) {
+      return res.redirect("/account/login?redirect=/service/examine");
+    }
+
     const allBranches = await branchModel.findActiveBranchesByService("SV01");
     const allSpecies = await petModel.getAllSpecies();
     const allExamsTypes = await petModel.getAllExamTypes();
@@ -109,6 +113,7 @@ module.exports.examine = async (req, res) => {
       allSpecies: allSpecies,
       allExamsTypes: allExamsTypes,
       userPets: userPets,
+      infoUser: req.infoUser,
     });
   } catch (error) {
     console.error("Error in examine:", error);

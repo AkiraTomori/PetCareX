@@ -1,3 +1,7 @@
+USE PetCareX
+GO
+
+GO
 CREATE OR ALTER PROCEDURE sp_GetInvoicesByCustomerPagination
     @Page INT,
     @Limit INT,
