@@ -288,7 +288,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const doctorSelect = document.getElementById(elementIds.doctor);
   const timeSelect = document.getElementById(elementIds.time);
 
-  const allTimes = ["08:00:00", "10:00:00", "14:00:00", "15:00:00"];
+  const allTimes = [
+    "08:00:00",
+    "10:00:00",
+    "14:00:00",
+    "15:00:00",
+  ];
 
   if (!branchSelect || !dateInput || !doctorSelect || !timeSelect) return;
 
@@ -299,7 +304,15 @@ document.addEventListener("DOMContentLoaded", function () {
     element.innerHTML = `<option value="" disabled selected>${defaultText}</option>`;
   };
 
-  const populateSelect = (element, data, valueKey, textKey) => {
+  const populateSelect = (element, data, valueKey, textKey, defaultText) => {
+    // Xóa toàn bộ options cũ
+    element.innerHTML = "";
+    // Thêm option mặc định (có thể chọn, không disabled)
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = defaultText;
+    element.appendChild(defaultOption);
+    // Thêm các options từ data
     data.forEach((item) => {
       const option = document.createElement("option");
       option.value = item[valueKey];
@@ -314,7 +327,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!date) {
       resetSelect(timeSelect, "-- Vui lòng chọn ngày trước --");
-      timeSelect.disabled = true; // Khóa lại nếu mất ngày
+      timeSelect.disabled = true;
       return;
     }
 
@@ -374,7 +387,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!branchId) {
       alert("Vui lòng chọn chi nhánh trước!");
-      this.value = ""; // Clear ngày nếu chưa chọn chi nhánh
+      this.value = "";
       return;
     }
 
@@ -394,18 +407,28 @@ document.addEventListener("DOMContentLoaded", function () {
       const doctors = await response.json();
       const currentDoctorId = doctorSelect.value;
 
-      resetSelect(doctorSelect, "-- Chọn bác sĩ (Tùy chọn) --");
+      // Sử dụng populateSelect để thêm option mặc định và bác sĩ
+      populateSelect(
+        doctorSelect,
+        doctors,
+        "staff_id",
+        "full_name",
+        "-- Chọn bác sĩ (Tùy chọn) --"
+      );
 
-      if (doctors.length > 0) {
-        populateSelect(doctorSelect, doctors, "staff_id", "full_name");
-
-        if (
-          currentDoctorId &&
-          doctors.some((d) => d.staff_id == currentDoctorId)
-        ) {
-          doctorSelect.value = currentDoctorId;
-        }
+      // Nếu có bác sĩ được chọn trước đó và có trong danh sách mới, giữ lại
+      if (
+        currentDoctorId &&
+        doctors.some((d) => d.staff_id == currentDoctorId)
+      ) {
+        doctorSelect.value = currentDoctorId;
       } else {
+        // Nếu không, set về mặc định (value="")
+        doctorSelect.value = "";
+      }
+
+      // Nếu không có bác sĩ, thêm option "Không có bác sĩ trống lịch"
+      if (doctors.length === 0) {
         const opt = document.createElement("option");
         opt.textContent = "Không có bác sĩ trống lịch";
         opt.disabled = true;
@@ -419,6 +442,18 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   doctorSelect.addEventListener("change", async function () {
+    // Nếu chọn option mặc định (value=""), reset thời gian về allTimes
+    if (!this.value) {
+      timeSelect.disabled = false;
+      resetSelect(timeSelect, "-- Chọn khung giờ --");
+      allTimes.forEach((time) => {
+        const option = document.createElement("option");
+        option.value = time;
+        option.textContent = time.substring(0, 5);
+        timeSelect.appendChild(option);
+      });
+      return;
+    }
     await updateTimeOptions();
   });
 });
@@ -608,8 +643,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-
-
 const formVaccineBooking = document.querySelector("#form-vaccine-booking");
 if (formVaccineBooking) {
   const validation = new JustValidate("#form-vaccine-booking");
@@ -680,12 +713,15 @@ if (formVaccineBooking) {
       const petId = form.elements["petId"].value;
 
       // ✅ hidden fields bạn đã có trong modal
-      const bookingMode = document.getElementById("bookingMode").value;        // 'single' | 'package'
-      const bookingItemId = document.getElementById("bookingItemId").value;    // vaccine_id | package_id
-      const vaccineId = document.getElementById("selectedVaccineId").value;    // LUÔN gửi cho SP
+      const bookingMode = document.getElementById("bookingMode").value; // 'single' | 'package'
+      const bookingItemId = document.getElementById("bookingItemId").value; // vaccine_id | package_id
+      const vaccineId = document.getElementById("selectedVaccineId").value; // LUÔN gửi cho SP
 
       // ✅ nếu là gói thì bắt buộc chọn 1 mũi trước
-      if (bookingMode === "package" && (!vaccineId || vaccineId.trim() === "")) {
+      if (
+        bookingMode === "package" &&
+        (!vaccineId || vaccineId.trim() === "")
+      ) {
         alert("Bạn cần chọn 1 mũi vaccine trong gói để đặt lịch lần đầu.");
         return;
       }
@@ -700,7 +736,7 @@ if (formVaccineBooking) {
         // ✅ thêm 3 field quan trọng
         bookingMode,
         bookingItemId, // để server biết đây là vaccine lẻ hay package id
-        vaccineId,     // để SP check Vaccine tồn tại
+        vaccineId, // để SP check Vaccine tồn tại
       };
 
       console.log("FINAL DATA:", finalData);
@@ -713,20 +749,19 @@ if (formVaccineBooking) {
         });
 
         const data = await res.json();
-        if (data.Success) {
+        if (data.code === "success") {
           console.log("Đặt lịch tiêm thành công", data);
-          alert(data?.Message || "Đặt lịch tiêm thành công");
+          notify.success(data?.message || "Đặt lịch tiêm thành công");
           // TODO: đóng modal / toast / reload
         } else {
           console.log("Đặt lịch tiêm thất bại:", data);
-          alert(data?.Message || "Đặt lịch tiêm thất bại");
+          notify.error(data?.message || "Đặt lịch tiêm thất bại");
         }
       } catch (err) {
         console.error(err);
         alert("Lỗi mạng hoặc lỗi server");
       }
     });
-
 }
 
 const editProfileForm = document.querySelector("#edit-customer-profile-form");
@@ -982,49 +1017,49 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-
 function showBookingSingle(vaccineId, name, priceText) {
-  document.getElementById('vaccineBookingName').innerText = name;
-  document.getElementById('vaccineBookingPrice').innerText = priceText;
+  document.getElementById("vaccineBookingName").innerText = name;
+  document.getElementById("vaccineBookingPrice").innerText = priceText;
 
   // mode
-  document.getElementById('bookingMode').value = 'single';
-  document.getElementById('bookingItemId').value = vaccineId;     // vaccine_id
-  document.getElementById('selectedVaccineId').value = vaccineId; // vaccine_id
+  document.getElementById("bookingMode").value = "single";
+  document.getElementById("bookingItemId").value = vaccineId; // vaccine_id
+  document.getElementById("selectedVaccineId").value = vaccineId; // vaccine_id
 
   // Ẩn picker gói
-  document.getElementById('package-shot-picker').style.display = 'none';
-  const sel = document.getElementById('packageVaccineSelect');
-  sel.innerHTML = `<option value='' disabled selected>-- Chọn vaccine trong gói --</option>`;
+  document.getElementById("package-shot-picker").style.display = "none";
+  const sel = document.getElementById("packageVaccineSelect");
+  sel.innerHTML = `<option value='' selected>-- Chọn vaccine trong gói --</option>`;
 }
 
 function showBookingPackage(packageId, name, priceText, vaccines = []) {
-  document.getElementById('vaccineBookingName').innerText = name;
-  document.getElementById('vaccineBookingPrice').innerText = priceText;
+  document.getElementById("vaccineBookingName").innerText = name;
+  document.getElementById("vaccineBookingPrice").innerText = priceText;
 
   // mode
-  document.getElementById('bookingMode').value = 'package';
-  document.getElementById('bookingItemId').value = packageId;     // vaccine_package_id
-  document.getElementById('selectedVaccineId').value = '';        // sẽ lấy từ select
+  document.getElementById("bookingMode").value = "package";
+  document.getElementById("bookingItemId").value = packageId; // vaccine_package_id
+  document.getElementById("selectedVaccineId").value = ""; // sẽ lấy từ select
 
   // Hiện picker gói + populate options
-  document.getElementById('package-shot-picker').style.display = 'block';
+  document.getElementById("package-shot-picker").style.display = "block";
 
-  const sel = document.getElementById('packageVaccineSelect');
+  const sel = document.getElementById("packageVaccineSelect");
   sel.innerHTML = `<option value='' disabled selected>-- Chọn vaccine trong gói --</option>`;
 
-  (vaccines || []).forEach(v => {
+  (vaccines || []).forEach((v) => {
     // bạn đang có vaccine_name, origin, vaccine_dosage... => ok
     // cần chắc chắn có v.vaccine_id (controller phải trả)
-    const opt = document.createElement('option');
+    const opt = document.createElement("option");
     opt.value = v.vaccine_id;
-    opt.textContent = `${v.vaccine_name}${v.vaccine_dosage ? ` (${v.vaccine_dosage})` : ''}`;
+    opt.textContent = `${v.vaccine_name}${
+      v.vaccine_dosage ? ` (${v.vaccine_dosage})` : ""
+    }`;
     sel.appendChild(opt);
   });
 
   // Khi user chọn vaccine -> set hidden selectedVaccineId
   sel.onchange = () => {
-    document.getElementById('selectedVaccineId').value = sel.value;
+    document.getElementById("selectedVaccineId").value = sel.value;
   };
 }
-

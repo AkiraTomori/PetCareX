@@ -2065,14 +2065,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#admin-booking-form-create");
   if (form) {
     const allTimes = ["08:00:00", "10:00:00", "14:00:00", "15:00:00"];
-    const resetSelect = (el, txt) => { el.innerHTML = `<option value="" disabled selected>${txt}</option>`; };
-    const populateSelect = (el, data, vKey, tKey) => { 
-      data.forEach(item => { 
-        const opt = document.createElement("option"); 
+    const resetSelect = (el, txt) => {
+      el.innerHTML = `<option value="" selected>${txt}</option>`;
+    };
+    const populateSelect = (el, data, vKey, tKey) => {
+      data.forEach((item) => {
+        const opt = document.createElement("option");
         opt.value = item[vKey];
-        opt.textContent = typeof tKey === "function" ? tKey(item) : item[tKey]; 
-        el.appendChild(opt); 
-      }); 
+        opt.textContent = typeof tKey === "function" ? tKey(item) : item[tKey];
+        el.appendChild(opt);
+      });
     };
 
     const phones = document.getElementById("customer-phone");
@@ -2085,16 +2087,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const petSel = document.getElementById("petSelect");
     const examTypeSel = document.getElementById("examTypeSelect");
 
-    dateSel.disabled = doctorSel.disabled = timeSel.disabled = examTypeSel.disabled = true;
+    dateSel.disabled =
+      doctorSel.disabled =
+      timeSel.disabled =
+      examTypeSel.disabled =
+        true;
 
     // Tra cứu khách hàng
-    btnSearch.addEventListener("click", async e => {
+    btnSearch.addEventListener("click", async (e) => {
       e.preventDefault();
       const phone = phones.value.trim();
       if (!phone || !/^0\d{9}$/.test(phone)) return alert("SĐT không hợp lệ!");
 
       try {
-        const res = await fetch(`/admin/booking/api/search-customer?phone=${phone}`);
+        const res = await fetch(
+          `/admin/booking/api/search-customer?phone=${phone}`
+        );
         const data = await res.json();
         const srDiv = document.getElementById("search-result");
         const srTxt = document.getElementById("search-result-text");
@@ -2106,34 +2114,43 @@ document.addEventListener("DOMContentLoaded", () => {
           fullNames.disabled = true;
           srTxt.innerHTML = `<i class="fa-solid fa-check-circle" style="margin-right: 8px;"></i>Đã tìm thấy: <strong>${data.customer.full_name}</strong>`;
           srDiv.style.display = "block";
-          
+
           petSelectSection.style.display = "flex";
           petNewSection.style.display = "none";
-          
+
           resetSelect(petSel, "-- Chọn thú cưng --");
           if (data.pets?.length) {
-            populateSelect(petSel, data.pets, "pet_id", p => `${p.pet_name} (${p.species_name})`);
+            populateSelect(
+              petSel,
+              data.pets,
+              "pet_id",
+              (p) => `${p.pet_name} (${p.species_name})`
+            );
             petSel.disabled = false;
-            document.getElementById("pet-list-hint").textContent = "Danh sách thú cưng của khách";
+            document.getElementById("pet-list-hint").textContent =
+              "Danh sách thú cưng của khách";
           } else {
-            petSel.innerHTML += '<option disabled>Khách chưa có thú cưng</option>';
+            petSel.innerHTML +=
+              "<option disabled>Khách chưa có thú cưng</option>";
             petSel.disabled = true;
-            document.getElementById("pet-list-hint").textContent = "Khách chưa đăng ký thú cưng nào";
+            document.getElementById("pet-list-hint").textContent =
+              "Khách chưa đăng ký thú cưng nào";
           }
           examTypeSel.disabled = false;
         } else {
           fullNames.value = "";
           fullNames.disabled = false;
-          srTxt.innerHTML = '<i class="fa-solid fa-info-circle" style="margin-right: 8px;"></i>Khách mới - Vui lòng nhập họ tên';
+          srTxt.innerHTML =
+            '<i class="fa-solid fa-info-circle" style="margin-right: 8px;"></i>Khách mới - Vui lòng nhập họ tên';
           srDiv.style.backgroundColor = "#fffacd";
           srDiv.style.borderLeftColor = "#ff9800";
           srDiv.style.color = "#ff9800";
           srDiv.style.display = "block";
-          
+
           // ✅ Hiển thị form nhập pet mới, ẩn dropdown
           petSelectSection.style.display = "none";
           petNewSection.style.display = "block";
-          
+
           document.getElementById("examTypeSelect-new").disabled = false;
         }
       } catch (err) {
@@ -2143,41 +2160,67 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Chi nhánh thay đổi
-    branchSel.addEventListener("change", async function() {
+    branchSel.addEventListener("change", async function () {
       const bid = this.value;
-      if (!bid) { dateSel.value = ""; dateSel.disabled = doctorSel.disabled = timeSel.disabled = true; resetSelect(doctorSel, "-- Chọn bác sĩ --"); resetSelect(timeSel, "-- Chọn giờ --"); return; }
+      if (!bid) {
+        dateSel.value = "";
+        dateSel.disabled = doctorSel.disabled = timeSel.disabled = true;
+        resetSelect(doctorSel, "-- Chọn bác sĩ --");
+        resetSelect(timeSel, "-- Chọn giờ --");
+        return;
+      }
       dateSel.disabled = false;
       dateSel.value = "";
       doctorSel.disabled = timeSel.disabled = true;
       resetSelect(timeSel, "-- Chọn giờ --");
 
       try {
-        const res = await fetch(`/admin/booking/api/doctors-by-branch?branchId=${bid}`);
+        const res = await fetch(
+          `/admin/booking/api/doctors-by-branch?branchId=${bid}`
+        );
         const doctors = await res.json();
         resetSelect(doctorSel, "-- Chọn bác sĩ --");
-        if (doctors?.length) populateSelect(doctorSel, doctors, "staff_id", "full_name");
-      } catch (err) { resetSelect(doctorSel, "-- Lỗi tải --"); }
+        if (doctors?.length)
+          populateSelect(doctorSel, doctors, "staff_id", "full_name");
+      } catch (err) {
+        resetSelect(doctorSel, "-- Lỗi tải --");
+      }
     });
 
     // Ngày thay đổi
-    dateSel.addEventListener("change", async function() {
+    dateSel.addEventListener("change", async function () {
       const date = this.value;
       const bid = branchSel.value;
-      if (!bid) { alert("Chọn chi nhánh trước!"); this.value = ""; return; }
-      if (!date) { doctorSel.disabled = timeSel.disabled = true; resetSelect(doctorSel, "-- Chọn bác sĩ --"); return; }
+      if (!bid) {
+        alert("Chọn chi nhánh trước!");
+        this.value = "";
+        return;
+      }
+      if (!date) {
+        doctorSel.disabled = timeSel.disabled = true;
+        resetSelect(doctorSel, "-- Chọn bác sĩ --");
+        return;
+      }
 
       doctorSel.disabled = false;
       try {
-        const res = await fetch(`/admin/booking/api/available-doctors?branchId=${bid}&date=${date}`);
+        const res = await fetch(
+          `/admin/booking/api/available-doctors?branchId=${bid}&date=${date}`
+        );
         const doctors = await res.json();
         resetSelect(doctorSel, "-- Chọn bác sĩ --");
-        if (doctors?.length) populateSelect(doctorSel, doctors, "staff_id", "full_name");
-        else doctorSel.innerHTML += '<option disabled>Không có bác sĩ trống lịch</option>';
-      } catch (err) { console.error(err); }
+        if (doctors?.length)
+          populateSelect(doctorSel, doctors, "staff_id", "full_name");
+        else
+          doctorSel.innerHTML +=
+            "<option disabled>Không có bác sĩ trống lịch</option>";
+      } catch (err) {
+        console.error(err);
+      }
 
       timeSel.disabled = false;
       resetSelect(timeSel, "-- Chọn giờ --");
-      allTimes.forEach(t => {
+      allTimes.forEach((t) => {
         const opt = document.createElement("option");
         opt.value = t;
         opt.textContent = t.substring(0, 5);
@@ -2186,21 +2229,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Bác sĩ thay đổi
-    doctorSel.addEventListener("change", async function() {
+    doctorSel.addEventListener("change", async function () {
       const did = this.value;
       const date = dateSel.value;
-      if (!date) { timeSel.disabled = true; resetSelect(timeSel, "-- Chọn giờ --"); return; }
-      if (!did) { timeSel.disabled = false; resetSelect(timeSel, "-- Chọn giờ --"); allTimes.forEach(t => { const opt = document.createElement("option"); opt.value = t; opt.textContent = t.substring(0, 5); timeSel.appendChild(opt); }); return; }
+      if (!date) {
+        timeSel.disabled = true;
+        resetSelect(timeSel, "-- Chọn giờ --");
+        return;
+      }
+      if (!did) {
+        timeSel.disabled = false;
+        resetSelect(timeSel, "-- Chọn giờ --");
+        allTimes.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t.substring(0, 5);
+          timeSel.appendChild(opt);
+        });
+        return;
+      }
 
       timeSel.disabled = false;
       resetSelect(timeSel, "-- Chọn giờ --");
       try {
-        const res = await fetch(`/admin/booking/api/available-times?doctorId=${did}&date=${date}`);
+        const res = await fetch(
+          `/admin/booking/api/available-times?doctorId=${did}&date=${date}`
+        );
         const times = await res.json();
-        if (times?.length) times.forEach(t => { const opt = document.createElement("option"); opt.value = t; opt.textContent = t.substring(0, 5); timeSel.appendChild(opt); });
-        else timeSel.innerHTML += '<option disabled>Bác sĩ đã kín lịch</option>';
+        if (times?.length)
+          times.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t.substring(0, 5);
+            timeSel.appendChild(opt);
+          });
+        else timeSel.innerHTML += "<option>Bác sĩ đã kín lịch</option>";
       } catch (err) {
-        allTimes.forEach(t => {
+        allTimes.forEach((t) => {
           const opt = document.createElement("option");
           opt.value = t;
           opt.textContent = t.substring(0, 5);
@@ -2212,78 +2277,101 @@ document.addEventListener("DOMContentLoaded", () => {
     // Validation & Submit
     const validation = new JustValidate("#admin-booking-form-create", {
       errorFieldCssClass: "is-invalid",
-      errorLabelCssClass: "invalid-feedback"
+      errorLabelCssClass: "invalid-feedback",
     });
     validation
       .addField("#customer-phone", [
         { rule: "required", errorMessage: "Nhập số điện thoại!" },
-        { validator: (v) => /^0\d{9}$/.test(v.trim()), errorMessage: "SĐT phải 10 số, bắt đầu 0" }
+        {
+          validator: (v) => /^0\d{9}$/.test(v.trim()),
+          errorMessage: "SĐT phải 10 số, bắt đầu 0",
+        },
       ])
       .addField("#customer-fullname", [
-        { rule: "required", errorMessage: "Nhập họ tên khách!" }
+        { rule: "required", errorMessage: "Nhập họ tên khách!" },
       ])
       .addField("#branch-service-booking", [
-        { rule: "required", errorMessage: "Chọn chi nhánh!" }
+        { rule: "required", errorMessage: "Chọn chi nhánh!" },
       ])
       .addField("#date-service-booking", [
         { rule: "required", errorMessage: "Chọn ngày hẹn!" },
-        { validator: (v) => new Date(v) >= new Date(), errorMessage: "Ngày phải trong tương lai!" }
+        {
+          validator: (v) => new Date(v) >= new Date(),
+          errorMessage: "Ngày phải trong tương lai!",
+        },
       ])
       .addField("#time-service-booking", [
-        { rule: "required", errorMessage: "Chọn giờ khám!" }
+        { rule: "required", errorMessage: "Chọn giờ khám!" },
       ])
       // Validation cho khách cũ
       .addField("#petSelect", [
-        { validator: () => {
-          const petNewSection = document.getElementById("pet-new-section");
-          if (petNewSection.style.display === "none") {
-            return petSel.value !== "" && petSel.value !== null;
-          }
-          return true;
-        }, errorMessage: "Chọn thú cưng!" }
+        {
+          validator: () => {
+            const petNewSection = document.getElementById("pet-new-section");
+            if (petNewSection.style.display === "none") {
+              return petSel.value !== "" && petSel.value !== null;
+            }
+            return true;
+          },
+          errorMessage: "Chọn thú cưng!",
+        },
       ])
       .addField("#examTypeSelect", [
-        { validator: () => {
-          const petNewSection = document.getElementById("pet-new-section");
-          if (petNewSection.style.display === "none") {
-            return examTypeSel.value !== "" && examTypeSel.value !== null;
-          }
-          return true;
-        }, errorMessage: "Chọn loại khám!" }
+        {
+          validator: () => {
+            const petNewSection = document.getElementById("pet-new-section");
+            if (petNewSection.style.display === "none") {
+              return examTypeSel.value !== "" && examTypeSel.value !== null;
+            }
+            return true;
+          },
+          errorMessage: "Chọn loại khám!",
+        },
       ])
       // Validation cho khách mới
       .addField("#new-pet-name", [
-        { validator: () => {
-          const petNewSection = document.getElementById("pet-new-section");
-          if (petNewSection.style.display !== "none") {
-            return document.getElementById("new-pet-name").value.trim() !== "";
-          }
-          return true;
-        }, errorMessage: "Nhập tên thú cưng!" }
+        {
+          validator: () => {
+            const petNewSection = document.getElementById("pet-new-section");
+            if (petNewSection.style.display !== "none") {
+              return (
+                document.getElementById("new-pet-name").value.trim() !== ""
+              );
+            }
+            return true;
+          },
+          errorMessage: "Nhập tên thú cưng!",
+        },
       ])
       .addField("#new-pet-species", [
-        { validator: () => {
-          const petNewSection = document.getElementById("pet-new-section");
-          if (petNewSection.style.display !== "none") {
-            const speciesSelect = document.getElementById("new-pet-species");
-            return speciesSelect.value !== "" && speciesSelect.value !== null;
-          }
-          return true;
-        }, errorMessage: "Chọn loài thú cưng!" }
+        {
+          validator: () => {
+            const petNewSection = document.getElementById("pet-new-section");
+            if (petNewSection.style.display !== "none") {
+              const speciesSelect = document.getElementById("new-pet-species");
+              return speciesSelect.value !== "" && speciesSelect.value !== null;
+            }
+            return true;
+          },
+          errorMessage: "Chọn loài thú cưng!",
+        },
       ])
       .addField("#examTypeSelect-new", [
-        { validator: () => {
-          const petNewSection = document.getElementById("pet-new-section");
-          if (petNewSection.style.display !== "none") {
-            const examSelect = document.getElementById("examTypeSelect-new");
-            return examSelect.value !== "" && examSelect.value !== null;
-          }
-          return true;
-        }, errorMessage: "Chọn loại khám!" }
+        {
+          validator: () => {
+            const petNewSection = document.getElementById("pet-new-section");
+            if (petNewSection.style.display !== "none") {
+              const examSelect = document.getElementById("examTypeSelect-new");
+              return examSelect.value !== "" && examSelect.value !== null;
+            }
+            return true;
+          },
+          errorMessage: "Chọn loại khám!",
+        },
       ])
-      .onSuccess(e => {
+      .onSuccess((e) => {
         e.preventDefault();
-        
+
         const petNewSection = document.getElementById("pet-new-section");
         let petId = petSel.value;
         let serviceType = examTypeSel.value;
@@ -2323,7 +2411,7 @@ document.addEventListener("DOMContentLoaded", () => {
           gender: gender,
           breed: breed,
           date_of_birth: dob,
-          health_condition: health
+          health_condition: health,
         };
 
         // Hiển thị loading state
@@ -2335,21 +2423,19 @@ document.addEventListener("DOMContentLoaded", () => {
         fetch(`/service/examine`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
+          body: JSON.stringify(data),
         })
-          .then(res => res.json())
-          .then(result => {
+          .then((res) => res.json())
+          .then((result) => {
             if (result.code === "success") {
               // ✅ Thành công - Redirect
-              showSuccessNotification("Đặt lịch khám thành công!", () => {
-                window.location.href = `/${pathAdmin}/booking/list`;
-              });
+              notify.success(result.message || "Đặt lịch thành công!");
+              window.location.reload();
             } else {
-              // ❌ Lỗi từ server
-              showErrorNotification(result.message || "Đặt lịch thất bại!");
+              notify.error(result.message || "Đặt lịch thất bại!");
             }
           })
-          .catch(err => {
+          .catch((err) => {
             console.error("Lỗi:", err);
             showErrorNotification("Lỗi kết nối server! Vui lòng thử lại.");
           })
@@ -2358,35 +2444,5 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.textContent = originalText;
           });
       });
-
-    // Helper: Hiển thị thông báo thành công
-    function showSuccessNotification(message, callback) {
-      const modal = document.createElement("div");
-      modal.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;";
-      modal.innerHTML = `
-        <div style="background: white; padding: 30px; border-radius: 8px; max-width: 400px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-          <i class="fa-solid fa-check-circle" style="color: #28a745; font-size: 48px; margin-bottom: 15px; display: block;"></i>
-          <h3 style="color: #28a745; margin: 0 0 10px 0;">Thành công</h3>
-          <p style="color: #666; margin: 0 0 20px 0;">${message}</p>
-          <button onclick="this.parentElement.parentElement.remove(); ${callback ? callback.toString().slice(12, -1) : ''}" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Tiếp tục</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    // Helper: Hiển thị thông báo lỗi
-    function showErrorNotification(message) {
-      const modal = document.createElement("div");
-      modal.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;";
-      modal.innerHTML = `
-        <div style="background: white; padding: 30px; border-radius: 8px; max-width: 400px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-          <i class="fa-solid fa-exclamation-circle" style="color: #dc3545; font-size: 48px; margin-bottom: 15px; display: block;"></i>
-          <h3 style="color: #dc3545; margin: 0 0 10px 0;">Lỗi</h3>
-          <p style="color: #666; margin: 0 0 20px 0;">${message}</p>
-          <button onclick="this.parentElement.parentElement.remove()" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px;">Đóng</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
   }
 });

@@ -1,6 +1,5 @@
 const route = require("express").Router();
 const serviceController = require("../../controllers/client/service.controller");
-const packageController = require("../../controllers/client/package.controller");
 route.get("/examine", serviceController.examine);
 
 route.post("/examine", serviceController.postExamine);

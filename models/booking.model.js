@@ -405,35 +405,32 @@ module.exports.getInoculationBookingDetail = async (bookingId) => {
       return null;
     }
 
+    // Initialize default values
+    booking.vaccines = [];
+    booking.is_package = false;
+
     // Get vaccine details based on booking type
     if (booking.vaccine_package_id) {
-      // Package booking - get all shots from InoculationPackageShot
+      // Package booking - get vaccines from VaccinePackageItem
       const shotsResult = await db
         .request()
-        .input("BookingId", sql.Int, bookingId).query(`
+        .input("VaccinePackageId", sql.VarChar(10), booking.vaccine_package_id)
+        .query(`
           SELECT 
-            IPS.vaccine_id,
-            IPS.shot_status,
-            IPS.booking_id AS shot_booking_id,
+            VPI.vaccine_id,
             V.vaccine_name,
             V.origin,
             V.unit_price,
             V.vaccine_dosage,
-            V.expiry_date
-          FROM InoculationPackageShot IPS
-          JOIN Vaccine V ON IPS.vaccine_id = V.vaccine_id
-          WHERE IPS.invoice_id = (
-            SELECT TOP 1 invoice_id
-            FROM Invoice
-            WHERE customer_id = (SELECT customer_id FROM Pet WHERE pet_id = (SELECT pet_id FROM Booking WHERE booking_id = @BookingId))
-            AND invoice_type = 'inoculation'
-            AND invoice_id IN (SELECT invoice_id FROM InoculationPackageDetail)
-            ORDER BY created_at ASC
-          )
-          AND IPS.pet_id = (SELECT pet_id FROM Booking WHERE booking_id = @BookingId)
+            V.expiry_date,
+            'pending' AS shot_status
+          FROM VaccinePackageItem VPI
+          JOIN Vaccine V ON VPI.vaccine_id = V.vaccine_id
+          WHERE VPI.vaccine_package_id = @VaccinePackageId
+          ORDER BY VPI.vaccine_id
         `);
 
-      booking.vaccines = shotsResult.recordset;
+      booking.vaccines = shotsResult.recordset || [];
       booking.is_package = true;
     } else {
       // Single vaccine booking - get from VaccineInoculation
@@ -452,7 +449,7 @@ module.exports.getInoculationBookingDetail = async (bookingId) => {
           WHERE VI.booking_id = @BookingId
         `);
 
-      booking.vaccines = vaccineResult.recordset;
+      booking.vaccines = vaccineResult.recordset || [];
       booking.is_package = false;
     }
 

@@ -123,13 +123,6 @@ module.exports.examine = async (req, res) => {
 
 module.exports.postExamine = async (req, res) => {
   try {
-    if (!req.body["branch-service-booking"] || !req.body["date-service-booking"] || !req.body["time-service-booking"]) {
-      return res.status(400).json({
-        code: "error",
-        message: "Thông tin lịch hẹn không đầy đủ!",
-      });
-    }
-
     let customerId;
     let petId = req.body.petId ? parseInt(req.body.petId) : null;
 
@@ -164,7 +157,7 @@ module.exports.postExamine = async (req, res) => {
               date_of_birth,
               health_condition,
             } = req.body;
-            
+
             if (!pet_name.trim()) {
               return res.status(400).json({
                 code: "error",
@@ -194,7 +187,9 @@ module.exports.postExamine = async (req, res) => {
         } catch (createError) {
           return res.status(400).json({
             code: "error",
-            message: "Lỗi khi tạo khách hàng: " + (createError.message || "Vui lòng thử lại"),
+            message:
+              "Lỗi khi tạo khách hàng: " +
+              (createError.message || "Vui lòng thử lại"),
           });
         }
       } else {
@@ -220,11 +215,10 @@ module.exports.postExamine = async (req, res) => {
       petId: petId,
     };
 
-    const result = await bookingModel.createBookingExam(
-      bookingData,
-      { customer_id: customerId }
-    );
-    
+    const result = await bookingModel.createBookingExam(bookingData, {
+      customer_id: customerId,
+    });
+
     if (result && result.Success === 1) {
       return res.json({
         code: "success",
@@ -234,7 +228,7 @@ module.exports.postExamine = async (req, res) => {
           customerId: customerId,
           petId: petId,
           bookingId: result.BookingId,
-        }
+        },
       });
     } else {
       return res.status(400).json({
@@ -543,7 +537,7 @@ module.exports.postInoculate = async (req, res) => {
       appointmentDate,
       appointmentTime,
       petId,
-      bookingAction
+      bookingAction,
     } = req.body;
     console.log(req.body);
     const data = {
@@ -553,23 +547,30 @@ module.exports.postInoculate = async (req, res) => {
       petId,
       vaccineId: parseInt(vaccineId, 10),
       vaccinePackageId: bookingMode === "package" ? bookingItemId : null,
-      bookingAction: bookingAction || 'buy' // 'buy' hoặc 'use'
+      bookingAction: bookingAction || "buy", // 'buy' hoặc 'use'
     };
 
     const rs = await bookingModel.createBookingInoculate(data, user);
     // rs: {Success, BookingId, Message}
     // trả về json hoặc redirect
-    return res.json(rs);
+    return res.json({ code: "success", message: "Đặt lịch tiêm thành công!" });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ Success: 0, Message: "SERVER_ERROR" });
+    return res.status(500).json({ code: "error", message: "SERVER_ERROR" });
   }
 };
 
 // POST /booking/inoculation/use
 module.exports.createUseBooking = async (req, res) => {
   const accountId = req.infoUser.account_id; // hoặc req.user
-  const { branch, appointmentDate, appointmentTime, petId, vaccineId, vaccinePackageId } = req.body;
+  const {
+    branch,
+    appointmentDate,
+    appointmentTime,
+    petId,
+    vaccineId,
+    vaccinePackageId,
+  } = req.body;
 
   // gọi sp_CreateBookingInoculate với booking_action='use'
   const result = await bookingModel.createBookingInoculate({
@@ -580,10 +581,9 @@ module.exports.createUseBooking = async (req, res) => {
     PetId: Number(petId),
     VaccineId: Number(vaccineId),
     VaccinePackageId: vaccinePackageId,
-    BookingAction: 'use'
+    BookingAction: "use",
   });
 
   // redirect về trang gói tiêm
-  return res.redirect('/profile/vaccine-packages');
+  return res.redirect("/profile/vaccine-packages");
 };
-

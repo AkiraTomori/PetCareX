@@ -42,7 +42,6 @@ module.exports.myPackagesPage = async (req, res) => {
   }
 };
 
-
 module.exports.editProfile = async (req, res) => {
   try {
     const result = await customerModel.updateCustomerProfile(
@@ -277,7 +276,6 @@ module.exports.examBookingDetailProfile = async (req, res) => {
         "HH:mm:ss"
       ).format("HH:mm");
     }
-    console.log("Booking Detail:", bookingDetail);
     res.render("client/pages/profile-exam-booking-history-detail", {
       pageTitle: "Chi tiết lịch khám",
       booking: bookingDetail,

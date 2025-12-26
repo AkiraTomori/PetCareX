@@ -221,6 +221,5 @@ module.exports.detailInoculation = async (req, res) => {
     });
   } catch (error) {
     console.error("Lỗi xem chi tiết đơn tiêm:", error);
-    // res.redirect(`/${res.locals.pathAdmin}/order/inoculation`);
   }
 };
