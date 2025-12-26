@@ -70,13 +70,21 @@ block main
             div.mb-3.text-center
               div Trạng thái hiện tại:
               if booking.booking_status == 'pending'
-                span.badge.bg-warning.fs-5.mt-1 Chờ duyệt
+                span.badge.bg-warning.fs-5.mt-1(style="color: #000;") 
+                  i.fa-solid.fa-clock.me-1
+                  | Chờ duyệt
               else if booking.booking_status == 'confirmed'
-                span.badge.bg-success.fs-5.mt-1 Đã duyệt
-              else if booking.booking_status == 'completed'
-                span.badge.bg-primary.fs-5.mt-1 Hoàn thành
+                span.badge.bg-info.fs-5.mt-1
+                  i.fa-solid.fa-check-circle.me-1
+                  | Đã duyệt
+              else if booking.booking_status == 'finished'
+                span.badge.bg-success.fs-5.mt-1(style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;")
+                  i.fa-solid.fa-check-double.me-1
+                  | ✓ Hoàn thành
               else
-                span.badge.bg-danger.fs-5.mt-1 Đã hủy
+                span.badge.bg-danger.fs-5.mt-1
+                  i.fa-solid.fa-times-circle.me-1
+                  | Đã hủy
 
             hr
 
@@ -87,7 +95,7 @@ block main
                 select.form-select(name="status")
                   option(value="pending" selected=booking.booking_status=='pending') Chờ duyệt
                   option(value="confirmed" selected=booking.booking_status=='confirmed') Đã duyệt (Tạo hóa đơn)
-                  option(value="completed" selected=booking.booking_status=='completed') Hoàn thành
+                  option(value="finished" selected=booking.booking_status=='finished' || booking.booking_status=='completed') Hoàn thành
                   option(value="cancelled" selected=booking.booking_status=='cancelled') Hủy bỏ
               
               button.btn.btn-primary.w-100(type="submit") 

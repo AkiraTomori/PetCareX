@@ -16,7 +16,7 @@ block main
           option(value="") -- Trạng thái --
           option(value="pending" selected=(filterStatus === 'pending')) Chờ duyệt
           option(value="confirmed" selected=(filterStatus === 'confirmed')) Đã duyệt
-          option(value="completed" selected=(filterStatus === 'completed')) Hoàn thành
+          option(value="finished" selected=(filterStatus === 'finished' || filterStatus === 'completed')) Hoàn thành
           option(value="cancelled" selected=(filterStatus === 'cancelled')) Đã hủy
 
       //- Lọc Chi nhánh (Thêm attribute filter-branch)
@@ -67,13 +67,13 @@ block main
           tr
             th.inner-center(width="50")
               input(type="checkbox" name="checkall")
-            th Mã Lịch
-            th Thông tin Khách hàng
-            th Thông tin Thú cưng
-            th Dịch vụ / Triệu chứng
-            th Thời gian & Địa điểm
-            th.inner-center Trạng thái
-            th Hành động
+            th(width="130") Loại dịch vụ
+            th(width="180") Khách hàng
+            th(width="120") Số điện thoại
+            th(width="100") Thú cưng
+            th(width="140") Thời gian
+            th.inner-center(width="100") Trạng thái
+            th.inner-center(width="80") Hành động
         tbody
           if bookings && bookings.length > 0
             each item in bookings
@@ -81,56 +81,62 @@ block main
                 td.inner-center
                   input(type="checkbox" name="id" value=item.booking_id)
                 
-                td 
-                  strong ##{item.booking_id}
+                td
+                  if item.booking_type == 'exam'
+                    .badge.badge-blue(style="background-color: #e3f2fd; color: #0d6efd; display: inline-block; padding: 6px 10px; border-radius: 4px; font-weight: 500; white-space: nowrap;") 
+                      i.fa-solid.fa-stethoscope.me-1
+                      | Khám bệnh
+                  else
+                    .badge.badge-orange(style="background-color: #fff3cd; color: #856404; display: inline-block; padding: 6px 10px; border-radius: 4px; font-weight: 500; white-space: nowrap;")
+                      i.fa-solid.fa-syringe.me-1
+                      | Tiêm phòng
+                  div.small.text-gray(style="color: #999; margin-top: 4px;")
+                    | ID: #{item.booking_id}
                 
                 td
-                  div.fw-bold #{item.customer_name}
-                  div.small.text-gray 
-                    i.fa-solid.fa-phone.me-1
-                    | #{item.customer_phone}
+                  div.fw-bold(style="overflow: hidden; text-overflow: ellipsis;") #{item.customer_name}
+                
+                td
+                  div 
+                    i.fa-solid.fa-phone.me-2(style="color: #0d6efd;")
+                    strong #{item.customer_phone}
                 
                 td
                   div.fw-bold #{item.pet_name}
-                  div.small 
+                  div.small.text-gray(style="color: #999;")
                     i.fa-solid.fa-paw.me-1
                     | #{item.species_name}
                 
                 td
-                  if item.booking_type == 'exam'
-                    .badge.badge-blue(style="background-color: #e3f2fd; color: #0d6efd;") Khám bệnh
-                    if item.symptom_description
-                      div.small.mt-1.text-truncate(style="max-width: 200px; color: #666;" title=item.symptom_description) 
-                        | - #{item.symptom_description}
-                  else
-                    .badge.badge-orange(style="background-color: #fff3cd; color: #856404;") Tiêm phòng
-                    if item.vaccine_name
-                      div.small.mt-1.text-truncate(style="max-width: 200px; color: #666;" title=item.vaccine_name) 
-                        | - #{item.vaccine_name}
-
-                td
-                  div.fw-bold #{item.booking_time} - #{new Date(item.booking_date).toLocaleDateString('vi-VN')}
-                  div.small.text-gray 
+                  div.fw-bold #{item.booking_time}
+                  div.small.text-gray(style="color: #999;")
+                    i.fa-solid.fa-calendar.me-1
+                    | #{new Date(item.booking_date).toLocaleDateString('vi-VN')}
+                  div.small.text-gray(style="color: #999; margin-top: 4px;")
                     i.fa-solid.fa-location-dot.me-1
                     | #{item.branch_name}
-                  if item.doctor_name
-                     div.small.text-primary.mt-1 
-                       i.fa-solid.fa-user-doctor.me-1
-                       | BS. #{item.doctor_name}
 
                 td.inner-center
                   if item.booking_status == 'pending'
-                    .badge.badge-warning(style="background-color: #fff3cd; color: #856404;") Chờ duyệt
+                    .badge(style="background-color: #fff3cd; color: #856404; padding: 6px 10px; border-radius: 4px; display: inline-block;")
+                      i.fa-solid.fa-clock.me-1
+                      | Chờ duyệt
                   else if item.booking_status == 'confirmed'
-                    .badge.badge-success(style="background-color: #d1e7dd; color: #0f5132;") Đã duyệt
-                  else if item.booking_status == 'completed'
-                    .badge.badge-primary(style="background-color: #cfe2ff; color: #084298;") Hoàn thành
+                    .badge(style="background-color: #cfe2ff; color: #084298; padding: 6px 10px; border-radius: 4px; display: inline-block;")
+                      i.fa-solid.fa-check-circle.me-1
+                      | Đã duyệt
+                  else if item.booking_status == 'finished' || item.booking_status == 'completed'
+                    .badge(style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: #fff; padding: 6px 10px; border-radius: 4px; display: inline-block; font-weight: 500;")
+                      i.fa-solid.fa-check-double.me-1
+                      | ✓ Hoàn thành
                   else
-                    .badge.badge-red(style="background-color: #f8d7da; color: #842029;") Đã hủy
+                    .badge(style="background-color: #f8d7da; color: #842029; padding: 6px 10px; border-radius: 4px; display: inline-block;")
+                      i.fa-solid.fa-times-circle.me-1
+                      | Đã hủy
 
                 td
                   .inner-buttons
-                    a.inner-edit(href=`/${pathAdmin}/booking/detail/${item.booking_id}` title="Chi tiết/Sửa" style="background-color: #e2e6ea; color: #333;") 
+                    a.inner-edit(href=`/${pathAdmin}/booking/detail/${item.booking_id}` title="Chi tiết/Sửa" style="background-color: #e2e6ea; color: #333; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 4px; cursor: pointer;") 
                       i.fa-regular.fa-eye
                     
                     
