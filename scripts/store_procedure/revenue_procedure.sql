@@ -365,7 +365,3 @@ BEGIN
     SELECT 1 AS Success, N'Cập nhật trạng thái mũi tiêm thành công!' AS Message;
 END;
 GO
-
-SET STATISTICS TIME ON
-exec sp_GetVetRevenueAtCurrentBranch
-SET STATISTICS TIME OFF
