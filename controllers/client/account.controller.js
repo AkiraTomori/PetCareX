@@ -100,7 +100,7 @@ module.exports.loginPost = async (req, res) => {
     httpOnly: true,
     sameSite: "strict",
   });
-
+  console.log(res);
   const roleDetails = await roleModel.findRoleById(existedAccount.role_id);
   console.log(roleDetails);
   res.json({

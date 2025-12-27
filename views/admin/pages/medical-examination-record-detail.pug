@@ -1,0 +1,194 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid
+    .row.mb-3
+      .col-12
+        h2.box-title Chi tiết Hồ sơ khám ##{record.booking_id}
+
+    .row
+      //- CỘT TRÁI: THÔNG TIN BỆNH NHÂN
+      .col-md-6
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 
+              i.fa-solid.fa-user
+              |  Thông tin khách hàng
+          .card-body
+            .row.mb-3
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-user-circle.me-2
+                  | Tên khách hàng:
+                div.mt-1 #{record.customer_name}
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-phone.me-2
+                  | Số điện thoại:
+                div.mt-1 #{record.customer_phone}
+
+        .card.mb-4
+          .card-header.bg-info.text-white
+            h5.mb-0 
+              i.fa-solid.fa-paw
+              |  Thông tin thú cưng
+          .card-body
+            .row.mb-3
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-tag.me-2
+                  | Tên thú cưng:
+                div.mt-1 #{record.pet_name}
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-venus-mars.me-2
+                  | Giới tính:
+                div.mt-1 #{record.pet_gender === 'male' || record.pet_gender === 'Đực' ? 'Đực' : 'Cái'}
+            .row.mb-3
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-dna.me-2
+                  | Loài:
+                div.mt-1 #{record.species_name}
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-dog.me-2
+                  | Giống:
+                div.mt-1 #{record.pet_breed || 'Không rõ'}
+            .row
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-calendar-alt.me-2
+                  | Ngày sinh:
+                - if (record.pet_dob)
+                  - var dobObj = new Date(record.pet_dob);
+                  - var dobDay = String(dobObj.getDate()).padStart(2, '0');
+                  - var dobMonth = String(dobObj.getMonth() + 1).padStart(2, '0');
+                  - var dobYear = dobObj.getFullYear();
+                  div.mt-1 #{dobDay}/#{dobMonth}/#{dobYear}
+                - else
+                  div.mt-1 Không rõ
+              .col-md-6
+                strong 
+                  i.fa-solid.fa-heart-pulse.me-2
+                  | Tình trạng:
+                div.mt-1 #{record.health_condition || 'Bình thường'}
+
+      //- CỘT PHẢI: CHI TIẾT KHÁM
+      .col-md-6
+        .card.mb-4
+          .card-header.bg-success.text-white
+            h5.mb-0 
+              i.fa-solid.fa-stethoscope
+              |  Thông tin khám bệnh
+          .card-body
+            .mb-3
+              strong 
+                i.fa-solid.fa-clock.me-2
+                | Thời gian khám:
+              - var timeStr = record.booking_time.toString().substring(0, 5);
+              - var dateObj = new Date(record.booking_date);
+              - var day = String(dateObj.getDate()).padStart(2, '0');
+              - var month = String(dateObj.getMonth() + 1).padStart(2, '0');
+              - var year = dateObj.getFullYear();
+              div.mt-1.fs-5.text-primary #{timeStr} - #{day}/#{month}/#{year}
+            
+            .mb-3
+              strong 
+                i.fa-solid.fa-location-dot.me-2
+                | Chi nhánh:
+              div.mt-1 #{record.branch_name}
+              div.small.text-muted #{record.branch_address}
+
+            hr
+
+            .mb-3
+              strong 
+                i.fa-solid.fa-clipboard-list.me-2
+                | Loại khám:
+              div.mt-1 
+                span.badge.bg-info #{record.exam_type_name}
+            
+            .mb-3
+              strong 
+                i.fa-solid.fa-notes-medical.me-2
+                | Triệu chứng:
+              p.p-2.bg-light.rounded.mt-1 #{record.symptom_description || 'Không có mô tả'}
+            
+            .mb-3
+              strong 
+                i.fa-solid.fa-virus.me-2
+                | Bệnh:
+              div.mt-1
+                if record.disease_name
+                  span.badge.bg-danger #{record.disease_name}
+                  if record.disease_description
+                    div.small.text-muted.mt-1 #{record.disease_description}
+                else
+                  span.text-muted Chưa xác định
+            
+            .mb-3
+              strong 
+                i.fa-solid.fa-exclamation-triangle.me-2
+                | Mức độ nghiêm trọng:
+              div.mt-1
+                if record.level === 'Nhẹ' || record.level === 'nhe'
+                  span.badge.bg-success Nhẹ
+                else if record.level === 'Trung bình' || record.level === 'trung binh'
+                  span.badge.bg-warning Trung bình
+                else if record.level === 'Nặng' || record.level === 'nang'
+                  span.badge.bg-danger Nặng
+                else
+                  span.badge.bg-secondary #{record.level || 'Chưa xác định'}
+            
+            .mb-3
+              strong 
+                i.fa-solid.fa-calendar-check.me-2
+                | Lịch tái khám:
+              div.mt-1
+                if record.next_appointment
+                  - var nextObj = new Date(record.next_appointment);
+                  - var nextDay = String(nextObj.getDate()).padStart(2, '0');
+                  - var nextMonth = String(nextObj.getMonth() + 1).padStart(2, '0');
+                  - var nextYear = nextObj.getFullYear();
+                  | #{nextDay}/#{nextMonth}/#{nextYear}
+                else
+                  span.text-muted Không có
+
+        .card.mb-4
+          .card-header.bg-warning
+            h5.mb-0 
+              i.fa-solid.fa-user-doctor
+              |  Bác sĩ phụ trách
+          .card-body
+            .mb-2
+              strong 
+                i.fa-solid.fa-user-tie.me-2
+                | Họ tên:
+              div.mt-1 #{record.staff_name}
+            .mb-2
+              strong 
+                i.fa-solid.fa-phone.me-2
+                | SĐT:
+              div.mt-1 #{record.staff_phone}
+            if record.degree
+              .mb-2
+                strong 
+                  i.fa-solid.fa-graduation-cap.me-2
+                  | Bằng cấp:
+                div.mt-1 #{record.degree}
+            if record.specialty
+              .mb-2
+                strong 
+                  i.fa-solid.fa-briefcase-medical.me-2
+                  | Chuyên môn:
+                div.mt-1 #{record.specialty}
+
+    .row
+      .col-12
+        a.btn.btn-warning.me-2(href=`/${pathAdmin}/medical-record/edit/${record.booking_id}`) 
+          i.fa-solid.fa-pen-to-square.me-2
+          | Chỉnh sửa
+        a.btn.btn-outline-secondary(href=`/${pathAdmin}/medical-record/list`) 
+          i.fa-solid.fa-arrow-left.me-2
+          | Quay lại danh sách

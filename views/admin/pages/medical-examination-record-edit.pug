@@ -1,0 +1,186 @@
+extends ../layouts/default.pug
+
+block main
+  .container-fluid
+    .row.mb-3
+      .col-12
+        h2.box-title Chỉnh sửa Hồ sơ khám ##{record.booking_id}
+
+    form(id="editMedicalRecordForm" method="POST" action=`/${pathAdmin}/medical-record/edit/${record.booking_id}`)
+      .row
+        //- CỘT TRÁI: THÔNG TIN BỆNH NHÂN (READ-ONLY)
+        .col-md-6
+          .card.mb-4
+            .card-header.bg-secondary.text-white
+              h5.mb-0 
+                i.fa-solid.fa-user
+                |  Thông tin khách hàng (Chỉ xem)
+            .card-body
+              .row.mb-3
+                .col-md-6
+                  strong Tên khách hàng:
+                  div.mt-1 #{record.customer_name}
+                .col-md-6
+                  strong Số điện thoại:
+                  div.mt-1 #{record.customer_phone}
+
+          .card.mb-4
+            .card-header.bg-secondary.text-white
+              h5.mb-0 
+                i.fa-solid.fa-paw
+                |  Thông tin thú cưng (Chỉ xem)
+            .card-body
+              .row.mb-3
+                .col-md-6
+                  strong Tên thú cưng:
+                  div.mt-1 #{record.pet_name}
+                .col-md-6
+                  strong Loài:
+                  div.mt-1 #{record.species_name}
+              .row.mb-3
+                .col-md-6
+                  strong Giống:
+                  div.mt-1 #{record.pet_breed || 'Không rõ'}
+                .col-md-6
+                  strong Giới tính:
+                  div.mt-1 #{record.pet_gender === 'male' || record.pet_gender === 'Đực' ? 'Đực' : 'Cái'}
+
+        //- CỘT PHẢI: CHI TIẾT KHÁM (EDITABLE)
+        .col-md-6
+          .card.mb-4
+            .card-header.bg-warning
+              h5.mb-0 
+                i.fa-solid.fa-stethoscope
+                |  Thông tin khám bệnh (Có thể chỉnh sửa)
+            .card-body
+              .mb-3
+                label.form-label
+                  strong 
+                    i.fa-solid.fa-clipboard-list.me-2
+                    | Loại khám:
+                    span.text-danger *
+                select.form-select(name="exam_type_id" required)
+                  each examType in examTypes
+                    option(value=examType.exam_type_id selected=(examType.exam_type_id === record.exam_type_id)) #{examType.exam_type_name} - #{examType.exam_price.toLocaleString('vi-VN')} VNĐ
+              
+              .mb-3
+                label.form-label
+                  strong 
+                    i.fa-solid.fa-notes-medical.me-2
+                    | Triệu chứng:
+                textarea.form-control(name="symptom_description" rows="3") #{record.symptom_description}
+              
+              .mb-3
+                label.form-label
+                  strong 
+                    i.fa-solid.fa-virus.me-2
+                    | Bệnh:
+                select.form-select(name="disease_id")
+                  option(value="" selected=!record.disease_id) -- Chưa xác định --
+                  each disease in diseases
+                    option(value=disease.disease_id selected=(disease.disease_id === record.disease_id)) #{disease.disease_name}
+              
+              .mb-3
+                label.form-label
+                  strong 
+                    i.fa-solid.fa-exclamation-triangle.me-2
+                    | Mức độ nghiêm trọng:
+                    span.text-danger *
+                select.form-select(name="level" required)
+                  option(value="Nhẹ" selected=(record.level === 'Nhẹ' || record.level === 'nhe')) Nhẹ
+                  option(value="Trung bình" selected=(record.level === 'Trung bình' || record.level === 'trung binh')) Trung bình
+                  option(value="Nặng" selected=(record.level === 'Nặng' || record.level === 'nang')) Nặng
+              
+              .mb-3
+                label.form-label
+                  strong 
+                    i.fa-solid.fa-calendar-check.me-2
+                    | Lịch tái khám:
+                - var nextDate = '';
+                - if (record.next_appointment) {
+                -   var nextObj = new Date(record.next_appointment);
+                -   var nextYear = nextObj.getFullYear();
+                -   var nextMonth = String(nextObj.getMonth() + 1).padStart(2, '0');
+                -   var nextDay = String(nextObj.getDate()).padStart(2, '0');
+                -   nextDate = `${nextYear}-${nextMonth}-${nextDay}`;
+                - }
+                input.form-control(type="date" name="next_appointment" value=nextDate)
+
+          .card.mb-4
+            .card-header.bg-info.text-white
+              h5.mb-0 
+                i.fa-solid.fa-info-circle
+                |  Thông tin bổ sung
+            .card-body
+              .mb-3
+                strong Thời gian khám:
+                - var timeStr = record.booking_time.toString().substring(0, 5);
+                - var dateObj = new Date(record.booking_date);
+                - var day = String(dateObj.getDate()).padStart(2, '0');
+                - var month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                - var year = dateObj.getFullYear();
+                div.mt-1.text-primary #{timeStr} - #{day}/#{month}/#{year}
+              .mb-3
+                strong Chi nhánh:
+                div.mt-1 #{record.branch_name}
+              .mb-3
+                strong Bác sĩ phụ trách:
+                div.mt-1 #{record.staff_name}
+
+      .row.mt-4
+        .col-12
+          button.btn.btn-success.me-2(type="submit") 
+            i.fa-solid.fa-save.me-2
+            | Lưu thay đổi
+          a.btn.btn-outline-secondary(href=`/${pathAdmin}/medical-record/detail/${record.booking_id}`) 
+            i.fa-solid.fa-times.me-2
+            | Hủy
+          a.btn.btn-outline-primary.ms-2(href=`/${pathAdmin}/medical-record/list`) 
+            i.fa-solid.fa-arrow-left.me-2
+            | Quay lại danh sách
+
+  script.
+    const form = document.getElementById('editMedicalRecordForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.code === 'success') {
+          Swal.fire({
+            title: 'Thành công!',
+            text: result.message,
+            icon: 'success',
+            confirmButtonText: 'OK'
+          }).then(() => {
+            window.location.href = `/${pathAdmin}/medical-record/detail/${result.booking_id}`;
+          });
+        } else {
+          Swal.fire({
+            title: 'Lỗi!',
+            text: result.message,
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          title: 'Lỗi!',
+          text: 'Có lỗi xảy ra khi cập nhật hồ sơ',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });

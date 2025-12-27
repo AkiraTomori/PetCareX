@@ -18,6 +18,15 @@ module.exports.getAllExamTypes = async () => {
   return result.recordset;
 };
 
+module.exports.getAllDiseases = async () => {
+  const db = await getDb();
+  const result = await db.request().query(`
+      SELECT * FROM Disease
+    `);
+  return result.recordset;
+};
+
+
 module.exports.getPetsByCustomerId = async (customerId) => {
   const db = await getDb();
   const result = await db.request().input("customerId", sql.Int, customerId)
