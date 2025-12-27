@@ -1,5 +1,6 @@
 const invoiceModel = require("../../models/invoice.model");
 const staffModel = require("../../models/staff.model");
+const branchModel = require("../../models/branch.model");
 
 const moment = require("moment");
 module.exports.inoculationList = async (req, res) => {
@@ -18,12 +19,16 @@ module.exports.inoculationList = async (req, res) => {
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
 
+    // Lấy danh sách chi nhánh
+    const branches = await branchModel.findAllBranch();
+
     // 2. Render ra View
     res.render("admin/pages/order-inoculation-list.pug", {
       pageTitle: "Quản lý đơn vaccine",
       invoices: invoices,
       currentPage: page,
       totalPages: totalPages,
+      branches: branches,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn khám:", error);
@@ -52,12 +57,16 @@ module.exports.examinationList = async (req, res) => {
       }
     }
 
+    // Lấy danh sách chi nhánh
+    const branches = await branchModel.findAllBranch();
+
     // 2. Render ra View
     res.render("admin/pages/order-examination-list.pug", {
       pageTitle: "Quản lý đơn khám bệnh",
       invoices: invoices,
       currentPage: page,
       totalPages: totalPages,
+      branches: branches,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn khám:", error);
@@ -80,12 +89,16 @@ module.exports.productList = async (req, res) => {
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
 
+    // Lấy danh sách chi nhánh
+    const branches = await branchModel.findAllBranch();
+
     // 2. Render ra View
     res.render("admin/pages/order-product-list.pug", {
       pageTitle: "Quản lý đơn sản phẩm",
       invoices: invoices,
       currentPage: page,
       totalPages: totalPages,
+      branches: branches,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn sản phẩm:", error);

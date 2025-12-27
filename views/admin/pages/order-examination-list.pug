@@ -4,48 +4,24 @@ block main
   link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css', rel='stylesheet')
   h1.box-title Quản lý đơn khám bệnh
 
-  .section-4
-    .inner-wrap
-      .inner-item.inner-label
-        i.fa-solid.fa-filter
-        |  Bộ lọc
-      .inner-item
-        select
-          option(value="") Trạng thái
-          option(value="") Đã thanh toán
-          option(value="") Chưa thanh toán
-          option(value="") Đã hủy
-      .inner-item
-        select
-          option(value="") Chi nhánh
-          option(value="") CN TP.HCM - Quận 1
-          option(value="") CN Hà Nội - Cầu Giấy
-          option(value="") CN Đà Nẵng - Hải Châu
-      .inner-item.inner-date
-        input(type="date")
-        span - 
-        input(type="date")
-      .inner-item.inner-reset
-        i.fa-solid.fa-rotate-left
-        |  Xóa bộ lọc
-  //- End Section 4
-
-  //- Section 5: Hành động (Giữ nguyên)
-  .section-5
-    .inner-wrap
-      .inner-change-status
-        .inner-item
-          select
-            option(value="") -- Hành động --
-            option(value="") Xuất Excel
-            option(value="") In hóa đơn
-            option(value="") Xóa
-        .inner-item
-          button Áp dụng
-      .inner-search
-        i.fa-solid.fa-magnifying-glass
-        input(type="text" placeholder="Tìm kiếm theo tên khách hàng, mã đơn" filter-keyword)
-  //- End Section 5
+  //- Section tìm kiếm
+  .section-search
+    .search-container
+      //- Branch filter
+      .branch-filter
+        select#branchFilter.branch-select
+          option(value="") Tất cả chi nhánh
+          if branches && branches.length
+            each branch in branches
+              option(value=branch.branch_id) #{branch.branch_name}
+      
+      .search-box
+        i.fa-solid.fa-magnifying-glass.search-icon
+        input#searchInput(type="text" placeholder="Tìm kiếm theo tên, số điện thoại, bác sĩ" autocomplete="off")
+        button#searchBtn.search-btn
+          i.fa-solid.fa-search
+          span Tìm kiếm
+  //- End Section tìm kiếm
 
   //- Section 6: Bảng dữ liệu
   .section-6
@@ -53,8 +29,6 @@ block main
       table
         thead
           tr
-            th.inner-center
-              input(type="checkbox" class="inner-check")
             th Mã đơn hàng
             th Tên khách hàng
             th Nhân viên lập đơn
@@ -67,8 +41,6 @@ block main
           if invoices && invoices.length
             each invoice in invoices
               tr
-                td.inner-center
-                  input(type="checkbox" class="inner-check" value=invoice.invoice_id)
                 td ##{invoice.invoice_id}
                 td #{invoice.customer_name}
                 td
@@ -142,6 +114,86 @@ block main
   
   script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js")
   
+  script.
+    // Remove Vietnamese tones/diacritics
+    function removeVietnameseTones(str) {
+      if (!str) return '';
+      str = str.toLowerCase();
+      str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ật|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, 'a');
+      str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, 'e');
+      str = str.replace(/ì|í|ị|ỉ|ĩ/g, 'i');
+      str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, 'o');
+      str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, 'u');
+      str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, 'y');
+      str = str.replace(/đ/g, 'd');
+      return str;
+    }
+    
+    // Search functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+      const branchFilter = document.getElementById('branchFilter');
+      const tableRows = document.querySelectorAll('tbody tr');
+      
+      function performSearch() {
+        const searchTerm = removeVietnameseTones(searchInput.value.trim());
+        const selectedBranch = branchFilter.value;
+        let visibleCount = 0;
+        
+        tableRows.forEach(row => {
+          // Skip the "no data" row
+          if (row.querySelector('td[colspan]')) return;
+          
+          const customerName = removeVietnameseTones(row.children[1]?.textContent || '');
+          const invoiceId = removeVietnameseTones(row.children[0]?.textContent || '');
+          const staffName = removeVietnameseTones(row.children[2]?.textContent || ''); // Doctor column
+          const branchName = row.children[4]?.textContent || ''; // Branch column
+          
+          // Check search match (include doctor name)
+          const searchMatch = !searchTerm || customerName.includes(searchTerm) || invoiceId.includes(searchTerm) || staffName.includes(searchTerm);
+          
+          // Check branch match
+          let branchMatch = true;
+          if (selectedBranch) {
+            const branchOption = branchFilter.querySelector(`option[value="${selectedBranch}"]`);
+            const selectedBranchName = branchOption ? branchOption.textContent : '';
+            branchMatch = branchName.includes(selectedBranchName);
+          }
+          
+          if (searchMatch && branchMatch) {
+            row.style.display = '';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+        
+        // Show/hide no results message
+        const noDataRow = document.querySelector('td[colspan]')?.parentElement;
+        if (noDataRow) {
+          noDataRow.style.display = visibleCount === 0 && (searchTerm || selectedBranch) ? '' : 'none';
+        }
+      }
+      
+      // Search on button click
+      searchBtn?.addEventListener('click', performSearch);
+      
+      // Search on Enter key
+      searchInput?.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          performSearch();
+        }
+      });
+      
+      // Real-time search as user types
+      searchInput?.addEventListener('input', performSearch);
+      
+      // Filter on branch change
+      branchFilter?.addEventListener('change', performSearch);
+    });
+  
   style.
     .text-muted { color: #6c757d; font-size: 13px; }
     .inner-badge { padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; display: inline-block; }
@@ -152,6 +204,97 @@ block main
     .modal-header.bg-primary { background-color: #007bff !important; }
     table th { white-space: nowrap; }
     .table-light { background-color: #f8f9fa; }
+
+    /* Search Section Styles */
+    .section-search { margin: 25px 0; }
+    .search-container { 
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    /* Branch Filter Styles */
+    .branch-filter {}
+    .branch-select {
+      padding: 12px 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      font-size: 14px;
+      color: #495057;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 200px;
+      outline: none;
+    }
+    .branch-select:hover {
+      border-color: #0d6efd;
+    }
+    .branch-select:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 4px 12px rgba(13,110,253,0.15);
+    }
+    
+    .search-box { 
+      display: flex; 
+      align-items: center; 
+      background: #fff;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      padding: 8px 20px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+    .search-box:focus-within {
+      border-color: #0d6efd;
+      box-shadow: 0 4px 12px rgba(13,110,253,0.15);
+    }
+    .search-icon {
+      color: #6c757d;
+      margin-right: 12px;
+      font-size: 18px;
+    }
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      padding: 8px 5px;
+      background: transparent;
+    }
+    #searchInput::placeholder {
+      color: #adb5bd;
+    }
+    .search-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-left: 10px;
+    }
+    .search-btn:hover {
+      background: linear-gradient(135deg, #0b5ed7 0%, #0a58ca 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(13,110,253,0.3);
+    }
+    .search-btn:active {
+      transform: translateY(0);
+    }
+    .search-btn i {
+      font-size: 13px;
+    }
 
     .section-7 { margin-top: 20px; display: flex; justify-content: center; }
     .inner-pagination-controls { display: flex; align-items: center; gap: 10px; }

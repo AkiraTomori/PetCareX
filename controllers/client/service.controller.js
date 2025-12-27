@@ -559,8 +559,6 @@ module.exports.postInoculate = async (req, res) => {
       bookingAction,
     } = req.body;
 
-    console.log(req.body);
-
     // Prepare vaccine IDs
     let finalVaccineIds = [];
 
@@ -579,7 +577,6 @@ module.exports.postInoculate = async (req, res) => {
         finalVaccineIds = [vaccineId];
       }
     }
-    console.log("Final vaccine IDs:", finalVaccineIds);
     if (finalVaccineIds.length === 0) {
       return res.status(400).json({
         code: "error",
@@ -597,9 +594,7 @@ module.exports.postInoculate = async (req, res) => {
       bookingAction: bookingAction || "buy", // 'buy' hoặc 'use'
     };
 
-    console.log("Data sending to model:", data);
     const rs = await bookingModel.createBookingInoculate(data, user);
-    console.log("Result from SP:", rs);
 
     if (rs && rs.Success === 1) {
       return res.json({
