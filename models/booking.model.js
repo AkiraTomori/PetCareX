@@ -149,20 +149,30 @@ module.exports.createBookingInoculateSingle = async (data, user) => {
 module.exports.createBookingInoculate = async (data, user) => {
   try {
     if (!user || !user.account_id) {
-      throw new Error("AUTH_REQUIRED"); // <- để biết chắc thiếu đăng nhập
+      throw new Error("AUTH_REQUIRED");
     }
 
     const db = await getDb();
+
+    // Convert vaccineIds array to comma-separated string
+    let vaccineIdsString = '';
+    if (Array.isArray(data.vaccineIds) && data.vaccineIds.length > 0) {
+      vaccineIdsString = data.vaccineIds.map(id => parseInt(id, 10)).join(',');
+    } else if (data.vaccineId) {
+      // Fallback for single vaccine ID (backward compatibility)
+      vaccineIdsString = String(parseInt(data.vaccineId, 10));
+    } else {
+      throw new Error("Vui lòng chọn ít nhất một vaccine");
+    }
 
     const result = await db
       .request()
       .input("AccountId", sql.Int, user.account_id)
       .input("BranchId", sql.VarChar(10), data.branch)
       .input("AppointmentDate", sql.Date, data.appointmentDate)
-      // nếu bị lỗi kiểu time, mình sẽ xử lý tiếp; đa phần vẫn chạy được với VarChar
       .input("AppointmentTime", sql.VarChar(8), data.appointmentTime)
       .input("PetId", sql.Int, parseInt(data.petId, 10))
-      .input("VaccineId", sql.Int, parseInt(data.vaccineId, 10))
+      .input("VaccineIds", sql.NVarChar(sql.MAX), vaccineIdsString)
       .input("VaccinePackageId", sql.VarChar(10), data.vaccinePackageId || null)
       .input("BookingType", sql.NVarChar(20), data.bookingType || "inoculation")
       .input("BookingAction", sql.NVarChar(20), data.bookingAction || "buy")

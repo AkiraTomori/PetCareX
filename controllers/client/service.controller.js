@@ -246,6 +246,7 @@ module.exports.postExamine = async (req, res) => {
 
 module.exports.inoculate = async (req, res) => {
   const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
+  const keyword = req.query.keyword || '';
 
   // Lọc vaccines: chỉ giữ vaccine còn hạn VÀ có stock ở ít nhất 1 chi nhánh
   const validVaccines = [];
@@ -262,6 +263,14 @@ module.exports.inoculate = async (req, res) => {
     }
   }
 
+  // Filter by keyword if provided
+  let filteredVaccines = validVaccines;
+  if (keyword.trim()) {
+    filteredVaccines = validVaccines.filter(v =>
+      v.vaccine_name.toLowerCase().includes(keyword.toLowerCase())
+    );
+  }
+
   let userPets = [];
   if (req.infoUser && req.infoUser.customer_id) {
     userPets = await petModel.getPetsByCustomerId(req.infoUser.customer_id);
@@ -270,11 +279,11 @@ module.exports.inoculate = async (req, res) => {
   // Pagination for vaccines
   const vaccinePage = parseInt(req.query.vaccinePage) || 1;
   const limitVaccines = 10;
-  const totalVaccines = validVaccines.length;
+  const totalVaccines = filteredVaccines.length;
   const totalPagesVaccines = Math.ceil(totalVaccines / limitVaccines);
   const startVaccines = (vaccinePage - 1) * limitVaccines;
   const endVaccines = startVaccines + limitVaccines;
-  const paginatedVaccines = validVaccines.slice(startVaccines, endVaccines);
+  const paginatedVaccines = filteredVaccines.slice(startVaccines, endVaccines);
 
   // Pagination for packages - chỉ hiển thị gói có tất cả vaccine còn hạn VÀ có stock
   const packagePage = parseInt(req.query.packagePage) || 1;
@@ -335,11 +344,19 @@ module.exports.inoculate = async (req, res) => {
     }
   }
 
-  const totalPackages = detailedPackages.length;
+  // Filter packages by keyword if provided
+  let filteredPackages = detailedPackages;
+  if (keyword.trim()) {
+    filteredPackages = detailedPackages.filter(p =>
+      p.vaccine_package_name.toLowerCase().includes(keyword.toLowerCase())
+    );
+  }
+
+  const totalPackages = filteredPackages.length;
   const totalPagesPackages = Math.ceil(totalPackages / limitPackages);
   const startPackages = (packagePage - 1) * limitPackages;
   const endPackages = startPackages + limitPackages;
-  const paginatedPackages = detailedPackages.slice(startPackages, endPackages);
+  const paginatedPackages = filteredPackages.slice(startPackages, endPackages);
 
   const view = req.query.view || "single";
   const allBranches = await branchModel.findAllBranch();
@@ -356,6 +373,7 @@ module.exports.inoculate = async (req, res) => {
     allBranches: allBranches,
     allSpecies: allSpecies,
     userPets: userPets,
+    keyword: keyword,
   });
 };
 
@@ -532,31 +550,75 @@ module.exports.postInoculate = async (req, res) => {
     const {
       bookingMode, // 'single' | 'package'
       bookingItemId, // single: vaccine_id | package: vaccine_package_id
-      vaccineId, // mũi được chọn (single: set sẵn, package: chọn từ select)
+      vaccineId, // For package: selected vaccine from package, For single: can be ignored
+      vaccineIds, // NEW: Array of vaccine IDs for multi-selection
       branch,
       appointmentDate,
       appointmentTime,
       petId,
       bookingAction,
     } = req.body;
+
     console.log(req.body);
+
+    // Prepare vaccine IDs
+    let finalVaccineIds = [];
+
+    if (bookingMode === 'single') {
+      // Multi-vaccine selection: use vaccineIds array
+      if (vaccineIds && Array.isArray(vaccineIds) && vaccineIds.length > 0) {
+        finalVaccineIds = vaccineIds;
+      }
+      // Fallback: single vaccine (backward compatibility)
+      else if (bookingItemId) {
+        finalVaccineIds = [bookingItemId];
+      }
+    } else if (bookingMode === 'package') {
+      // Package: use selected vaccine
+      if (vaccineId) {
+        finalVaccineIds = [vaccineId];
+      }
+    }
+    console.log("Final vaccine IDs:", finalVaccineIds);
+    if (finalVaccineIds.length === 0) {
+      return res.status(400).json({
+        code: "error",
+        message: "Vui lòng chọn ít nhất một vaccine"
+      });
+    }
+
     const data = {
       branch,
       appointmentDate,
       appointmentTime,
       petId,
-      vaccineId: parseInt(vaccineId, 10),
+      vaccineIds: finalVaccineIds, // Pass array to model
       vaccinePackageId: bookingMode === "package" ? bookingItemId : null,
       bookingAction: bookingAction || "buy", // 'buy' hoặc 'use'
     };
 
+    console.log("Data sending to model:", data);
     const rs = await bookingModel.createBookingInoculate(data, user);
-    // rs: {Success, BookingId, Message}
-    // trả về json hoặc redirect
-    return res.json({ code: "success", message: "Đặt lịch tiêm thành công!" });
+    console.log("Result from SP:", rs);
+
+    if (rs && rs.Success === 1) {
+      return res.json({
+        code: "success",
+        message: "Đặt lịch tiêm thành công!",
+        bookingId: rs.BookingId
+      });
+    } else {
+      return res.status(400).json({
+        code: "error",
+        message: rs?.Message || "Đặt lịch tiêm thất bại"
+      });
+    }
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ code: "error", message: "SERVER_ERROR" });
+    return res.status(500).json({
+      code: "error",
+      message: e.message || "SERVER_ERROR"
+    });
   }
 };
 

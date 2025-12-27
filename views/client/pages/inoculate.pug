@@ -41,22 +41,21 @@ block main
     .row.justify-content-center.mb-5
       .col-lg-10
         .filter-box.bg-white.rounded-4.shadow-sm.p-4
-          .row.g-3
-            .col-md-3
-              label.form-label.small.text-muted Loại thú cưng
-              select.form-select.rounded-pill
-                option(value='all') Tất cả
-                option(value='dog') Chó
-                option(value='cat') Mèo
-            .col-md-5
-              label.form-label.small.text-muted Tìm kiếm vaccine
-              input.form-control.rounded-pill(type='text', placeholder='Nhập tên vaccine...')
-            .col-md-4
-              label.form-label.small.text-muted Địa điểm
-              select.form-select.rounded-pill
-                option(value='all') Tất cả
-                option(value='hcm') TP. Hồ Chí Minh
-                option(value='ct') TP. Cần Thơ
+          form#vaccine-search-form(method='GET')
+            input(type='hidden' name='view' value=view)
+            .row.g-3.align-items-end
+              .col-md-9
+                label.form-label.small.text-muted Tìm kiếm vaccine / gói tiêm
+                input.form-control.rounded-pill#vaccine-search-input(
+                  type='text' 
+                  name='keyword'
+                  placeholder='Nhập tên vaccine hoặc tên gói tiêm...'
+                  value=keyword || ''
+                )
+              .col-md-3
+                button.btn.btn-search.w-100.rounded-pill(type='submit')
+                  i.bi.bi-search.me-2
+                  | Tìm kiếm
 
     .row.justify-content-center.mb-4
       .col-lg-8
@@ -116,17 +115,43 @@ block main
 
                   .col-md-4.text-end
                     .action-buttons.d-grid.gap-2
-                      button.btn.btn-primary.rounded-pill.btn-book(
-                        type='button'
-                        data-bs-toggle='modal'
-                        data-bs-target='#bookingModal'
-                        onclick=`showBookingSingle(${item.vaccine_id}, ${JSON.stringify(item.vaccine_name)}, ${JSON.stringify(priceText)})`
-                      )
-                        i.bi.bi-calendar-check.me-2
-                        | Đặt lịch
+                      .form-check.d-flex.justify-content-center.align-items-center
+                        input.form-check-input.vaccine-checkbox(
+                          type='checkbox'
+                          id=`vaccine-${item.vaccine_id}`
+                          data-vaccine-id=item.vaccine_id
+                          data-vaccine-name=item.vaccine_name
+                          data-vaccine-price=item.unit_price
+                          style='width: 24px; height: 24px; cursor: pointer;'
+                        )
+                        label.form-check-label.ms-2(for=`vaccine-${item.vaccine_id}` style='cursor: pointer; font-size: 1.1rem;')
+                          i.bi.bi-check-circle.me-1
+                          | Chọn mũi này
           else
             .text-center.py-5
               p.text-muted Không có dữ liệu vaccine.
+
+          //- VACCINE CART - Floating Cart
+          #vaccine-cart.vaccine-cart.bg-white.rounded-4.shadow-lg.p-4(style='display:none; position: fixed; bottom: 20px; right: 20px; max-width: 400px; z-index: 1000;')
+            .d-flex.justify-content-between.align-items-center.mb-3
+              h5.mb-0
+                i.bi.bi-cart-fill.text-primary.me-2
+                | Giỏ tiêm
+              button.btn-close.btn-sm(onclick='closeVaccineCart()')
+            
+            #cart-items-list.mb-3(style='max-height: 300px; overflow-y: auto;')
+              //- Cart items will be inserted here by JavaScript
+            
+            hr
+            .d-flex.justify-content-between.align-items-center.mb-3
+              strong Tổng cộng:
+              strong.text-primary.fs-5#cart-total-price 0 VND
+            
+            button.btn.btn-primary.w-100.rounded-pill.btn-book(
+              onclick='openBookingModalWithCart()'
+            )
+              i.bi.bi-calendar-check.me-2
+              | Đặt lịch cho các mũi đã chọn
 
         //- LIST 2: PACKAGES
         #list-packages(style=view === 'packages' ? '' : 'display:none')
@@ -253,7 +278,7 @@ block main
               strong Giá dự kiến:
               span#vaccineBookingPrice.text-primary.fs-5
 
-          form#form-vaccine-booking(method='POST' action='/vaccine/book')
+          form#form-vaccine-booking
             input(type='hidden' id='bookingMode' name='bookingMode' value='single')
             input(type='hidden' id='bookingItemId' name='bookingItemId')
             // ✅ field gửi SP (LUÔN name="vaccineId")
@@ -316,7 +341,7 @@ block main
           button.btn.btn-secondary.rounded-pill.px-4(type='button' data-bs-dismiss='modal')
             i.bi.bi-x-circle.me-2
             | Hủy
-          button.btn.btn-primary.rounded-pill.btn-book.px-4(type='submit' form='form-vaccine-booking')
+          button.btn.btn-primary.rounded-pill.btn-book.px-4(type='button' id='btn-confirm-booking')
             i.bi.bi-check-circle.me-2
             | Xác nhận đặt lịch
 
@@ -353,7 +378,175 @@ block main
     .vaccine-detail-card { transition: all 0.3s ease; border: 1px solid rgba(69, 2, 199, 0.1) !important; }
     .vaccine-detail-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(69, 2, 199, 0.15) !important; border-color: rgba(69, 2, 199, 0.3) !important; }
 
+    /* Vaccine Cart Styles */
+    .vaccine-cart { 
+      border: 2px solid #4502c7; 
+      animation: slideInRight 0.3s ease-out;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .cart-item {
+      transition: all 0.2s ease;
+      border: 1px solid rgba(69, 2, 199, 0.1);
+    }
+    
+    .cart-item:hover {
+      background-color: #e8e4ff !important;
+      transform: translateX(-3px);
+    }
+    
+    /* Checkbox Styles */
+    .vaccine-checkbox {
+      accent-color: #4502c7;
+      cursor: pointer;
+    }
+    
+    .vaccine-checkbox:checked {
+      background-color: #4502c7;
+      border-color: #4502c7;
+    }
+    
+    .form-check-label {
+      user-select: none;
+    }
+
+    /* Search Button Styles */
+    .btn-search {
+      background-color: #4502c7 !important;
+      border-color: #4502c7 !important;
+      color: white !important;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-search:hover {
+      background-color: #3402a0 !important;
+      border-color: #3402a0 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(69, 2, 199, 0.3);
+    }
+
   script.
+    // ========== VACCINE CART MANAGEMENT ==========
+    let selectedVaccines = []; // Array of {id, name, price}
+
+    function updateVaccineCart() {
+      const cart = document.getElementById('vaccine-cart');
+      const cartItemsList = document.getElementById('cart-items-list');
+      const cartTotalPrice = document.getElementById('cart-total-price');
+
+      if (selectedVaccines.length === 0) {
+        cart.style.display = 'none';
+        return;
+      }
+
+      // Show cart
+      cart.style.display = 'block';
+
+      // Update items list
+      cartItemsList.innerHTML = '';
+      let total = 0;
+
+      selectedVaccines.forEach(vaccine => {
+        total += parseFloat(vaccine.price) || 0;
+        
+        const item = document.createElement('div');
+        item.className = 'cart-item mb-2 p-2 bg-light rounded';
+        item.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <strong>${vaccine.name}</strong><br>
+              <small class="text-muted">${(vaccine.price || 0).toLocaleString('vi-VN')} VND</small>
+            </div>
+            <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${vaccine.id})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        `;
+        cartItemsList.appendChild(item);
+      });
+
+      // Update total
+      cartTotalPrice.textContent = total.toLocaleString('vi-VN') + ' VND';
+    }
+
+    function removeFromCart(vaccineId) {
+      selectedVaccines = selectedVaccines.filter(v => v.id !== vaccineId);
+      
+      // Uncheck the checkbox
+      const checkbox = document.getElementById(`vaccine-${vaccineId}`);
+      if (checkbox) checkbox.checked = false;
+      
+      updateVaccineCart();
+    }
+
+    function closeVaccineCart() {
+      document.getElementById('vaccine-cart').style.display = 'none';
+    }
+
+    // Handle checkbox changes
+    document.addEventListener('DOMContentLoaded', function() {
+      const checkboxes = document.querySelectorAll('.vaccine-checkbox');
+      
+      checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+          const vaccineId = parseInt(this.dataset.vaccineId);
+          const vaccineName = this.dataset.vaccineName;
+          const vaccinePrice = parseFloat(this.dataset.vaccinePrice);
+
+          if (this.checked) {
+            // Add to cart
+            selectedVaccines.push({
+              id: vaccineId,
+              name: vaccineName,
+              price: vaccinePrice
+            });
+          } else {
+            // Remove from cart
+            selectedVaccines = selectedVaccines.filter(v => v.id !== vaccineId);
+          }
+
+          updateVaccineCart();
+        });
+      });
+    });
+
+    // ========== BOOKING MODAL ==========
+    function openBookingModalWithCart() {
+      if (selectedVaccines.length === 0) {
+        alert('Vui lòng chọn ít nhất một mũi vaccine lẻ!');
+        return;
+      }
+
+      // Calculate total price
+      const totalPrice = selectedVaccines.reduce((sum, v) => sum + (v.price || 0), 0);
+      const priceText = totalPrice.toLocaleString('vi-VN') + ' VND';
+      
+      // Set booking header
+      const vaccineNames = selectedVaccines.map(v => v.name).join(', ');
+      setBookingHeader(`${selectedVaccines.length} mũi tiêm: ${vaccineNames}`, priceText);
+
+      // Set mode to single (multi-vaccine selection)
+      document.getElementById('bookingMode').value = 'single';
+      
+      // Hide package picker
+      resetPackagePickerOnly();
+
+      // Show modal
+      const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+      bookingModal.show();
+    }
+
     function toggleView(type) {
       const url = new URL(window.location);
       const view = (type === 'single') ? 'single' : 'packages';
@@ -416,18 +609,7 @@ block main
       if (hidden) hidden.value = (val === null || val === undefined) ? '' : String(val);
     }
 
-    // ✅ SINGLE: reset trước, rồi set vaccineId (không bị xóa nữa)
-    function showBookingSingle(vaccineId, vaccineName, priceText) {
-      setBookingHeader(vaccineName, priceText);
-
-      resetPackagePickerOnly();       // chỉ reset phần gói
-
-      document.getElementById('bookingMode').value = 'single';
-      document.getElementById('bookingItemId').value = String(vaccineId || '');
-      setHiddenVaccineId(vaccineId);  // ✅ vaccineId gửi SP
-    }
-
-    // ✅ PACKAGE: show picker + chọn mũi => copy vào hidden vaccineId
+    // PACKAGE: show picker + chọn mũi => copy vào hidden vaccineId
     function showBookingPackage(packageId, packageName, priceText, vaccines = []) {
       setBookingHeader(packageName, priceText);
 
@@ -453,23 +635,85 @@ block main
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-      const sel = document.getElementById('packageVaccineSelect');
-      if (sel) {
-        sel.addEventListener('change', function() {
-          setHiddenVaccineId(this.value || '');
-        });
-      }
-
-      const form = document.getElementById('form-vaccine-booking');
-      if (form) {
-        form.addEventListener('submit', function(e) {
+      // Handle confirm booking button click
+      const btnConfirm = document.getElementById('btn-confirm-booking');
+      if (btnConfirm) {
+        btnConfirm.addEventListener('click', function() {
           const mode = document.getElementById('bookingMode').value;
-          const vaccineId = document.getElementById('selectedVaccineId').value;
+          const branch = document.querySelector('[name="branch"]').value;
+          const appointmentDate = document.querySelector('[name="appointmentDate"]').value;
+          const appointmentTime = document.querySelector('[name="appointmentTime"]').value;
+          const petId = document.querySelector('[name="petId"]').value;
 
-          if (mode === 'package' && (!vaccineId || vaccineId.trim() === '')) {
-            e.preventDefault();
-            alert('Bạn cần chọn 1 mũi vaccine trong gói để đặt lịch lần đầu.');
+          // Validation
+          if (!branch || !appointmentDate || !appointmentTime || !petId) {
+            alert('Vui lòng điền đầy đủ thông tin đặt lịch!');
+            return;
           }
+
+          let payload = {
+            bookingMode: mode,
+            branch: branch,
+            appointmentDate: appointmentDate,
+            appointmentTime: appointmentTime,
+            petId: petId,
+            bookingAction: 'buy'
+          };
+
+          if (mode === 'single') {
+            // Multi-vaccine selection
+            if (selectedVaccines.length === 0) {
+              console.log('selectedVaccines', selectedVaccines);
+              alert('Vui lòng chọn ít nhất một mũi vaccine lẻ!');
+              return;
+            }
+            payload.vaccineIds = selectedVaccines.map(v => v.id);
+          } else if (mode === 'package') {
+            const vaccineId = document.getElementById('selectedVaccineId').value;
+            if (!vaccineId || vaccineId.trim() === '') {
+              alert('Vui lòng chọn một mũi vaccine trong gói để đặt lịch!');
+              return;
+            }
+            payload.vaccineId = vaccineId;
+            payload.bookingItemId = document.getElementById('bookingItemId').value;
+          }
+
+          // Submit via fetch
+          fetch('/service/inoculate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          })
+          .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+          })
+          .then(data => {
+            console.log('Response data:', data);
+            if (data.code === 'success') {
+              // Close modal first
+              const bookingModal = bootstrap.Modal.getInstance(document.getElementById('bookingModal'));
+              if (bookingModal) bookingModal.hide();
+              
+              // Clear selections
+              selectedVaccines = [];
+              document.querySelectorAll('.vaccine-checkbox').forEach(cb => cb.checked = false);
+              updateVaccineCart();
+              
+              // Show success message
+              alert(data.message || 'Đặt lịch tiêm thành công!');
+              
+              // Stay on current page - user can continue booking
+            } else {
+              alert(data.message || 'Đặt lịch tiêm thất bại!');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra. Vui lòng thử lại!');
+          });
         });
       }
     });

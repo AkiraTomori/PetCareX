@@ -67,10 +67,10 @@ CREATE OR ALTER PROCEDURE sp_CreateBookingInoculate
     @AppointmentDate DATE,
     @AppointmentTime TIME(0),
     @PetId INT,
-    @VaccineId INT,
+    @VaccineIds NVARCHAR(MAX),  -- Comma-separated vaccine IDs: "1,2,3"
     @VaccinePackageId VARCHAR(10) = NULL,
     @BookingType NVARCHAR(20) = 'inoculation',
-    @BookingAction VARCHAR(20) = 'buy'  -- NEW: 'buy' hoặc 'use'
+    @BookingAction VARCHAR(20) = 'buy'  -- 'buy' hoặc 'use'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -78,8 +78,36 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- ... các đoạn check của bạn giữ nguyên ...
+        -- Validate AccountId
+        DECLARE @CustomerId INT;
+        SELECT @CustomerId = customer_id
+        FROM Customer
+        WHERE account_id = @AccountId;
 
+        IF @CustomerId IS NULL
+        BEGIN
+            ROLLBACK;
+            SELECT 0 AS Success, NULL AS BookingId, N'Không tìm thấy hồ sơ khách hàng.' AS Message;
+            RETURN;
+        END
+
+        -- Validate Pet belongs to Customer
+        IF NOT EXISTS (SELECT 1 FROM Pet WHERE pet_id = @PetId AND customer_id = @CustomerId)
+        BEGIN
+            ROLLBACK;
+            SELECT 0 AS Success, NULL AS BookingId, N'Thú cưng không tồn tại hoặc không thuộc về bạn.' AS Message;
+            RETURN;
+        END
+
+        -- Validate VaccineIds is not empty
+        IF @VaccineIds IS NULL OR LTRIM(RTRIM(@VaccineIds)) = ''
+        BEGIN
+            ROLLBACK;
+            SELECT 0 AS Success, NULL AS BookingId, N'Vui lòng chọn ít nhất một vaccine.' AS Message;
+            RETURN;
+        END
+
+        -- Create Booking
         DECLARE @BookingId INT;
 
         INSERT INTO Booking (booking_date, booking_time, booking_status, booking_type, pet_id, branch_id, booking_action)
@@ -87,17 +115,45 @@ BEGIN
 
         SET @BookingId = SCOPE_IDENTITY();
 
-        IF NOT EXISTS (SELECT 1 FROM Inoculation WHERE booking_id = @BookingId)
+        -- Create Inoculation record
+        INSERT INTO Inoculation (booking_id, staff_id)
+        VALUES (@BookingId, NULL);
+
+        -- Parse VaccineIds and insert into VaccineInoculation
+        DECLARE @VaccineId INT;
+        DECLARE @Pos INT;
+        DECLARE @VaccineIdsTemp NVARCHAR(MAX) = @VaccineIds + ',';
+
+        WHILE CHARINDEX(',', @VaccineIdsTemp) > 0
         BEGIN
-            INSERT INTO Inoculation (booking_id, staff_id)
-            VALUES (@BookingId, NULL);
+            SET @Pos = CHARINDEX(',', @VaccineIdsTemp);
+            SET @VaccineId = CAST(SUBSTRING(@VaccineIdsTemp, 1, @Pos - 1) AS INT);
+            
+            -- Validate vaccine exists
+            IF NOT EXISTS (SELECT 1 FROM Vaccine WHERE vaccine_id = @VaccineId)
+            BEGIN
+                ROLLBACK;
+                SELECT 0 AS Success, NULL AS BookingId, N'Vaccine ID ' + CAST(@VaccineId AS NVARCHAR(10)) + N' không tồn tại.' AS Message;
+                RETURN;
+            END
+
+            -- Insert vaccine for this booking
+            INSERT INTO VaccineInoculation (booking_id, vaccine_id)
+            VALUES (@BookingId, @VaccineId);
+            
+            SET @VaccineIdsTemp = SUBSTRING(@VaccineIdsTemp, @Pos + 1, LEN(@VaccineIdsTemp));
         END
 
-        INSERT INTO VaccineInoculation (booking_id, vaccine_id)
-        VALUES (@BookingId, @VaccineId);
-
+        -- Handle Package if provided
         IF @VaccinePackageId IS NOT NULL
         BEGIN
+            IF NOT EXISTS (SELECT 1 FROM VaccinePackage WHERE vaccine_package_id = @VaccinePackageId)
+            BEGIN
+                ROLLBACK;
+                SELECT 0 AS Success, NULL AS BookingId, N'Gói vaccine không tồn tại.' AS Message;
+                RETURN;
+            END
+
             INSERT INTO BookingPackage (booking_id, vaccine_package_id)
             VALUES (@BookingId, @VaccinePackageId);
         END
