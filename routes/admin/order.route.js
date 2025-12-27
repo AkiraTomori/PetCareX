@@ -17,4 +17,6 @@ route.patch("/examination/update/:id", orderController.update);
 
 route.patch("/inoculation/update/:id", orderController.updateInoculation);
 
+route.patch("/inoculation/shot/update", orderController.updateShotStatus);
+
 module.exports = route;

@@ -253,3 +253,32 @@ module.exports.getUserInvoices = async (
     throw error;
   }
 };
+
+/**
+ * Update shot status for a specific shot in InoculationPackageShot
+ * @param {Object} data - Shot information
+ * @param {number} data.invoiceId - Invoice ID
+ * @param {number} data.no - Detail number
+ * @param {number} data.vaccineId - Vaccine ID
+ * @param {number} data.petId - Pet ID
+ * @param {string} data.newStatus - New status ('done', 'scheduled', 'available', 'pending')
+ * @returns {Promise<Object>} Result with Success and Message
+ */
+module.exports.updateShotStatus = async (data) => {
+  try {
+    const db = await getDb();
+    const result = await db
+      .request()
+      .input("InvoiceId", sql.Int, data.invoiceId)
+      .input("No", sql.Int, data.no)
+      .input("VaccineId", sql.Int, data.vaccineId)
+      .input("PetId", sql.Int, data.petId)
+      .input("NewStatus", sql.NVarChar(20), data.newStatus)
+      .execute("sp_UpdateShotStatus");
+
+    return result.recordset?.[0] || { Success: 0, Message: "Unknown error" };
+  } catch (error) {
+    throw error;
+  }
+};
+

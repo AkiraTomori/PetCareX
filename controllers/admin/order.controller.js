@@ -232,3 +232,44 @@ module.exports.detailInoculation = async (req, res) => {
     console.error("Lỗi xem chi tiết đơn tiêm:", error);
   }
 };
+
+module.exports.updateShotStatus = async (req, res) => {
+  try {
+    const { invoiceId, no, vaccineId, petId, newStatus } = req.body;
+
+    // Validate required parameters
+    if (!invoiceId || !no || !vaccineId || !petId || !newStatus) {
+      return res.json({
+        code: "error",
+        message: "Thiếu thông tin cần thiết!",
+      });
+    }
+
+    const result = await invoiceModel.updateShotStatus({
+      invoiceId: Number(invoiceId),
+      no: Number(no),
+      vaccineId: Number(vaccineId),
+      petId: Number(petId),
+      newStatus: newStatus,
+    });
+
+    if (result.Success) {
+      return res.json({
+        code: "success",
+        message: result.Message || "Cập nhật trạng thái mũi tiêm thành công!",
+      });
+    }
+
+    return res.json({
+      code: "error",
+      message: result.Message || "Cập nhật trạng thái mũi tiêm thất bại!",
+    });
+  } catch (error) {
+    console.error("Lỗi cập nhật trạng thái mũi tiêm:", error);
+    res.json({
+      code: "error",
+      message: "Lỗi cập nhật trạng thái mũi tiêm!",
+    });
+  }
+};
+

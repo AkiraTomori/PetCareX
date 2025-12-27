@@ -72,6 +72,7 @@ block main
                     th Booking
                     th Ngày giờ
                     th Trạng thái booking
+                    th Thao tác
                 tbody
                   if items && items.length > 0
                     each it, idx in items
@@ -103,18 +104,28 @@ block main
 
                         td
                           if it.booking_status == 'confirmed'
-                            span.badge.bg-success Confirmed
+                            span.badge.bg-success Xác nhận tiêm
                           else if it.booking_status == 'pending'
-                            span.badge.bg-warning.text-dark Pending
+                            span.badge.bg-warning.text-dark Chờ tiêm
                           else if it.booking_status == 'cancelled'
-                            span.badge.bg-danger Cancelled
+                            span.badge.bg-danger Hủy tiêm
                           else if it.booking_id
                             span.badge.bg-light.text-dark #{it.booking_status || 'N/A'}
                           else
                             span.text-muted --
+
+                        td
+                          if it.shot_status == 'done'
+                            button.btn.btn-sm.btn-secondary(disabled) 
+                              i.fa-solid.fa-check.me-1
+                              | Đã tiêm
+                          else
+                            button.btn.btn-sm.btn-success(data-confirm-shot data-invoice-id=invoice.invoice_id data-no=it.no data-vaccine-id=it.vaccine_id data-pet-id=it.pet_id)
+                              i.fa-solid.fa-check.me-1
+                              | Xác nhận đã tiêm
                   else
                     tr
-                      td(colspan="6").text-center.text-muted Chưa có dữ liệu mũi trong gói
+                      td(colspan="7").text-center.text-muted Chưa có dữ liệu mũi trong gói
             else
               table.table.table-striped.mb-0
                 thead
@@ -280,3 +291,59 @@ block main
         });
       });
     }
+
+    //- ===========================
+    //- SCRIPT XÁC NHẬN ĐÃ TIÊM
+    //- ===========================
+    const confirmButtons = document.querySelectorAll("[data-confirm-shot]");
+    confirmButtons.forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        
+        const invoiceId = btn.getAttribute("data-invoice-id");
+        const no = btn.getAttribute("data-no");
+        const vaccineId = btn.getAttribute("data-vaccine-id");
+        const petId = btn.getAttribute("data-pet-id");
+
+        console.log("Debug shot data:", { invoiceId, no, vaccineId, petId });
+
+        Swal.fire({
+          title: "Xác nhận đã tiêm?",
+          text: "Bạn xác nhận mũi tiêm này đã được thực hiện?",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonColor: "#198754",
+          cancelButtonColor: "#6c757d",
+          confirmButtonText: "Đã tiêm",
+          cancelButtonText: "Quay lại",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            fetch(`/${pathAdmin}/order/inoculation/shot/update`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ 
+                invoiceId: invoiceId, 
+                no: no, 
+                vaccineId: vaccineId, 
+                petId: petId, 
+                newStatus: "done" 
+              }),
+            })
+              .then((res) => res.json())
+              .then((data) => {
+                if (data.code == "success") {
+                  Swal.fire("Thành công", data.message, "success").then(() => {
+                    window.location.reload();
+                  });
+                } else {
+                  Swal.fire("Thất bại", data.message, "error");
+                }
+              })
+              .catch((err) => {
+                console.error(err);
+                Swal.fire("Lỗi", "Không thể kết nối đến server", "error");
+              });
+          }
+        });
+      });
+    });

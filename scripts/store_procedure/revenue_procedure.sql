@@ -169,6 +169,8 @@ BEGIN
     IF (@Mode = 'package')
     BEGIN
         SELECT
+            ips.invoice_id,
+            ips.no,
             ips.vaccine_id,
             v.vaccine_name,
             v.unit_price,
@@ -291,6 +293,42 @@ BEGIN
         AND cvb.branch_id = er.branch_id 
     ORDER BY cvb.branch_name, TotalRevenue DESC;
 
+END;
+GO
+
+CREATE OR ALTER PROCEDURE sp_UpdateShotStatus
+    @InvoiceId INT,
+    @No INT,
+    @VaccineId INT,
+    @PetId INT,
+    @NewStatus NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    -- Validate that the shot exists
+    IF NOT EXISTS (
+        SELECT 1 
+        FROM InoculationPackageShot 
+        WHERE invoice_id = @InvoiceId 
+          AND no = @No 
+          AND vaccine_id = @VaccineId 
+          AND pet_id = @PetId
+    )
+    BEGIN
+        SELECT 0 AS Success, N'Không tìm thấy mũi tiêm này!' AS Message;
+        RETURN;
+    END
+    
+    -- Update the shot status
+    UPDATE InoculationPackageShot
+    SET shot_status = @NewStatus
+    WHERE invoice_id = @InvoiceId 
+      AND no = @No 
+      AND vaccine_id = @VaccineId 
+      AND pet_id = @PetId;
+    
+    SELECT 1 AS Success, N'Cập nhật trạng thái mũi tiêm thành công!' AS Message;
 END;
 GO
 
