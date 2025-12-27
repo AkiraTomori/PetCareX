@@ -1363,7 +1363,6 @@ if (listButtonDelete) {
   listButtonDelete.forEach((button) => {
     button.addEventListener("click", () => {
       const dataApi = button.getAttribute("data-api");
-      console.log(dataApi);
       Swal.fire({
         title: "Bạn có chắc muốn xóa bản ghi này?",
         text: "Hành động này sẽ không được khôi phục được",
@@ -1760,6 +1759,65 @@ if (filterRoleSelect) {
 
   const currentValue = newURL.searchParams.get("role");
   if (currentValue) filterRoleSelect.value = currentValue;
+}
+
+const filterStartDate = document.querySelector("[filter-start-date]");
+if (filterStartDate) {
+  const newURL = new URL(window.location.href);
+
+  filterStartDate.addEventListener("change", () => {
+    const value = filterStartDate.value;
+
+    if (value) {
+      newURL.searchParams.set("startDate", value);
+    } else {
+      newURL.searchParams.delete("startDate");
+    }
+
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("startDate");
+  if (currentValue) filterStartDate.value = currentValue;
+}
+// End Filter start date
+
+const filterStatusOrderSelect = document.querySelector("[filter-status-order]");
+if (filterStatusOrderSelect) {
+  const newURL = new URL(window.location.href);
+  filterStatusOrderSelect.addEventListener("change", () => {
+    const value = filterStatusOrderSelect.value;
+    if (value) {
+      newURL.searchParams.set("statusOrder", value);
+    } else {
+      newURL.searchParams.delete("statusOrder");
+    }
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("statusOrder");
+  if (currentValue) filterStatusOrderSelect.value = currentValue;
+}
+
+// Filter end date
+const filterEndDate = document.querySelector("[filter-end-date]");
+if (filterEndDate) {
+  const newURL = new URL(window.location.href);
+
+  filterEndDate.addEventListener("change", () => {
+    const value = filterEndDate.value;
+
+    if (value) {
+      newURL.searchParams.set("endDate", value);
+    } else {
+      newURL.searchParams.delete("endDate");
+    }
+
+    window.location.href = newURL;
+  });
+
+  const currentValue = newURL.searchParams.get("endDate");
+  if (currentValue) filterEndDate.value = currentValue;
 }
 
 const filterBranchSelect = document.querySelector("[filter-branch]");

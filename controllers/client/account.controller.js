@@ -75,7 +75,7 @@ module.exports.loginPost = async (req, res) => {
     password,
     existedAccount.password
   );
-
+  console.log(isPasswordValidate);
   if (!isPasswordValidate) {
     res.json({
       code: "error",
@@ -102,7 +102,6 @@ module.exports.loginPost = async (req, res) => {
   });
   console.log(res);
   const roleDetails = await roleModel.findRoleById(existedAccount.role_id);
-  console.log(roleDetails);
   res.json({
     code: "success",
     message: "Đăng nhập thành công",

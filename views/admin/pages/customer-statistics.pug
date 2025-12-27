@@ -108,20 +108,16 @@ block main
         apiUrl += `&branch_id=${branch_id}`;
       }
       
-      console.log('Fetching from:', apiUrl);
       
       try {
         const res = await fetch(apiUrl);
         const result = await res.json();
         
-        console.log('API Response:', result);
         
         if (result.code === 'success') {
-          console.log('Statistics data:', result.data.statistics);
           renderStatistics(result.data.statistics);
           renderChart(result.data.statistics);
         } else {
-          console.error('Lỗi API:', result.message);
           if (result.error) console.error('Error detail:', result.error);
         }
       } catch (err) {

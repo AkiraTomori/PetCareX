@@ -288,12 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const doctorSelect = document.getElementById(elementIds.doctor);
   const timeSelect = document.getElementById(elementIds.time);
 
-  const allTimes = [
-    "08:00:00",
-    "10:00:00",
-    "14:00:00",
-    "15:00:00",
-  ];
+  const allTimes = ["08:00:00", "10:00:00", "14:00:00", "15:00:00"];
 
   if (!branchSelect || !dateInput || !doctorSelect || !timeSelect) return;
 
@@ -544,8 +539,6 @@ if (formExamine) {
         petId: petId,
       };
 
-      console.log(finalData);
-
       fetch("/service/examine", {
         method: "POST",
         headers: {
@@ -559,7 +552,6 @@ if (formExamine) {
             setNotificationInSession("success", data.message);
             window.location.reload();
           } else {
-            console.log("Đặt lịch khám thất bại:");
             setNotificationInSession("error", data.message);
             window.location.reload();
           }
@@ -739,7 +731,6 @@ if (formVaccineBooking) {
         vaccineId, // để SP check Vaccine tồn tại
       };
 
-      console.log("FINAL DATA:", finalData);
 
       try {
         const res = await fetch("/service/inoculate", {
@@ -750,11 +741,9 @@ if (formVaccineBooking) {
 
         const data = await res.json();
         if (data.code === "success") {
-          console.log("Đặt lịch tiêm thành công", data);
           notify.success(data?.message || "Đặt lịch tiêm thành công");
           // TODO: đóng modal / toast / reload
         } else {
-          console.log("Đặt lịch tiêm thất bại:", data);
           notify.error(data?.message || "Đặt lịch tiêm thất bại");
         }
       } catch (err) {

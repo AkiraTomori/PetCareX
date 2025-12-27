@@ -4,24 +4,38 @@ block main
   link(href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css', rel='stylesheet')
   h1.box-title Quản lý đơn khám bệnh
 
-  //- Section tìm kiếm
-  .section-search
-    .search-container
-      //- Branch filter
-      .branch-filter
-        select#branchFilter.branch-select
-          option(value="") Tất cả chi nhánh
-          if branches && branches.length
-            each branch in branches
-              option(value=branch.branch_id) #{branch.branch_name}
-      
-      .search-box
-        i.fa-solid.fa-magnifying-glass.search-icon
-        input#searchInput(type="text" placeholder="Tìm kiếm theo tên, số điện thoại, bác sĩ" autocomplete="off")
-        button#searchBtn.search-btn
-          i.fa-solid.fa-search
-          span Tìm kiếm
-  //- End Section tìm kiếm
+  .section-4
+    .inner-wrap
+      .inner-item.inner-label
+        i.fa-solid.fa-filter
+        |  Bộ lọc
+      .inner-item
+        select(filter-status-order)
+          option(value="") Trạng thái
+          option(value="pending") Chờ xử lý
+          option(value="paid") Đã thanh toán
+          option(value="cancelled") Đã hủy
+      .inner-item
+        select(filter-branch)
+          option(value="") Chi nhánh
+          each branch in allBranches  
+            option(value=branch.branch_id) #{branch.branch_name}
+      .inner-item.inner-date
+        input(type="date" filter-start-date)
+        span -
+        input(type="date" filter-end-date)
+      .inner-item.inner-reset(button-reset)
+        i.fa-solid.fa-rotate-left
+        |  Xóa bộ lọc
+  //- End Section 4
+
+  //- Section 5: Hành động (Giữ nguyên)
+  .section-5
+    .inner-wrap
+      .inner-search
+        i.fa-solid.fa-magnifying-glass
+        input(type="text" placeholder="Tìm kiếm theo tên khách hàng, mã đơn" filter-keyword)
+  //- End Section 5
 
   //- Section 6: Bảng dữ liệu
   .section-6
@@ -69,45 +83,36 @@ block main
                       title='Xem chi tiết'
                     )
                       i.fa-solid.fa-eye
-                    button.btn.btn-sm.btn-outline-info(
-                      type='button',
-                      title='In hóa đơn'
-                    )
-                      i.fa-solid.fa-print
+                   
           else
             tr
               td(colspan="9").text-center Không có đơn hàng nào.
   .section-7
     .inner-pagination-controls
-      //- Nút TRƯỚC
       if currentPage > 1
-        a(href=`?page=${currentPage - 1}`).pagination-btn.prev-btn
+        button(class="pagination-btn prev-btn" button-pagination=currentPage-1)
           i.fa-solid.fa-chevron-left
           span Trước
       else
-        button.pagination-btn.prev-btn(disabled)
+        button(class="pagination-btn prev-btn" disabled)
           i.fa-solid.fa-chevron-left
           span Trước
-
-      //- Số trang
       .pagination-numbers
         - for (var i = 1; i <= totalPages; i++)
-          //- Logic hiển thị dấu ... (chỉ hiện trang đầu, cuối, và trang xung quanh current)
           if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
-            if i == currentPage
-              button.page-number.active #{i}
-            else
-              a(href=`?page=${i}`).page-number #{i}
+            button(
+              class=`page-number ${currentPage == i ? 'active' : ''}`
+              button-pagination=i
+            ) #{i}
+          
           else if i == currentPage - 2 || i == currentPage + 2
             span.pagination-dots ...
-
-      //- Nút SAU
       if currentPage < totalPages
-        a(href=`?page=${currentPage + 1}`).pagination-btn.next-btn
+        button(class="pagination-btn next-btn" button-pagination=currentPage+1)
           span Sau
           i.fa-solid.fa-chevron-right
       else
-        button.pagination-btn.next-btn(disabled)
+        button(class="pagination-btn next-btn" disabled)
           span Sau
           i.fa-solid.fa-chevron-right
   //- End Section 7

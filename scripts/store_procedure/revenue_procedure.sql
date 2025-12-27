@@ -19,42 +19,76 @@ BEGIN
 END;
 GO
 
-CREATE OR ALTER PROCEDURE sp_GetExaminationPagination
+CREATE OR ALTER PROCEDURE sp_GetInvoicePagination
     @Page INT,
     @Limit INT,
-    @invoice_type VARCHAR(20)
+    @invoice_type VARCHAR(20),
+    @SearchText NVARCHAR(100) = NULL,
+    @BranchId VARCHAR(10) = NULL,
+    @Status NVARCHAR(50) = NULL,
+    @StartDate DATETIME = NULL,
+    @EndDate DATETIME = NULL
 AS
 BEGIN
-    DECLARE @Offset INT;
-    SET @Offset = (@Page - 1) * @Limit;
+    SET NOCOUNT ON;
 
-    SELECT *
-    FROM (
-        SELECT
+    DECLARE @Offset INT = (@Page - 1) * @Limit;
+
+    -- CTE lọc dữ liệu trước
+    ;WITH FilteredInvoices AS (
+        SELECT 
             I.invoice_id,
             I.created_at,
             I.invoice_status,
             I.total_price,
-
             C.full_name AS customer_name,
+            C.phone_number AS customer_phone,
             S.full_name AS staff_name,
-            B.branch_name,
-
-            -- Đánh số thứ tự để phân trang
-            ROW_NUMBER() OVER (ORDER BY I.created_at DESC) AS RowNum
+            B.branch_name
         FROM Invoice AS I
-            LEFT JOIN Customer AS C ON I.customer_id = C.customer_id
-            LEFT JOIN Staff AS S ON I.staff_id = S.staff_id
-            LEFT JOIN Branch AS B ON I.branch_id = B.branch_id
-        WHERE I.invoice_type = @invoice_type
-    ) AS SubQuery
-    WHERE RowNum > @Offset
-        AND RowNum <= (@Offset + @Limit);
+        LEFT JOIN Customer AS C ON I.customer_id = C.customer_id
+        LEFT JOIN Staff AS S ON I.staff_id = S.staff_id
+        LEFT JOIN Branch AS B ON I.branch_id = B.branch_id
+        WHERE 
+            I.invoice_type = @invoice_type
+            -- START: Cập nhật phần tìm kiếm tại đây
+            AND (@SearchText IS NULL 
+                OR CAST(I.invoice_id AS NVARCHAR(50)) LIKE '%' + @SearchText + '%' -- Tìm theo Mã đơn hàng
+                OR C.full_name LIKE N'%' + @SearchText + '%' -- Tìm theo Tên khách
+                OR C.phone_number LIKE '%' + @SearchText + '%' -- Tìm theo SĐT khách
+                OR S.full_name LIKE N'%' + @SearchText + '%' -- Tìm theo Tên bác sĩ
+            )
+            -- END
+            AND (@BranchId IS NULL OR I.branch_id = @BranchId)
+            AND (@Status IS NULL OR I.invoice_status = @Status)
+            AND (@StartDate IS NULL OR I.created_at >= @StartDate)
+            AND (@EndDate IS NULL OR I.created_at <= @EndDate)
+    )
 
-    -- 2. Lấy tổng số lượng để tính số trang
+    -- 1. Lấy dữ liệu phân trang
+    SELECT * FROM (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY created_at DESC) AS RowNum
+        FROM FilteredInvoices
+    ) AS SubQuery
+    WHERE RowNum > @Offset AND RowNum <= (@Offset + @Limit);
+
+    -- 2. Đếm tổng số lượng (Cập nhật điều kiện WHERE tương tự như trên)
     SELECT COUNT(*) AS Total
-    FROM Invoice
-    WHERE invoice_type = @invoice_type;
+    FROM Invoice AS I
+    LEFT JOIN Customer AS C ON I.customer_id = C.customer_id
+    LEFT JOIN Staff AS S ON I.staff_id = S.staff_id
+    WHERE 
+        I.invoice_type = @invoice_type
+        AND (@SearchText IS NULL 
+            OR CAST(I.invoice_id AS NVARCHAR(50)) LIKE '%' + @SearchText + '%' 
+            OR C.full_name LIKE N'%' + @SearchText + '%' 
+            OR C.phone_number LIKE '%' + @SearchText + '%' 
+            OR S.full_name LIKE N'%' + @SearchText + '%'
+        )
+        AND (@BranchId IS NULL OR I.branch_id = @BranchId)
+        AND (@Status IS NULL OR I.invoice_status = @Status)
+        AND (@StartDate IS NULL OR I.created_at >= @StartDate)
+        AND (@EndDate IS NULL OR I.created_at <= @EndDate);
 END;
 
 GO

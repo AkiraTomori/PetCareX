@@ -31,19 +31,31 @@ module.exports.findAllInvoiceProducts = async (invoiceId) => {
   }
 };
 
-module.exports.findInvoicePagination = async (page, limit, invoice_type) => {
+module.exports.findInvoicePagination = async (page, limit, invoice_type, filters = {}) => {
   const db = await getDb();
 
-  const result = await db
-    .request()
-    .input("Page", sql.Int, page)
-    .input("Limit", sql.Int, limit)
-    .input("invoice_type", sql.NVarChar, invoice_type)
-    .execute("sp_GetExaminationPagination");
+  const request = db.request();
+
+  // Các tham số cơ bản
+  request.input("Page", sql.Int, page);
+  request.input("Limit", sql.Int, limit);
+  request.input("invoice_type", sql.VarChar, invoice_type);
+
+  // Các tham số lọc (filters)
+  // Lưu ý: Nếu filters.keyword null hoặc undefined, SQL sẽ nhận NULL
+  request.input("SearchText", sql.NVarChar, filters.keyword || null);
+  request.input("BranchId", sql.VarChar, filters.branch_id || null);
+  request.input("Status", sql.NVarChar, filters.invoice_status || null);
+  
+  // Xử lý Date: đảm bảo đúng kiểu DateTime của SQL
+  request.input("StartDate", sql.DateTime, filters.start_date || null);
+  request.input("EndDate", sql.DateTime, filters.end_date || null);
+
+  const result = await request.execute("sp_GetInvoicePagination");
 
   return {
-    invoices: result.recordsets[0], // Kết quả bảng 1 (Danh sách)
-    total: result.recordsets[1][0].Total, // Kết quả bảng 2 (Tổng số)
+    invoices: result.recordsets[0], // Danh sách kết quả
+    total: result.recordsets[1][0].Total, // Tổng số lượng
   };
 };
 

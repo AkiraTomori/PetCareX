@@ -5,6 +5,8 @@ const roleModel = require("../models/role.model");
 const customerModel = require("../models/customer.model");
 const serviceModel = require("../models/service.model");
 const moment = require("moment");
+
+
 module.exports.verifyAdminToken = async (req, res, next) => {
   const token = req.cookies.token;
   if (!token) {
@@ -35,7 +37,6 @@ module.exports.verifyAdminToken = async (req, res, next) => {
     res.locals.staffInfo = tmp;
     next();
   } catch (error) {
-    console.log(error);
     res.clearCookie("token");
     res.redirect(`/`);
   }

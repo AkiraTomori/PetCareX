@@ -246,7 +246,7 @@ module.exports.postExamine = async (req, res) => {
 
 module.exports.inoculate = async (req, res) => {
   const { packages, vaccines } = await vaccineModel.getALlVaccinesAndPackages();
-  const keyword = req.query.keyword || '';
+  const keyword = req.query.keyword || "";
 
   // Lọc vaccines: chỉ giữ vaccine còn hạn VÀ có stock ở ít nhất 1 chi nhánh
   const validVaccines = [];
@@ -266,7 +266,7 @@ module.exports.inoculate = async (req, res) => {
   // Filter by keyword if provided
   let filteredVaccines = validVaccines;
   if (keyword.trim()) {
-    filteredVaccines = validVaccines.filter(v =>
+    filteredVaccines = validVaccines.filter((v) =>
       v.vaccine_name.toLowerCase().includes(keyword.toLowerCase())
     );
   }
@@ -347,7 +347,7 @@ module.exports.inoculate = async (req, res) => {
   // Filter packages by keyword if provided
   let filteredPackages = detailedPackages;
   if (keyword.trim()) {
-    filteredPackages = detailedPackages.filter(p =>
+    filteredPackages = detailedPackages.filter((p) =>
       p.vaccine_package_name.toLowerCase().includes(keyword.toLowerCase())
     );
   }
@@ -562,7 +562,7 @@ module.exports.postInoculate = async (req, res) => {
     // Prepare vaccine IDs
     let finalVaccineIds = [];
 
-    if (bookingMode === 'single') {
+    if (bookingMode === "single") {
       // Multi-vaccine selection: use vaccineIds array
       if (vaccineIds && Array.isArray(vaccineIds) && vaccineIds.length > 0) {
         finalVaccineIds = vaccineIds;
@@ -571,7 +571,7 @@ module.exports.postInoculate = async (req, res) => {
       else if (bookingItemId) {
         finalVaccineIds = [bookingItemId];
       }
-    } else if (bookingMode === 'package') {
+    } else if (bookingMode === "package") {
       // Package: use selected vaccine
       if (vaccineId) {
         finalVaccineIds = [vaccineId];
@@ -580,7 +580,7 @@ module.exports.postInoculate = async (req, res) => {
     if (finalVaccineIds.length === 0) {
       return res.status(400).json({
         code: "error",
-        message: "Vui lòng chọn ít nhất một vaccine"
+        message: "Vui lòng chọn ít nhất một vaccine",
       });
     }
 
@@ -600,19 +600,19 @@ module.exports.postInoculate = async (req, res) => {
       return res.json({
         code: "success",
         message: "Đặt lịch tiêm thành công!",
-        bookingId: rs.BookingId
+        bookingId: rs.BookingId,
       });
     } else {
       return res.status(400).json({
         code: "error",
-        message: rs?.Message || "Đặt lịch tiêm thất bại"
+        message: rs?.Message || "Đặt lịch tiêm thất bại",
       });
     }
   } catch (e) {
     console.error(e);
     return res.status(500).json({
       code: "error",
-      message: e.message || "SERVER_ERROR"
+      message: e.message || "SERVER_ERROR",
     });
   }
 };

@@ -19,90 +19,115 @@ block main
               | Các Tác vụ Quản lý Chính
           .card-body
             .row
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-user-cog.fa-3x.text-primary
-                    h5.card-title Quản lý Khách hàng
-                    p.card-text Quản lý thông tin khách hàng, lịch sử dịch vụ, phản hồi và chăm sóc khách hàng.
-                    a.btn.btn-primary(href=`/${pathAdmin}/manage-customer/list`) Xem chi tiết
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-calendar-check.fa-3x.text-success
-                    h5.card-title Quản lý Đặt lịch
-                    p.card-text Xử lý đặt lịch khám, tiêm phòng, theo dõi và quản lý lịch trình.
-                    a.btn.btn-success(href=`/${pathAdmin}/booking/list`) Xem chi tiết
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-boxes.fa-3x.text-warning
-                    h5.card-title Quản lý Sản phẩm
-                    p.card-text Quản lý kho hàng, sản phẩm, đơn hàng và nhà cung cấp.
-                    a.btn.btn-warning(href=`/${pathAdmin}/manage-product/food/list`) Xem chi tiết
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-syringe.fa-3x.text-danger
-                    h5.card-title Quản lý Vaccine
-                    p.card-text Quản lý vaccine, gói tiêm, nhập kho và theo dõi hạn sử dụng.
-                    a.btn.btn-danger(href=`/${pathAdmin}/manage-vaccine/single/list`) Xem chi tiết
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-users.fa-3x.text-info
-                    h5.card-title Quản lý Nhân viên
-                    p.card-text Quản lý thông tin nhân viên, phân quyền và hiệu suất làm việc.
-                    a.btn.btn-info(href=`/${pathAdmin}/staff/list`) Xem chi tiết
-              .col-md-4.mb-3
-                .card.h-100
-                  .card-body
-                    .text-center.mb-3
-                      i.fas.fa-chart-line.fa-3x.text-secondary
-                    h5.card-title Báo cáo & Thống kê
-                    p.card-text Phân tích dữ liệu, báo cáo doanh thu và hiệu suất hệ thống.
-                    a.btn.btn-secondary(href=`/${pathAdmin}/revenue`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-user-cog.fa-3x.text-primary
+                      h5.card-title Quản lý Khách hàng
+                      p.card-text Quản lý thông tin khách hàng, lịch sử dịch vụ, phản hồi và chăm sóc khách hàng.
+                      a.btn.btn-primary(href=`/${pathAdmin}/manage-customer/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-calendar-check.fa-3x.text-success
+                      h5.card-title Quản lý Đặt lịch
+                      p.card-text Xử lý đặt lịch khám, tiêm phòng, theo dõi và quản lý lịch trình.
+                      a.btn.btn-success(href=`/${pathAdmin}/booking/list`) Xem chi tiết
+
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "VET"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-file-medical.fa-3x.text-warning
+                      h5.card-title Quản lý Hồ sơ Khám
+                      p.card-text Quản lý hồ sơ khám bệnh, lịch sử điều trị và theo dõi sức khỏe thú cưng.
+                      a.btn.btn-warning(href=`/${pathAdmin}/medical-record/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-boxes.fa-3x.text-warning
+                      h5.card-title Quản lý Sản phẩm
+                      p.card-text Quản lý kho hàng, sản phẩm, đơn hàng và nhà cung cấp.
+                      a.btn.btn-warning(href=`/${pathAdmin}/manage-product/food/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-syringe.fa-3x.text-danger
+                      h5.card-title Quản lý Vaccine
+                      p.card-text Quản lý vaccine, gói tiêm, nhập kho và theo dõi hạn sử dụng.
+                      a.btn.btn-danger(href=`/${pathAdmin}/manage-vaccine/single/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-file-invoice-dollar.fa-3x.text-success
+                      h5.card-title Quản lý Hóa đơn
+                      p.card-text Quản lý hóa đơn khám bệnh, tiêm phòng và bán sản phẩm.
+                      a.btn.btn-success(href=`/${pathAdmin}/order/examination/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-users.fa-3x.text-info
+                      h5.card-title Quản lý Nhân viên
+                      p.card-text Quản lý thông tin nhân viên, phân quyền và hiệu suất làm việc.
+                      a.btn.btn-info(href=`/${pathAdmin}/staff/list`) Xem chi tiết
+              if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+                .col-md-4.mb-3
+                  .card.h-100
+                    .card-body
+                      .text-center.mb-3
+                        i.fas.fa-chart-line.fa-3x.text-secondary
+                      h5.card-title Báo cáo & Thống kê
+                      p.card-text Phân tích dữ liệu, báo cáo doanh thu và hiệu suất hệ thống.
+                      a.btn.btn-secondary(href=`/${pathAdmin}/revenue`) Xem chi tiết
 
     //- Section 4: Hướng dẫn Sử dụng
-    .row
-      .col-12
-        .card.shadow
-          .card-header.bg-warning.text-dark
-            h3.card-title.mb-0
-              i.fas.fa-question-circle.me-2
-              | Hướng dẫn Sử dụng
-          .card-body
-            .accordion#accordionExample
-              .accordion-item
-                .accordion-header
-                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseOne')
-                    | Cách thêm khách hàng mới
-                .accordion-collapse.collapse(id='collapseOne')
-                  .accordion-body
-                    | 1. Truy cập menu "Quản lý Khách hàng" > "Thêm mới".<br>
-                    | 2. Điền đầy đủ thông tin: Họ tên, SĐT, Email, Địa chỉ.<br>
-                    | 3. Chọn thú cưng và lưu thông tin.
-              .accordion-item
-                .accordion-header
-                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseTwo')
-                    | Cách xử lý đơn hàng
-                .accordion-collapse.collapse(id='collapseTwo')
-                  .accordion-body
-                    | 1. Kiểm tra đơn hàng mới trong "Quản lý Đặt lịch".<br>
-                    | 2. Xác nhận thông tin và cập nhật trạng thái.<br>
-                    | 3. Theo dõi tiến độ và thông báo cho khách hàng.
-              .accordion-item
-                .accordion-header
-                  h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseThree')
-                    | Báo cáo doanh thu
-                .accordion-collapse.collapse(id='collapseThree')
-                  .accordion-body
-                    | 1. Vào "Báo cáo & Thống kê" > "Doanh thu".<br>
-                    | 2. Chọn khoảng thời gian và lọc theo chi nhánh.<br>
-                    | 3. Xuất báo cáo PDF hoặc Excel.
+    //- .row
+    //-   .col-12
+    //-     .card.shadow
+    //-       .card-header.bg-warning.text-dark
+    //-         h3.card-title.mb-0
+    //-           i.fas.fa-question-circle.me-2
+    //-           | Hướng dẫn Sử dụng
+    //-       .card-body
+    //-         .accordion#accordionExample
+    //-           .accordion-item
+    //-             .accordion-header
+    //-               h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseOne')
+    //-                 | Cách thêm khách hàng mới
+    //-             .accordion-collapse.collapse(id='collapseOne')
+    //-               .accordion-body
+    //-                 | 1. Truy cập menu "Quản lý Khách hàng" > "Thêm mới".<br>
+    //-                 | 2. Điền đầy đủ thông tin: Họ tên, SĐT, Email, Địa chỉ.<br>
+    //-                 | 3. Chọn thú cưng và lưu thông tin.
+    //-           .accordion-item
+    //-             .accordion-header
+    //-               h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseTwo')
+    //-                 | Cách xử lý đơn hàng
+    //-             .accordion-collapse.collapse(id='collapseTwo')
+    //-               .accordion-body
+    //-                 | 1. Kiểm tra đơn hàng mới trong "Quản lý Đặt lịch".<br>
+    //-                 | 2. Xác nhận thông tin và cập nhật trạng thái.<br>
+    //-                 | 3. Theo dõi tiến độ và thông báo cho khách hàng.
+    //-           .accordion-item
+    //-             .accordion-header
+    //-               h2.accordion-button.collapsed(type='button' data-bs-toggle='collapse' data-bs-target='#collapseThree')
+    //-                 | Báo cáo doanh thu
+    //-             .accordion-collapse.collapse(id='collapseThree')
+    //-               .accordion-body
+    //-                 | 1. Vào "Báo cáo & Thống kê" > "Doanh thu".<br>
+    //-                 | 2. Chọn khoảng thời gian và lọc theo chi nhánh.<br>
+    //-                 | 3. Xuất báo cáo PDF hoặc Excel.
           

@@ -1,87 +1,92 @@
 nav.sider
   ul.inner-menu
-    //- if staffInfo.role_code == "ADMIN"
-    li
-      a(href=`/${pathAdmin}/dashboard` ) <i class="fa-solid fa-chart-pie"></i> Tổng quan
-    //-if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
-    li 
-      a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-dollar-sign"></i> Quản lý doanh thu
-    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
-    li 
-      a(href=`/${pathAdmin}/vet-revenue`) <i class="fa-solid fa-user-doctor"></i> Doanh thu bác sĩ
-    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
-    li 
-      a(href=`/${pathAdmin}/staff-performance`) <i class="fa-solid fa-chart-line"></i> Quản lí hiệu suất nhân viên
-    li 
-      a(href=`/${pathAdmin}/customer-statistics`) <i class="fa-solid fa-users"></i> Thống kê khách hàng
-    li
-      a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-store"></i> Quản lí chi nhánh
-    //- if staffInfo.role_code == "ADMIN"
-    li
-      a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-concierge-bell"></i> Quản lý dịch vụ
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST" || staffInfo.role_code == "VET"
+      li
+        a(href=`/${pathAdmin}/dashboard` ) <i class="fa-solid fa-chart-pie"></i> Tổng quan
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li 
+        a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-dollar-sign"></i> Quản lý doanh thu
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li 
+        a(href=`/${pathAdmin}/vet-revenue`) <i class="fa-solid fa-user-doctor"></i> Doanh thu bác sĩ
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li 
+        a(href=`/${pathAdmin}/staff-performance`) <i class="fa-solid fa-chart-line"></i> Quản lí hiệu suất nhân viên
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li 
+        a(href=`/${pathAdmin}/customer-statistics`) <i class="fa-solid fa-users"></i> Thống kê khách hàng
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li
+        a(href=`/${pathAdmin}/branch/list`) <i class="fa-solid fa-store"></i> Quản lí chi nhánh
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li
+        a(href=`/${pathAdmin}/service/list`) <i class="fa-solid fa-concierge-bell"></i> Quản lý dịch vụ
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+      li
+        a(href=`/${pathAdmin}/booking/list`) <i class="fa-solid fa-calendar-check"></i> Quản lý đặt lịch
+    if staffInfo.role_code == "VET" 
+      li
+        a(href=`/${pathAdmin}/medical-record/list`) <i class="fa-solid fa-file-medical"></i> Hồ sơ khám
 
-    li
-      a(href=`/${pathAdmin}/booking/list`) <i class="fa-solid fa-calendar-check"></i> Quản lý đặt lịch
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li.has-submenu
+        a(href="javascript:;" class="menu-parent") 
+          <i class="fa-solid fa-cube"></i> Quản lý sản phẩm
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        ul.submenu
+          li
+            a(href=`/${pathAdmin}/manage-product/food/list`) 
+              <i class="fa-solid fa-utensils"></i> Quản lý thức ăn
+          li
+            a(href=`/${pathAdmin}/manage-product/medicine/list`) 
+              <i class="fa-solid fa-pills"></i> Quản lý thuốc
+          li 
+            a(href=`/${pathAdmin}/manage-product/accessory/list`) 
+              <i class="fa-solid fa-gift"></i> Quản lý phụ kiện
+
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+      li.has-submenu
+        a(href="javascript:;" class="menu-parent") 
+          <i class="fa-solid fa-syringe"></i> Quản lý vắc xin
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        ul.submenu
+          li
+            a(href=`/${pathAdmin}/manage-vaccine/single/list`) 
+              <i class="fa-solid fa-vial"></i> Quản lý tiêm lẻ
+          li
+            a(href=`/${pathAdmin}/manage-vaccine/package/list`) 
+              <i class="fa-solid fa-boxes"></i> Quản lý gói tiêm
     
-    li
-      a(href=`/${pathAdmin}/medical-record/list`) <i class="fa-solid fa-file-medical"></i> Hồ sơ khám
 
-    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
-    li.has-submenu
-      a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-cube"></i> Quản lý sản phẩm
-        <i class="fa-solid fa-chevron-down arrow-icon"></i>
-      ul.submenu
-        li
-          a(href=`/${pathAdmin}/manage-product/food/list`) 
-            <i class="fa-solid fa-utensils"></i> Quản lý thức ăn
-        li
-          a(href=`/${pathAdmin}/manage-product/medicine/list`) 
-            <i class="fa-solid fa-pills"></i> Quản lý thuốc
-        li 
-          a(href=`/${pathAdmin}/manage-product/accessory/list`) 
-            <i class="fa-solid fa-gift"></i> Quản lý phụ kiện
-
-    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
-    li.has-submenu
-      a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-syringe"></i> Quản lý vắc xin
-        <i class="fa-solid fa-chevron-down arrow-icon"></i>
-      ul.submenu
-        li
-          a(href=`/${pathAdmin}/manage-vaccine/single/list`) 
-            <i class="fa-solid fa-vial"></i> Quản lý tiêm lẻ
-        li
-          a(href=`/${pathAdmin}/manage-vaccine/package/list`) 
-            <i class="fa-solid fa-boxes"></i> Quản lý gói tiêm
-    
-
-    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "VET" || staffInfo.role_code == "SALES"  || staffInfo.role_code == "RECEPTIONIST"
-    li.has-submenu
-      a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-file-invoice-dollar"></i> Quản lý hóa đơn
-        <i class="fa-solid fa-chevron-down arrow-icon"></i>
-      ul.submenu
-        li
-          a(href=`/${pathAdmin}/order/product/list`) 
-            <i class="fa-solid fa-cart-shopping"></i> Quản lý hóa đơn sản phẩm
-        li
-          a(href=`/${pathAdmin}/order/examination/list`) 
-            <i class="fa-solid fa-stethoscope"></i> Quản lý hóa đơn khám bệnh
-        li 
-          a(href=`/${pathAdmin}/order/inoculation/list`) 
-            <i class="fa-solid fa-vial"></i> Quản lý hóa đơn tiêm vaccine
-    li.has-submenu
-      a(href="javascript:;" class="menu-parent") 
-        <i class="fa-solid fa-people-group"></i> Quản lý người dùng
-        <i class="fa-solid fa-chevron-down arrow-icon"></i>
-      ul.submenu
-        li
-          a(href=`/${pathAdmin}/staff/list`) 
-            <i class="fa-solid fa-user-tie"></i> Quản lý nhân viên
-        li
-          a(href=`/${pathAdmin}/manage-customer/list`) 
-            <i class="fa-solid fa-user-group"></i> Quản lý khách hàng
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+      li.has-submenu
+        a(href="javascript:;" class="menu-parent") 
+          <i class="fa-solid fa-file-invoice-dollar"></i> Quản lý hóa đơn
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        ul.submenu
+          li
+            a(href=`/${pathAdmin}/order/product/list`) 
+              <i class="fa-solid fa-cart-shopping"></i> Quản lý hóa đơn sản phẩm
+          li
+            a(href=`/${pathAdmin}/order/examination/list`) 
+              <i class="fa-solid fa-stethoscope"></i> Quản lý hóa đơn khám bệnh
+          li 
+            a(href=`/${pathAdmin}/order/inoculation/list`) 
+              <i class="fa-solid fa-vial"></i> Quản lý hóa đơn tiêm vaccine
+    if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+      li.has-submenu
+        a(href="javascript:;" class="menu-parent") 
+          <i class="fa-solid fa-people-group"></i> Quản lý người dùng
+          <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        ul.submenu
+          if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+            li
+              a(href=`/${pathAdmin}/staff/list`) 
+                <i class="fa-solid fa-user-tie"></i> Quản lý nhân viên
+          if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER" || staffInfo.role_code == "RECEPTIONIST"
+            li
+              a(href=`/${pathAdmin}/manage-customer/list`) 
+                <i class="fa-solid fa-user-group"></i> Quản lý khách hàng
 
 
 .sider-overlay

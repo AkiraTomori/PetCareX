@@ -72,7 +72,6 @@ module.exports.detailCustomer = async (req, res) => {
 
     // KIỂM TRA: Nếu không tìm thấy khách hàng (infoDetail là undefined)
     if (!infoDetail) {
-      console.log("Không tìm thấy khách hàng ID:", customerID);
       return res.json({
         code: "error",
         message: "Không tìm thấy khách hàng với ID đã cho.",
@@ -98,7 +97,6 @@ module.exports.detailCustomer = async (req, res) => {
       if (pet.date_of_birth)
         pet.date_of_birth = moment(pet.date_of_birth).format("DD-MM-YYYY");
     }
-    console.log("Chi tiết khách hàng:", infoDetail);
 
     res.render("admin/pages/manage-customer-detail.pug", {
       pageTitle: "Chi tiết khách hàng",
