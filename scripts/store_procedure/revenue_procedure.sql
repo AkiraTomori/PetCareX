@@ -243,3 +243,57 @@ BEGIN
     ORDER BY s.full_name ASC;
 END;
 GO
+
+CREATE OR ALTER PROCEDURE sp_GetVetRevenueAtCurrentBranch
+    @ReportDateFrom DATE = NULL,
+    @ReportDateTo DATE = NULL  
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    WITH CurrentVetBranch AS (
+        SELECT 
+            s.staff_id,
+            s.full_name,
+            b.branch_id,
+            b.branch_name
+        FROM Staff s
+        JOIN Account a ON s.account_id = a.account_id
+        JOIN Role r ON a.role_id = r.role_id
+        JOIN TransferHistory th ON s.staff_id = th.staff_id
+        JOIN Branch b ON th.branch_id = b.branch_id
+        WHERE r.role_code = 'VET' 
+          AND th.end_date IS NULL 
+    ),
+    
+    ExamRevenue AS (
+        SELECT 
+            me.staff_id,
+            bk.branch_id,
+            SUM(et.exam_price) AS total_revenue
+        FROM MedicalExamination me
+        JOIN Booking bk ON me.booking_id = bk.booking_id
+        JOIN ExaminationType et ON me.exam_type_id = et.exam_type_id
+        WHERE bk.booking_status = 'finished'
+          AND (@ReportDateFrom IS NULL OR bk.booking_date >= @ReportDateFrom)
+          AND (@ReportDateTo IS NULL OR bk.booking_date <= @ReportDateTo)
+        GROUP BY me.staff_id, bk.branch_id
+    )
+
+    SELECT 
+        cvb.staff_id,
+        cvb.full_name AS DoctorName,
+        cvb.branch_name AS CurrentBranch,
+        ISNULL(er.total_revenue, 0) AS TotalRevenue
+    FROM CurrentVetBranch cvb
+    LEFT JOIN ExamRevenue er 
+        ON cvb.staff_id = er.staff_id 
+        AND cvb.branch_id = er.branch_id 
+    ORDER BY cvb.branch_name, TotalRevenue DESC;
+
+END;
+GO
+
+SET STATISTICS TIME ON
+exec sp_GetVetRevenueAtCurrentBranch
+SET STATISTICS TIME OFF

@@ -160,10 +160,6 @@ BEGIN
         (@Status IS NULL OR B.booking_status = @Status)
         AND (@BranchId IS NULL OR B.branch_id = @BranchId)
         AND (@Date IS NULL OR B.booking_date = @Date)
-        -- AND (@Keyword IS NULL OR 
-        --      C.full_name LIKE N'%' + @Keyword + '%' OR 
-        --      C.phone_number LIKE '%' + @Keyword + '%' OR
-        --      P.pet_name LIKE N'%' + @Keyword + '%')
 
     ORDER BY B.booking_date DESC, B.booking_time DESC 
     OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY;
@@ -176,10 +172,6 @@ BEGIN
         (@Status IS NULL OR B.booking_status = @Status)
         AND (@BranchId IS NULL OR B.branch_id = @BranchId)
         AND (@Date IS NULL OR B.booking_date = @Date)
-        -- AND (@Keyword IS NULL OR 
-        --      C.full_name LIKE N'%' + @Keyword + '%' OR 
-        --      C.phone_number LIKE '%' + @Keyword + '%' OR
-        --      P.pet_name LIKE N'%' + @Keyword + '%');
 END;
 GO
 

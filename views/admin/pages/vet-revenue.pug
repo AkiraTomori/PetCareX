@@ -1,0 +1,280 @@
+extends ../layouts/default.pug
+
+block main
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
+  h1.box-title Báo Cáo Doanh Thu Bác Sĩ
+
+  //- 1. BỘ LỌC DỮ LIỆU
+  .card-control.mb-30
+    .inner-header
+      h3.inner-title <i class="fa-solid fa-filter"></i> Bộ Lọc & Tùy Chọn
+    
+    .inner-body
+      .filter-wrapper
+        //- A. Chọn chi nhánh 
+        .filter-group
+          label.inner-label 
+            <i class="fa-solid fa-store"></i> Chi nhánh
+          select#branchSelect.form-select
+            option(value="") Tất cả chi nhánh
+            each branch in branches
+              option(value=branch.branch_id)= branch.branch_name
+
+        //- B. Khoảng thời gian
+        .filter-group
+          label.inner-label 
+            <i class="fa-solid fa-calendar-days"></i> Từ ngày
+          input#dateFrom.form-control(type="date")
+        
+        .filter-group
+          label.inner-label 
+            <i class="fa-solid fa-calendar-days"></i> Đến ngày
+          input#dateTo.form-control(type="date")
+
+        //- Nút áp dụng bộ lọc 
+        .filter-group
+          label.inner-label &nbsp;
+          button#btnApplyFilter.btn.btn-primary(type="button") 
+            <i class="fa-solid fa-filter"></i> Áp dụng
+
+        //- Nút Xóa bộ lọc 
+        .filter-group
+          label.inner-label &nbsp;
+          button#btnResetFilter.btn-filter(type="button")
+            i.fa-solid.fa-rotate-left
+            |  Xóa bộ lọc
+
+  //- 2. CÁC THẺ KPI
+  .row-summary
+    .summary-card.purple
+      .inner-icon <i class="fa-solid fa-user-doctor"></i>
+      .inner-content
+        .inner-label Tổng Số Bác Sĩ
+        .inner-value#totalDoctors 0
+        .inner-trend.up <i class="fa-solid fa-users"></i> Đang hoạt động
+
+    .summary-card.blue
+      .inner-icon <i class="fa-solid fa-sack-dollar"></i>
+      .inner-content
+        .inner-label Tổng Doanh Thu
+        .inner-value#totalRevenue 0 đ
+        .inner-trend.up <i class="fa-solid fa-chart-line"></i> Từ khám bệnh
+
+    .summary-card.orange
+      .inner-icon <i class="fa-solid fa-crown"></i>
+      .inner-content
+        .inner-label Bác Sĩ Xuất Sắc Nhất
+        .inner-value#topDoctor ---
+        .inner-trend.up <i class="fa-solid fa-trophy"></i> Doanh thu cao nhất
+
+  //- 3. BIỂU ĐỒ
+  .chart-grid
+    .chart-box.main-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-bar"></i> Top 10 Bác Sĩ Theo Doanh Thu
+      .chart-body
+        canvas#topDoctorsChart
+
+    .chart-box.side-chart
+      .chart-header
+        h3.chart-title <i class="fa-solid fa-chart-pie"></i> Phân Bố Theo Chi Nhánh
+      .chart-body
+        canvas#branchDistributionChart
+
+  //- 4. BẢNG CHI TIẾT
+  .table-section
+    .table-header
+      h3.table-title Chi tiết số liệu
+    table.table-data
+      thead#tableHead
+      tbody#tableBody
+
+  //- 5. LOGIC HIỂN THỊ (VIEW LOGIC)
+  script.
+    const rawData = !{vetRevenueData}; 
+    const branches = !{JSON.stringify(branches)};
+    let topDoctorsChart = null;
+    let branchChart = null;
+
+    function processData() {
+      // 1. Đọc giá trị từ các ô input
+      const branchId = document.getElementById('branchSelect')?.value;
+
+      // 2. Lọc dữ liệu
+      const filteredData = rawData.filter(item => {
+        // Lọc theo chi nhánh
+        if (branchId) {
+          const branch = branches.find(b => b.branch_id === branchId);
+          if (branch && item.CurrentBranch !== branch.branch_name) return false;
+        }
+        return true;
+      });
+
+      // 3. Cập nhật KPI
+      const totalDoctors = filteredData.length;
+      const totalRev = filteredData.reduce((sum, item) => sum + item.TotalRevenue, 0);
+      
+      document.getElementById('totalDoctors').innerText = totalDoctors.toLocaleString('vi-VN');
+      document.getElementById('totalRevenue').innerText = totalRev.toLocaleString('vi-VN') + ' đ';
+
+      // Tìm bác sĩ xuất sắc nhất
+      const topDoc = filteredData.length > 0 
+        ? filteredData.reduce((max, item) => item.TotalRevenue > max.TotalRevenue ? item : max)
+        : null;
+      
+      document.getElementById('topDoctor').innerText = topDoc 
+        ? `${topDoc.DoctorName} (${topDoc.TotalRevenue.toLocaleString('vi-VN')} đ)`
+        : '---';
+
+      // 4. Vẽ lại giao diện
+      renderTable(filteredData);
+      renderCharts(filteredData);
+    }
+
+    function renderTable(data) {
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+
+      thead.innerHTML = `
+        <tr>
+          <th>STT</th>
+          <th>Tên Bác Sĩ</th>
+          <th>Chi Nhánh</th>
+          <th style="text-align: right;">Doanh Thu</th>
+        </tr>
+      `;
+
+      data.forEach((item, index) => {
+        const row = `
+          <tr>
+            <td>${index + 1}</td>
+            <td><i class="fa-solid fa-user-doctor"></i> ${item.DoctorName}</td>
+            <td><i class="fa-solid fa-store"></i> ${item.CurrentBranch}</td>
+            <td style="text-align: right;"><strong>${item.TotalRevenue.toLocaleString('vi-VN')} đ</strong></td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Không có dữ liệu</td></tr>';
+      }
+    }
+
+    function renderCharts(data) {
+      const ctxTopDoctors = document.getElementById('topDoctorsChart').getContext('2d');
+      const ctxBranch = document.getElementById('branchDistributionChart').getContext('2d');
+
+      // Top 10 bác sĩ
+      const sortedDoctors = [...data].sort((a, b) => b.TotalRevenue - a.TotalRevenue).slice(0, 10);
+      const doctorNames = sortedDoctors.map(d => d.DoctorName);
+      const doctorRevenues = sortedDoctors.map(d => d.TotalRevenue);
+
+      // Phân bố theo chi nhánh
+      const branchRevenue = {};
+      data.forEach(item => {
+        if (!branchRevenue[item.CurrentBranch]) {
+          branchRevenue[item.CurrentBranch] = 0;
+        }
+        branchRevenue[item.CurrentBranch] += item.TotalRevenue;
+      });
+
+      const branchNames = Object.keys(branchRevenue);
+      const branchRevenues = Object.values(branchRevenue);
+
+      if (topDoctorsChart) topDoctorsChart.destroy();
+      if (branchChart) branchChart.destroy();
+
+      topDoctorsChart = new Chart(ctxTopDoctors, {
+        type: 'bar',
+        data: {
+          labels: doctorNames,
+          datasets: [{
+            label: 'Doanh thu (VNĐ)',
+            data: doctorRevenues,
+            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return value.toLocaleString('vi-VN') + ' đ';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      branchChart = new Chart(ctxBranch, {
+        type: 'pie',
+        data: {
+          labels: branchNames,
+          datasets: [{
+            data: branchRevenues,
+            backgroundColor: [
+              'rgba(255, 99, 132, 0.6)',
+              'rgba(54, 162, 235, 0.6)',
+              'rgba(255, 206, 86, 0.6)',
+              'rgba(75, 192, 192, 0.6)',
+              'rgba(153, 102, 255, 0.6)',
+              'rgba(255, 159, 64, 0.6)',
+              'rgba(199, 199, 199, 0.6)',
+              'rgba(83, 102, 255, 0.6)',
+              'rgba(255, 99, 255, 0.6)',
+              'rgba(99, 255, 132, 0.6)'
+            ]
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.label + ': ' + context.parsed.toLocaleString('vi-VN') + ' đ';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Xử lý nút áp dụng bộ lọc
+    document.getElementById('btnApplyFilter').addEventListener('click', function() {
+      const dateFrom = document.getElementById('dateFrom').value;
+      const dateTo = document.getElementById('dateTo').value;
+      
+      const params = new URLSearchParams();
+      if (dateFrom) params.append('dateFrom', dateFrom);
+      if (dateTo) params.append('dateTo', dateTo);
+      
+      window.location.href = window.location.pathname + '?' + params.toString();
+    });
+
+    // Xử lý nút reset filter
+    document.getElementById('btnResetFilter').addEventListener('click', function() {
+      window.location.href = window.location.pathname;
+    });
+
+    // Xử lý thay đổi chi nhánh - lọc ngay không cần reload
+    document.getElementById('branchSelect').addEventListener('change', function() {
+      processData();
+    });
+
+    // Khởi tạo
+    document.addEventListener('DOMContentLoaded', function() {
+      processData();
+    });

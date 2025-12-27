@@ -82,7 +82,7 @@ block main
                   small.text-muted= dt.toLocaleTimeString('vi-VN')
                 td #{invoice.branch_name}
                 td
-                  strong #{invoice.total_price.toLocaleString()} VND
+                  strong #{invoice.exam_total.toLocaleString()} VND
                 td.inner-center
                   if invoice.invoice_status === 'paid'
                     span.inner-badge.inner-badge-success Đã thanh toán

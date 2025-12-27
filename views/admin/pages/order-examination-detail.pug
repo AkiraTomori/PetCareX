@@ -32,6 +32,7 @@ block main
           .card-header.bg-info.text-white
             h5.mb-0 <i class="fa-solid fa-stethoscope"></i> Dịch vụ đã khám
           .card-body.p-0
+            - const examTotal = (items || []).reduce((sum, item) => sum + (item.exam_price || 0), 0);
             table.table.table-striped.mb-0
               thead
                 tr
@@ -51,7 +52,7 @@ block main
               tfoot
                 tr
                   td(colspan="2").text-end.fw-bold Tổng cộng:
-                  td.text-end.fw-bold.text-danger.fs-5 #{invoice.total_price.toLocaleString()} đ
+                  td.text-end.fw-bold.text-danger.fs-5 #{examTotal.toLocaleString()} đ
 
       //- ===========================
       //- CỘT PHẢI: HÀNH ĐỘNG & THANH TOÁN
@@ -73,9 +74,6 @@ block main
 
             hr
 
-            //- B. FORM CẬP NHẬT (Chỉ hiển thị khi đơn hàng chưa hoàn tất/hủy)
-            //- Hoặc bạn có thể cho phép sửa lại nhân viên ngay cả khi đã paid (tùy nghiệp vụ), 
-            //- nhưng thường Paid rồi thì sẽ khóa lại như dưới đây:
             if invoice.invoice_status == 'pending'
               form(form-update-invoice data-id=invoice.invoice_id)
                 

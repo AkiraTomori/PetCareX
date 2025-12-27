@@ -8,6 +8,7 @@ const settingRouters = require("./setting.route");
 const staffPerformanceRouters = require("./staff-performance.route.js");
 const customerStatisticsRouters = require("./customer-statistics.route.js");
 const revenueRouters = require("./revenue.route.js");
+const vetRouters = require("./vet.route.js");
 const orderRouters = require("./order.route");
 const profileRouters = require("./profile.route");
 const manageProductRouters = require("./manage-product.route");
@@ -27,6 +28,8 @@ route.use("/service", authMiddleware.verifyAdminToken, serviceRouters);
 route.use("/staff-performance", authMiddleware.verifyAdminToken, staffPerformanceRouters);
 
 route.use('/revenue', authMiddleware.verifyAdminToken, revenueRouters);
+
+route.use('/vet-revenue', authMiddleware.verifyAdminToken, vetRouters);
 
 route.use("/branch", authMiddleware.verifyAdminToken, branchRouters); 
 

@@ -457,7 +457,7 @@ BEGIN
     DROP TABLE #FilteredData;
 END;
 
-
+GO
 CREATE OR ALTER PROCEDURE sp_AddPet
     @PetName NVARCHAR(50),      
     @SpeciesId VARCHAR(10),       

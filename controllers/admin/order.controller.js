@@ -43,6 +43,15 @@ module.exports.examinationList = async (req, res) => {
     const invoices = data.invoices;
     const totalPages = Math.ceil(data.total / limit);
 
+    for (let invoice of invoices) {
+      const examItems = await invoiceModel.getExamInvoiceDetail(invoice.invoice_id);
+      if (examItems.items && examItems.items.length > 0) {
+        invoice.exam_total = examItems.items.reduce((sum, item) => sum + (item.exam_price || 0), 0);
+      } else {
+        invoice.exam_total = 0;
+      }
+    }
+
     // 2. Render ra View
     res.render("admin/pages/order-examination-list.pug", {
       pageTitle: "Quản lý đơn khám bệnh",

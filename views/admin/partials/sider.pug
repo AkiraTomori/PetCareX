@@ -8,6 +8,9 @@ nav.sider
       a(href=`/${pathAdmin}/revenue`) <i class="fa-solid fa-dollar-sign"></i> Quản lý doanh thu
     //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
     li 
+      a(href=`/${pathAdmin}/vet-revenue`) <i class="fa-solid fa-user-doctor"></i> Doanh thu bác sĩ
+    //- if staffInfo.role_code == "ADMIN" || staffInfo.role_code == "MANAGER"
+    li 
       a(href=`/${pathAdmin}/staff-performance`) <i class="fa-solid fa-chart-line"></i> Quản lí hiệu suất nhân viên
     li 
       a(href=`/${pathAdmin}/customer-statistics`) <i class="fa-solid fa-users"></i> Thống kê khách hàng
