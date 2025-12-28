@@ -15,9 +15,6 @@ module.exports.product = async (req, res) => {
     const offset = (page - 1) * limit;
     const keyword = req.query.keyword || "";
 
-    // Lấy chi nhánh được chọn từ query string, mặc định là B01
-    const selectedBranchId = req.query.branch || "B01";
-
     let total, productsData;
 
     // Nếu có keyword, tìm kiếm trên toàn bộ data
@@ -34,11 +31,18 @@ module.exports.product = async (req, res) => {
       ]);
     }
 
-    // Lấy tất cả chi nhánh và tồn kho
-    const [allBranches, stockMap] = await Promise.all([
-      branchModel.findAllBranch(),
-      productModel.getAllProductsStockByBranch(selectedBranchId),
-    ]);
+    // Lấy tất cả chi nhánh
+    const allBranches = await branchModel.findAllBranch();
+    
+    // Lấy chi nhánh được chọn từ query string, nếu không có thì lấy chi nhánh đầu tiên
+    const selectedBranchId = req.query.branch || (allBranches.length > 0 ? allBranches[0].branch_id : null);
+    
+    if (!selectedBranchId) {
+      return res.status(500).send("Không có chi nhánh nào trong hệ thống");
+    }
+
+    // Lấy tồn kho theo chi nhánh đã chọn
+    const stockMap = await productModel.getAllProductsStockByBranch(selectedBranchId);
 
     // Gán thông tin stock vào từng sản phẩm
     const productsWithStock = productsData.map((product) => ({

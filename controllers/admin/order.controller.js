@@ -41,6 +41,8 @@ module.exports.inoculationList = async (req, res) => {
       currentPage: page,
       allBranches: allBranches,
       totalPages: totalPages,
+      keyword: filters.keyword || '',
+      req: req,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn khám:", error);
@@ -151,6 +153,9 @@ module.exports.productList = async (req, res) => {
       currentPage: page,
       totalPages: totalPages,
       allBranches: allBranches,
+      pathAdmin: "admin",
+      keyword: filters.keyword || '',
+      req: req,
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách đơn sản phẩm:", error);
@@ -159,8 +164,22 @@ module.exports.productList = async (req, res) => {
 };
 
 module.exports.productDetail = async (req, res) => {
-  const orderId = req.params.id;
-  const products = await invoiceModel.findAllInvoiceProducts(orderId);
+  try {
+    const orderId = req.params.id;
+    console.log('============================================');
+    console.log('📦 PRODUCT DETAIL - DEBUG START');
+    console.log('Order ID:', orderId);
+    console.log('============================================');
+    
+    const products = await invoiceModel.findAllInvoiceProducts(orderId);
+    
+    console.log('✅ Data returned from DB:');
+    console.log('Number of products:', products ? products.length : 0);
+    if (products && products.length > 0) {
+      console.log('First product data:', JSON.stringify(products[0], null, 2));
+    } else {
+      console.log('❌ NO PRODUCTS RETURNED FROM DATABASE!');
+    }
   for (const p of products) {
     p.created_at = moment(p.created_at).format("DD/MM/YYYY HH:mm:ss");
     if (p.med_entry_date) {
@@ -188,6 +207,19 @@ module.exports.productDetail = async (req, res) => {
         total += itemTotal;
       });
     }
+  }
+    
+    // Render view
+    res.render("admin/pages/order-product-detail.pug", {
+      pageTitle: "Chi tiết đơn hàng sản phẩm",
+      products: products,
+      orderId: orderId,
+      totalPrice: total,
+      pathAdmin: res.locals.pathAdmin || "admin",
+    });
+  } catch (error) {
+    console.error("Lỗi xem chi tiết đơn sản phẩm:", error);
+    res.redirect(`/${res.locals.pathAdmin || 'admin'}/order/product/list`);
   }
 };
 

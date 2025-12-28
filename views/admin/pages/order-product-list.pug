@@ -35,7 +35,7 @@ block main
     .inner-wrap
       .inner-search
         i.fa-solid.fa-magnifying-glass
-        input(type="text" placeholder="Tìm kiếm theo tên khách hàng, mã đơn")
+        input(type="text" placeholder="Tìm kiếm theo tên khách hàng, mã đơn" filter-keyword)
   //- End Section 5
 
   //- Section 6: Bảng dữ liệu
@@ -86,12 +86,21 @@ block main
               td(colspan="9").text-center Không có đơn hàng nào.
   //- End Section 6
 
-  //- Section 7: Phân trang 
+  //- Section 7: Phân trang
   .section-7
     .inner-pagination-controls
       //- Nút TRƯỚC
+      - let queryParams = '';
+      - if (typeof keyword !== 'undefined' && keyword) queryParams += '&keyword=' + keyword;
+      - if (typeof req !== 'undefined' && req.query) {
+      -   if (req.query.statusOrder) queryParams += '&statusOrder=' + req.query.statusOrder;
+      -   if (req.query.branch) queryParams += '&branch=' + req.query.branch;
+      -   if (req.query.startDate) queryParams += '&startDate=' + req.query.startDate;
+      -   if (req.query.endDate) queryParams += '&endDate=' + req.query.endDate;
+      - }
+      
       if currentPage > 1
-        a(href=`?page=${currentPage - 1}`).pagination-btn.prev-btn
+        a(href=`?page=${currentPage - 1}${queryParams}`).pagination-btn.prev-btn
           i.fa-solid.fa-chevron-left
           span Trước
       else
@@ -102,18 +111,18 @@ block main
       //- Số trang
       .pagination-numbers
         - for (var i = 1; i <= totalPages; i++)
-          //- Logic hiển thị dấu ... (chỉ hiện trang đầu, cuối, và trang xung quanh current)
+          //- Logic hiển thị dấu ...
           if i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1)
             if i == currentPage
               button.page-number.active #{i}
             else
-              a(href=`?page=${i}`).page-number #{i}
+              a(href=`?page=${i}${queryParams}`).page-number #{i}
           else if i == currentPage - 2 || i == currentPage + 2
             span.pagination-dots ...
 
       //- Nút SAU
       if currentPage < totalPages
-        a(href=`?page=${currentPage + 1}`).pagination-btn.next-btn
+        a(href=`?page=${currentPage + 1}${queryParams}`).pagination-btn.next-btn
           span Sau
           i.fa-solid.fa-chevron-right
       else
@@ -125,82 +134,70 @@ block main
   script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js")
   
   script.
-    // Remove Vietnamese tones/diacritics
-    function removeVietnameseTones(str) {
-      if (!str) return '';
-      str = str.toLowerCase();
-      str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ật|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, 'a');
-      str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, 'e');
-      str = str.replace(/ì|í|ị|ỉ|ĩ/g, 'i');
-      str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, 'o');
-      str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, 'u');
-      str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, 'y');
-      str = str.replace(/đ/g, 'd');
-      return str;
-    }
-    
-    // Search functionality
     document.addEventListener('DOMContentLoaded', function() {
-      const searchInput = document.getElementById('searchInput');
-      const searchBtn = document.getElementById('searchBtn');
-      const branchFilter = document.getElementById('branchFilter');
-      const tableRows = document.querySelectorAll('tbody tr');
+      // Get filter elements
+      const keywordInput = document.querySelector('[filter-keyword]');
+      const statusSelect = document.querySelector('[filter-status-order]');
+      const branchSelect = document.querySelector('[filter-branch]');
+      const startDateInput = document.querySelector('[filter-start-date]');
+      const endDateInput = document.querySelector('[filter-end-date]');
+      const resetBtn = document.querySelector('[button-reset]');
       
-      function performSearch() {
-        const searchTerm = removeVietnameseTones(searchInput.value.trim());
-        const selectedBranch = branchFilter.value;
-        let visibleCount = 0;
+      // Get current URL params
+      const urlParams = new URLSearchParams(window.location.search);
+      
+      // Restore filter values from URL
+      if (keywordInput) keywordInput.value = urlParams.get('keyword') || '';
+      if (statusSelect) statusSelect.value = urlParams.get('statusOrder') || '';
+      if (branchSelect) branchSelect.value = urlParams.get('branch') || '';
+      if (startDateInput) startDateInput.value = urlParams.get('startDate') || '';
+      if (endDateInput) endDateInput.value = urlParams.get('endDate') || '';
+      
+      // Function to apply filters (server-side)
+      function applyFilters() {
+        const params = new URLSearchParams();
+        params.set('page', '1'); // Reset to page 1 when filtering
         
-        tableRows.forEach(row => {
-          // Skip the "no data" row
-          if (row.querySelector('td[colspan]')) return;
-          
-          const customerName = removeVietnameseTones(row.children[1]?.textContent || '');
-          const invoiceId = removeVietnameseTones(row.children[0]?.textContent || '');
-          const branchName = row.children[4]?.textContent || ''; // Branch column
-          
-          // Check search match
-          const searchMatch = !searchTerm || customerName.includes(searchTerm) || invoiceId.includes(searchTerm);
-          
-          // Check branch match
-          let branchMatch = true;
-          if (selectedBranch) {
-            const branchOption = branchFilter.querySelector(`option[value="${selectedBranch}"]`);
-            const selectedBranchName = branchOption ? branchOption.textContent : '';
-            branchMatch = branchName.includes(selectedBranchName);
-          }
-          
-          if (searchMatch && branchMatch) {
-            row.style.display = '';
-            visibleCount++;
-          } else {
-            row.style.display = 'none';
-          }
-        });
-        
-        // Show/hide no results message
-        const noDataRow = document.querySelector('td[colspan]')?.parentElement;
-        if (noDataRow) {
-          noDataRow.style.display = visibleCount === 0 && (searchTerm || selectedBranch) ? '' : 'none';
+        if (keywordInput && keywordInput.value.trim()) {
+          params.set('keyword', keywordInput.value.trim());
         }
+        if (statusSelect && statusSelect.value) {
+          params.set('statusOrder', statusSelect.value);
+        }
+        if (branchSelect && branchSelect.value) {
+          params.set('branch', branchSelect.value);
+        }
+        if (startDateInput && startDateInput.value) {
+          params.set('startDate', startDateInput.value);
+        }
+        if (endDateInput && endDateInput.value) {
+          params.set('endDate', endDateInput.value);
+        }
+        
+        window.location.href = '?' + params.toString();
       }
       
-      // Search on button click
-      searchBtn?.addEventListener('click', performSearch);
+      // Event listeners for filters
+      if (keywordInput) {
+        keywordInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyFilters();
+          }
+        });
+      }
       
-      // Search on Enter key
-      searchInput?.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          performSearch();
-        }
-      });
+      if (statusSelect) statusSelect.addEventListener('change', applyFilters);
+      if (branchSelect) branchSelect.addEventListener('change', applyFilters);
+      if (startDateInput) startDateInput.addEventListener('change', applyFilters);
+      if (endDateInput) endDateInput.addEventListener('change', applyFilters);
       
-      // Real-time search as user types
-      searchInput?.addEventListener('input', performSearch);
-      
-      // Filter on branch change
-      branchFilter?.addEventListener('change', performSearch);
+      // Reset button
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+          window.location.href = window.location.pathname;
+        });
+      }
     });
   
   style.

@@ -110,7 +110,7 @@ BEGIN
     JOIN Invoice  AS I ON PID.invoice_id = I.invoice_id
     JOIN Customer AS C ON I.customer_id = C.customer_id
     JOIN Account  AS CA ON C.account_id  = CA.account_id
-    JOIN Staff    AS S ON I.staff_id    = S.staff_id
+    LEFT JOIN Staff    AS S ON I.staff_id    = S.staff_id  -- Allow NULL staff for online orders
     JOIN Branch   AS B ON I.branch_id   = B.branch_id
     JOIN Product  AS P ON PID.product_id = P.product_id
 
