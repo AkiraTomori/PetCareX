@@ -43,7 +43,7 @@ BEGIN
 END;
 GO
 
-CREATE OR ALTER PROCEDURE sp_GetProductInvoiceDetail
+CREATE PROCEDURE sp_GetProductInvoiceDetail
     @InvoiceId INT
 AS
 BEGIN
@@ -68,7 +68,7 @@ BEGIN
         C.phone_number    AS customer_phone_number,
         CA.email          AS customer_email,
 
-        -- Staff
+        -- Staff (LEFT JOIN to allow NULL)
         S.staff_id,
         S.full_name       AS staff_full_name,
 
@@ -110,7 +110,7 @@ BEGIN
     JOIN Invoice  AS I ON PID.invoice_id = I.invoice_id
     JOIN Customer AS C ON I.customer_id = C.customer_id
     JOIN Account  AS CA ON C.account_id  = CA.account_id
-    LEFT JOIN Staff    AS S ON I.staff_id    = S.staff_id  -- Allow NULL staff for online orders
+    LEFT JOIN Staff    AS S ON I.staff_id    = S.staff_id  -- FIXED: Allow NULL staff
     JOIN Branch   AS B ON I.branch_id   = B.branch_id
     JOIN Product  AS P ON PID.product_id = P.product_id
 
