@@ -88,7 +88,7 @@ module.exports.createFoodPost = async (req, res) => {
         };
 
         await productModel.createFood(productData);
-        res.redirect(`/${req.app.locals.pathAdmin}/manage/product/food/list`);
+        res.redirect(`/${req.app.locals.pathAdmin}/manage-product/food/list`);
     } catch (error) {
         console.error("Error in createFoodPost:", error);
         res.status(500).send("Ớỗi khi tạo thức ăn");
@@ -117,7 +117,7 @@ module.exports.createMedicinePost = async (req, res) => {
         };
 
         await productModel.createMedicine(productData);
-        res.redirect(`/${req.app.locals.pathAdmin}/manage/product/medicine/list`);
+        res.redirect(`/${req.app.locals.pathAdmin}/manage-product/medicine/list`);
     } catch (error) {
         console.error("Error in createMedicinePost:", error);
         res.status(500).send("Lỗi khi tạo thuốc");
@@ -142,7 +142,7 @@ module.exports.createAccessoryPost = async (req, res) => {
         };
 
         await productModel.createAccessory(productData);
-        res.redirect(`/${req.app.locals.pathAdmin}/manage/product/accessory/list`);
+        res.redirect(`/${req.app.locals.pathAdmin}/manage-product/accessory/list`);
     } catch (error) {
         console.error("Error in createAccessoryPost:", error);
         res.status(500).send("Lỗi khi tạo phụ kiện");
